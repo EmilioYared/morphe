@@ -104,7 +104,7 @@ function Form({ kind, prefill }: { kind: SourceKind; prefill?: Prefill }) {
 export function NewSource({ kinds: given, prefill }: { kinds: KindChoice[]; prefill?: Prefill }) {
   const philos = useFrontend() === "philos";
   // A paper, several PDFs and a document are all one kind now: hybrid (Markdown, PDFs and folders in
-  // the order given, `hybrid.py`), kept under the course's name inside. A link asking for either opens it.
+  // the order given, `hybridsource.py`), kept under the course's name inside. A link asking for either opens it.
   const kinds: SourceKind[] = given.map((k) => k.kind).filter((k) => k !== "paper" && k !== "custom");
   const asked = prefill?.kind === "paper" || prefill?.kind === "custom" ? "course" : prefill?.kind;
   const [kind, setKind] = useState<SourceKind>(asked && kinds.includes(asked) ? asked : (kinds[0] ?? "book"));

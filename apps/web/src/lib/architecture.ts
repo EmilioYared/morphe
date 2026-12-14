@@ -684,7 +684,7 @@ const COURSE: Flow = {
       where: "person",
       cost: "Nothing.",
       steps: [
-        "Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybrid.py expand).",
+        "Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybridsource.py expand).",
         "Files chosen in the browser are copied to this machine first, a folder with its own layout, so a Markdown file still finds the pictures beside it.",
         "Each entry is one chapter, named by its first heading or its file name; drag it, or move it with its arrows, and rename it.",
         "Making the source records the order; it is never re-read from the names. Its Markdown is read at once (course.prepare_md), every picture it shows on this machine copied beside its chapter; one that is not there becomes a note saying so.",
@@ -697,7 +697,7 @@ const COURSE: Flow = {
         "Kept under the course's name inside (library/Courses, course.json), so everything that serves a course (its PDF beside a chapter, its page index) serves a hybrid source too; a Markdown chapter simply has no PDF.",
       ],
       doors: [{ href: "/new?kind=course", label: "add a hybrid source" }],
-      files: ["services/ingest/pipeline/hybrid.py", "services/ingest/pipeline/course.py", "apps/web/src/components/HybridIntake.tsx", "apps/web/src/app/api/hybrid/route.ts", "apps/web/src/app/api/hybrid/upload/route.ts"],
+      files: ["services/ingest/pipeline/hybridsource.py", "services/ingest/pipeline/course.py", "apps/web/src/components/HybridIntake.tsx", "apps/web/src/app/api/hybrid/route.ts", "apps/web/src/app/api/hybrid/upload/route.ts"],
     },
     {
       id: "course:convert",

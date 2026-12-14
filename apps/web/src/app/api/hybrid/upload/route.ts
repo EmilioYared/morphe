@@ -10,7 +10,7 @@ import { COURSES_DIR } from "@/lib/library";
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
 
-/** Where files chosen in the browser wait until their source exists (`hybrid.py` moves the batch in). */
+/** Where files chosen in the browser wait until their source exists (`hybridsource.py` moves the batch in). */
 const STAGE = path.join(COURSES_DIR, "_staged");
 const BATCH = /^[a-z0-9]{6,32}$/;
 /** What a hybrid source takes, and the pictures a Markdown file shows. */

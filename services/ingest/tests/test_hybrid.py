@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 
 import course  # noqa: E402
-import hybrid  # noqa: E402
+import hybridsource as hybrid  # noqa: E402
 
 ok = fails = 0
 

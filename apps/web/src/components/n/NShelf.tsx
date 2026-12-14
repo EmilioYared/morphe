@@ -20,7 +20,7 @@ import type { KindChoice } from "@/components/c/NewSource";
 import type { ShelfSource } from "@/lib/shelf";
 
 /** A kind's name on the shelf, where its name in the code is not the word for it. */
-// A paper, several PDFs and a document are one kind to the learner now: hybrid (`hybrid.py`).
+// A paper, several PDFs and a document are one kind to the learner now: hybrid (`hybridsource.py`).
 const SAY: Record<string, string> = { custom: "hybrid", course: "hybrid", paper: "hybrid" };
 const group = (k: string) => SAY[k] ?? k;
 

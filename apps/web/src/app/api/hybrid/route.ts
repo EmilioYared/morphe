@@ -20,7 +20,7 @@ export interface HybridItem {
 }
 
 /**
- * A hybrid source: Markdown files, PDFs and folders of them, in the order given (`hybrid.py`).
+ * A hybrid source: Markdown files, PDFs and folders of them, in the order given (`hybridsource.py`).
  *
  * `{act: "expand", paths}` says what chapters those files and folders give, in order, without making
  * anything: a folder stands for its own Markdown and PDFs, by name. `{act: "create", title, items}`
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const paths = (body.paths ?? []).map((p) => String(p).trim().replace(/^"|"$/g, "")).filter(Boolean);
     if (!paths.length) return NextResponse.json({ error: "Give a file or a folder." }, { status: 400 });
     try {
-      return NextResponse.json(await pyJson("hybrid.py", ["--expand", ...paths], 60_000));
+      return NextResponse.json(await pyJson("hybridsource.py", ["--expand", ...paths], 60_000));
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
     }
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
 
   try {
     const made = await pyJson<{ needs_convert: boolean; chapters: number; pdfs: number; markdown: number; read: { missing_images: Record<string, string[]> } }>(
-      "hybrid.py",
+      "hybridsource.py",
       ["--create", dir, "--title", title],
       240_000,
       JSON.stringify(items.map((x) => ({ path: x.path, type: x.type, title: (x.title ?? "").trim() }))),

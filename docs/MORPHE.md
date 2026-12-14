@@ -830,7 +830,7 @@ The files are put in the order you give, before anything is spent.
 
 What it does:
 
-1. Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybrid.py expand).
+1. Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybridsource.py expand).
 2. Files chosen in the browser are copied to this machine first, a folder with its own layout, so a Markdown file still finds the pictures beside it.
 3. Each entry is one chapter, named by its first heading or its file name; drag it, or move it with its arrows, and rename it.
 4. Making the source records the order; it is never re-read from the names. Its Markdown is read at once (course.prepare_md), every picture it shows on this machine copied beside its chapter; one that is not there becomes a note saying so.
@@ -842,7 +842,7 @@ Its rules:
 
 Kept under the course's name inside (library/Courses, course.json), so everything that serves a course (its PDF beside a chapter, its page index) serves a hybrid source too; a Markdown chapter simply has no PDF.
 
-Its files: `services/ingest/pipeline/hybrid.py`, `services/ingest/pipeline/course.py`, `apps/web/src/components/HybridIntake.tsx`, `apps/web/src/app/api/hybrid/route.ts`, `apps/web/src/app/api/hybrid/upload/route.ts`.
+Its files: `services/ingest/pipeline/hybridsource.py`, `services/ingest/pipeline/course.py`, `apps/web/src/components/HybridIntake.tsx`, `apps/web/src/app/api/hybrid/route.ts`, `apps/web/src/app/api/hybrid/upload/route.ts`.
 
 ## 2. Convert
 

@@ -2,7 +2,7 @@
 
 /**
  * Adding a hybrid source: Markdown files, PDFs and folders of them, in the order you give
- * (`hybrid.py`, `/api/hybrid`). Whatever is added goes at the end of the list: a path typed on this
+ * (`hybridsource.py`, `/api/hybrid`). Whatever is added goes at the end of the list: a path typed on this
  * computer, files or a folder chosen in the browser, or files dropped here. A folder stands for its own
  * Markdown and PDF files, by name, and the pictures its Markdown shows come with them. Every entry is
  * one chapter, and the list is the order: drag an entry, or move it with its arrows, before making it.
