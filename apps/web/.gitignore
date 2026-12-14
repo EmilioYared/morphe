@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next-*/
+next-env.d.ts
+*.tsbuildinfo
+
+# Copied out of node_modules by scripts/sync-pdf-worker.mjs on every
+# dev and build run, so the served worker matches the installed pdf.js.
+public/pdf.worker.min.mjs
+
+# Third-party bundles copied in from D:\dev\downloads (GeoGebra, about 120 MB): never committed.
+public/vendor/
+# TikZ figures compiled to SVG, by content (lib/tikz.ts).
+.tikz-cache/

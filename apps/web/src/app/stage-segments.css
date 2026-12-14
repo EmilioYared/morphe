@@ -1,0 +1,591 @@
+/* The segments page, after the audit (drafts/rsi/AUDIT.md). Loaded after n.css by the root layout.
+ *
+ * Segments is scoped under `.sg.sgx` (components/Segments.tsx), Story under `.fb-st` and `.fb-ms`
+ * (components/b/Story.tsx, ManimStory.tsx). Colours are the stationery's tokens only, so the night
+ * sheet turns with them: text on paper `--n-fg`, text on a colour `--n-on`, lines `--n-line`. A
+ * segment's or an idea's own colour (`--c`, from lib/spectrum) is only ever a band or a stripe,
+ * never the ground under text: it is a dark ink by day and a light one by night. */
+
+/* =============================================================== segments */
+
+.fn .sg.sgx {
+  container: sg / inline-size;
+  grid-template-columns: 260px minmax(0, 1fr);
+  column-gap: 32px;
+  padding: 0 28px 110px;
+  background: var(--n-paper);
+  color: var(--n-fg);
+}
+
+/* ----------------------------------------------------- the whole source */
+
+.fn .sgx .sgb {
+  padding: 16px 0 14px;
+  margin-bottom: 20px;
+  border-bottom: var(--n-b2);
+}
+
+.fn .sgx .sgr {
+  height: 34px;
+  gap: 2px;
+  padding: 3px;
+  border: var(--n-b2);
+  background: var(--n-white);
+}
+
+.fn .sgx .sgr-cell {
+  min-width: 4px;
+  background-color: var(--n-shade);
+  background-image: radial-gradient(var(--n-fg) 0.8px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.fn .sgx .sgr-cell.done {
+  background-color: var(--c);
+  background-image: none;
+}
+
+.fn .sgx .sgr-cell.on,
+.fn .sgx .sgr-cell.done.on {
+  outline: 3px solid var(--n-line);
+  outline-offset: 1px;
+  box-shadow: none;
+  z-index: 1;
+}
+
+.fn .sgx .sgr-cut {
+  width: 2px;
+  background: var(--n-paper);
+}
+
+.fn .sgx .sgr-cell:hover { outline: 2px solid var(--n-line); outline-offset: 0; }
+
+@keyframes sgx-land {
+  from { background-color: var(--area); }
+}
+.fn .sgx .sgr-cell.fresh { animation: sgx-land 1.2s ease-out; }
+
+.fn .sgx .sgb-key {
+  max-width: none;
+  margin: 6px 0 0;
+  color: var(--n-fg);
+  font-size: 13px;
+}
+
+.fn .sgx .sgb-row { margin-top: 10px; }
+.fn .sgx :is(.sgb-count, .sgb-count b, .sgb-aside, .sgb-model, .sgb-status) { color: var(--n-fg); }
+.fn .sgx .sgb-count b { font: 800 20px/1 var(--font-display); }
+.fn .sgx .sgb-status.bad { color: var(--warn); }
+.fn .sgx .sgb-pulse { background: var(--area); outline: 1px solid var(--n-line); }
+
+/* ----------------------------------------------------- the units */
+
+.fn .sgx .sg-units {
+  top: 0;
+  max-height: calc(100dvh - 200px);
+  padding: 8px 6px 8px 0;
+  border: var(--n-b2);
+  background: var(--n-white);
+  scrollbar-color: var(--n-fg) var(--n-shade);
+}
+
+.fn .sgx .sg-ch {
+  margin: 14px 0 4px;
+  padding: 0 8px 0 10px;
+  color: var(--n-fg);
+  font: 700 13px/1.3 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.fn .sgx .sg-ch::before { background: var(--c); outline: 1px solid var(--n-line); }
+
+.fn .sgx .sg-unit {
+  grid-template-columns: 50px minmax(0, 1fr) 24px;
+  align-items: baseline;
+  padding: 5px 6px 5px 8px;
+  border-left: 4px solid transparent;
+  color: var(--n-fg);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+/* Never an ellipsis alone (the audit, C7): a name wraps to its end. */
+.fn .sgx .sg-unit-t {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.fn .sgx .sg-unit-id { color: var(--n-fg); font-size: 12px; }
+.fn .sgx .sg-unit:hover { color: var(--n-fg); background: var(--n-shade); }
+.fn .sgx .sg-unit.on { color: var(--n-fg); background: var(--n-shade); border-left-color: var(--n-line); font-weight: 700; }
+
+/* A unit's segment count: a filled chip when it has segments, a dash when not. */
+.fn .sgx .sg-unit-n {
+  justify-self: end;
+  min-width: 22px;
+  padding: 1px 4px;
+  color: var(--n-fg);
+  font-size: 12px;
+  text-align: center;
+}
+.fn .sgx .sg-unit.done .sg-unit-n {
+  border: 2px solid var(--n-line);
+  background: var(--area);
+  color: var(--n-on);
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------- one unit */
+
+.fn .sgx .sg-main { max-width: none; }
+
+/* One row: the title, its facts, the way to the units either side. */
+.fn .sgx .sg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.fn .sgx .sg-head h1 {
+  margin: 0;
+  color: var(--n-fg);
+  font: 800 26px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.fn .sgx .sg-facts {
+  flex: 1 1 260px;
+  margin: 0;
+  gap: 2px 14px;
+  color: var(--n-fg);
+  font-size: 12.5px;
+}
+
+.fn .sgx .sg-turn { margin-left: auto; }
+.fn .sgx .sg-turn .tap { min-height: 34px; padding: 5px 12px; font-size: 14px; }
+.fn .sgx .sg-turn [aria-disabled="true"] { opacity: 1; border-style: dashed; color: var(--n-dim); cursor: default; }
+
+/* The segment bar and the views stay on screen, on solid paper, above the text and never over it. */
+.fn .sgx .sg-tools {
+  top: 0;
+  z-index: 3;
+  margin-top: 12px;
+  padding: 10px 0;
+  background: var(--n-paper);
+  border-bottom: var(--n-b2);
+}
+
+.fn .sgx .sg-bar { height: 34px; gap: 4px; }
+
+.fn .sgx .sg-bit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 28px;
+  overflow: visible;
+  border: var(--n-b2);
+  border-top: 7px solid var(--c);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 13px/1 var(--font-mono);
+}
+.fn .sgx .sg-bit b { font-weight: 800; }
+.fn .sgx .sg-bit .sg-bit-w { font-weight: 400; font-size: 11.5px; }
+.fn .sgx .sg-bit:hover { background: var(--n-shade); color: var(--n-fg); }
+.fn .sgx .sg-bit.on,
+.fn .sgx .sg-bit.on:hover { background: var(--area); color: var(--n-on); font-weight: 600; }
+
+/* A segment too narrow for its words shows its number only. */
+@container sg (max-width: 900px) {
+  .fn .sgx .sg-bit-w { display: none; }
+}
+
+.fn .sgx .sg-tools-row { margin-top: 10px; }
+.fn .sgx .sg-view { flex-wrap: wrap; gap: 8px; }
+
+/* The view in force: filled with the area's colour, like every pressed toggle. */
+.fn .sgx .sg-view .tap[aria-pressed="true"] { background: var(--area); color: var(--n-on); }
+
+/* A tooltip: words and sentences, on pointing or focus. */
+.fn .sgx [data-tip] { position: relative; }
+.fn .sgx [data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  z-index: 5;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 320px;
+  padding: 5px 8px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s1);
+  font: 500 12.5px/1.35 var(--font-mono);
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------- how it was cut */
+
+.fn .sgx .sg-how {
+  margin: 16px 0 6px;
+  padding: 12px 14px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+.fn .sgx .sg-how > p { max-width: 96ch; margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; }
+.fn .sgx .sg-how b { font-weight: 700; }
+
+/* The sentence map: one column a sentence, a row for the segments and one for the ideas. */
+.fn .sgx .sgm { display: grid; gap: 4px; }
+.fn .sgx .sgm-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 8px; }
+.fn .sgx .sgm-label { color: var(--n-fg); font: 700 12.5px/1 var(--font-display); }
+.fn .sgx .sgm-grid { display: grid; gap: 0; min-height: 26px; }
+.fn .sgx .sgm-ticks { min-height: 16px; }
+.fn .sgx .sgm-ticks span {
+  grid-row: 1;
+  justify-self: start;
+  padding-left: 2px;
+  border-left: 1px solid var(--n-line);
+  color: var(--n-fg);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.fn .sgx .sgm-ticks span:last-child:not(:first-child) {
+  justify-self: end;
+  padding: 0 2px 0 0;
+  border-left: 0;
+  border-right: 1px solid var(--n-line);
+}
+
+.fn .sgx :is(.sgm-seg, .sgm-idea) {
+  grid-row: 1;
+  min-width: 0;
+  height: 26px;
+  margin: 0 1px;
+  padding: 0;
+  border: var(--n-b2);
+  border-top: 6px solid var(--c);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 700 12px/1 var(--font-mono);
+  cursor: pointer;
+}
+.fn .sgx :is(.sgm-seg, .sgm-idea):hover { background: var(--n-shade); }
+.fn .sgx .sgm-seg.on { background: var(--area); color: var(--n-on); }
+.fn .sgx .sgm-furn {
+  grid-row: 1;
+  height: 26px;
+  margin: 0 1px;
+  border: 2px dashed var(--n-line);
+  background: repeating-linear-gradient(135deg, var(--n-shade) 0 4px, transparent 4px 8px);
+}
+.fn .sgx .sgm-furn[data-tip]:hover::after { left: 0; transform: none; }
+
+.fn .sgx .sg-noplan {
+  margin: 10px 0 0;
+  color: var(--n-fg);
+  font-size: 14px;
+}
+
+/* ----------------------------------------------------- the segments, in the text */
+
+.fn .sgx .sg-seg {
+  grid-template-columns: 120px minmax(0, 76ch);
+  gap: 24px;
+  scroll-margin-top: 100px;
+}
+
+/* With the room, the ideas a segment holds stand in a column of their own beside it. */
+.fn .sgx .sg-seg:has(.sg-seg-ideas) { grid-template-columns: 120px minmax(0, 76ch) minmax(200px, 1fr); }
+@container sg (max-width: 1080px) {
+  .fn .sgx .sg-seg:has(.sg-seg-ideas) { grid-template-columns: 120px minmax(0, 1fr); }
+  .fn .sgx .sg-seg-ideas { grid-column: 2; }
+}
+
+/* Folded, the reading column takes some of the width it is given (the audit, C5). */
+.fn-desk.folded .sgx .sg-seg { grid-template-columns: 120px minmax(0, 88ch); }
+.fn-desk.folded .sgx .sg-seg:has(.sg-seg-ideas) { grid-template-columns: 120px minmax(0, 88ch) minmax(220px, 1fr); }
+
+.fn .sgx .sg-seg-side { top: 120px; }
+.fn .sgx .sg-seg-side h2 { color: var(--n-fg); font: 800 30px/1 var(--font-display); }
+.fn .sgx .sg-seg-side::before { width: 40px; height: 8px; background: var(--c); outline: 1px solid var(--n-line); }
+.fn .sgx .sg-seg-side p { color: var(--n-fg); font-size: 12.5px; }
+
+.fn .sgx .sg-text { max-width: none; color: var(--n-fg); }
+
+.fn .sgx .sg-seg-ideas {
+  align-self: start;
+  position: sticky;
+  top: 120px;
+  padding: 10px 12px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font-size: 13.5px;
+}
+.fn .sgx .sg-seg-ideas-h { margin: 0 0 6px; font: 700 12.5px/1.2 var(--font-display); }
+.fn .sgx .sg-seg-ideas p { margin: 0; }
+.fn .sgx .sg-seg-ideas ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fn .sgx .sg-seg-ideas li { padding-left: 8px; border-left: 5px solid var(--c); }
+.fn .sgx .sg-seg-ideas button {
+  all: unset;
+  display: block;
+  color: var(--n-fg);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.fn .sgx .sg-seg-ideas button:hover { text-decoration: underline; }
+.fn .sgx .sg-seg-ideas button:focus-visible { outline: 2px solid var(--n-line); }
+.fn .sgx .sg-seg-ideas small { font-size: 11.5px; }
+
+/* A cut is the thing being judged: the heaviest rule on the page, and it says where it falls. */
+.fn .sgx .sg-cut { color: var(--n-fg); font-size: 12.5px; }
+.fn .sgx .sg-cut::before,
+.fn .sgx .sg-cut::after { height: 4px; background: var(--n-line); }
+.fn .sgx .sg-cut::before { width: 120px; }
+.fn .sgx .sg-cut span {
+  padding: 3px 8px;
+  border: var(--n-b2);
+  border-left: 8px solid var(--c);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+.fn .sgx :is(.sg-edges, .sg-skip, .sg-wait) { color: var(--n-fg); }
+.fn .sgx .sg-wait { padding: 24px 0; font-size: 14px; }
+
+.fn .sgx .sg-next { border-top: var(--n-b2); color: var(--n-fg); }
+.fn .sgx .sg-next b { color: var(--n-fg); font: 800 20px/1.2 var(--font-display); }
+
+.fn .sgx .sg-empty { max-width: 80ch; }
+.fn .sgx .sg-empty h2 { color: var(--n-fg); font: 800 20px/1.2 var(--font-display); }
+.fn .sgx .sg-empty p { color: var(--n-fg); }
+.fn .sgx .sg-empty-plan { margin-top: 28px; }
+
+/* ----------------------------------------------------- the plan of ideas */
+
+.fn .sgx .sgp { margin-top: 18px; color: var(--n-fg); }
+.fn .sgx .sgp-about { max-width: 96ch; margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; }
+.fn .sgx .sgp-ideas { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+
+.fn .sgx .sgp-idea {
+  padding: 12px 16px 12px 14px;
+  border: var(--n-b);
+  border-left: 10px solid var(--c);
+  background: var(--n-white);
+  box-shadow: var(--n-s1);
+  scroll-margin-top: 120px;
+}
+.fn .sgx .sgp-idea header { display: flex; align-items: baseline; gap: 10px; }
+.fn .sgx .sgp-n { font: 800 22px/1 var(--font-display); }
+.fn .sgx .sgp-idea h3 { margin: 0; color: var(--n-fg); font: 800 19px/1.2 var(--font-display); }
+.fn .sgx .sgp-crux { max-width: 96ch; margin: 8px 0 6px; font-size: 15px; line-height: 1.5; }
+.fn .sgx .sgp-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 12.5px; }
+.fn .sgx .sgp-needs { margin: 6px 0 0; font-size: 13.5px; }
+.fn .sgx .sgp-seglink {
+  all: unset;
+  padding: 0 4px;
+  border: 1px solid var(--n-line);
+  cursor: pointer;
+}
+.fn .sgx .sgp-seglink:hover { background: var(--area); color: var(--n-on); }
+.fn .sgx .sgp-seglink:focus-visible { outline: 2px solid var(--n-line); }
+
+.fn .sgx .sgp-sents { margin-top: 8px; }
+.fn .sgx .sgp-sents summary { cursor: pointer; font: 700 13px/1.4 var(--font-display); }
+.fn .sgx .sgp-sents ol { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.fn .sgx .sgp-sents li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 96ch);
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.fn .sgx .sgp-sents li > .mono { font-size: 12px; line-height: 1.8; text-align: right; }
+.fn .sgx .sgp-sents li.attached > span:last-child { border-left: 3px dashed var(--n-line); padding-left: 6px; }
+.fn .sgx .sgp-sents em { font-size: 12.5px; }
+
+.fn .sgx .sgp-furn { margin-top: 18px; padding: 10px 14px; border: 2px dashed var(--n-line); }
+.fn .sgx .sgp-furn h3 { margin: 0 0 6px; color: var(--n-fg); font: 700 15px/1.2 var(--font-display); }
+.fn .sgx .sgp-furn ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .fn .sg.sgx { grid-template-columns: minmax(0, 1fr); padding: 0 14px 90px; }
+  .fn .sgx .sg-units { max-height: 220px; }
+  .fn .sgx .sg-seg,
+  .fn .sgx .sg-seg:has(.sg-seg-ideas) { grid-template-columns: minmax(0, 1fr); }
+  .fn .sgx .sg-seg-ideas { grid-column: auto; position: static; }
+  .fn .sgx .sg-cut::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn .sgx .sgr-cell.fresh { animation: none; }
+}
+
+/* =============================================================== story */
+
+/* Two columns: the units, and the player as wide as the rest (the audit, 15). */
+.fn .fb-st {
+  container: story / inline-size;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  padding: 18px 64px 110px 24px;
+  background: var(--n-paper);
+  color: var(--n-fg);
+}
+.fn .fb-st.rail-off { grid-template-columns: 40px minmax(0, 1fr); }
+
+.fn .fb-st-rail { border-right: var(--n-b2); padding-right: 16px; }
+.fn .fb-st-rail .fb-kicker { margin: 12px 0 0; color: var(--n-fg); }
+.fn .fb-st-fold {
+  padding: 5px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s1);
+  font: 600 13px/1.1 var(--font-display);
+  cursor: pointer;
+}
+.fn .fb-st-fold:hover { transform: translate(-1px, -1px); }
+.fn .fb-st-fold:active { transform: translate(2px, 2px); box-shadow: none; }
+
+.fn .fb-st-rail a {
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  padding: 7px 8px;
+  border: 2px solid transparent;
+  color: var(--n-fg);
+}
+.fn .fb-st-rail a:hover { background: var(--n-shade); color: var(--n-fg); }
+.fn .fb-st-rail a[aria-current="page"] { border-color: var(--n-line); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); }
+
+/* A unit's name in full, never cut off (the audit, C7). */
+.fn .fb-st-rail-t {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.fn .fb-st-rail a[aria-current="page"] .fb-st-rail-t { font-weight: 700; }
+.fn .fb-st-rail a small { color: var(--n-fg); font-size: 11.5px; }
+
+/* Has a story: a filled box. None yet: an empty one. */
+.fn .fb-st-rail .fb-dial-led { width: 14px; height: 14px; margin-top: 2px; border: var(--n-b2); background: var(--n-white); }
+.fn .fb-st-rail .fb-dial-led.on { background: var(--area); border-color: var(--n-line); }
+
+.fn .fb-st-all { border-top: var(--n-b2); color: var(--n-fg); }
+.fn .fb-st-all p,
+.fn .fb-st-again p { color: var(--n-fg); }
+.fn .fb-st-all .fb-key { width: 100%; }
+
+/* The style, one radio a line, with what it costs. */
+.fn .fb-st-style { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fn .fb-st-style legend { margin-bottom: 4px; padding: 0; color: var(--n-fg); font: 700 13px/1.2 var(--font-display); }
+.fn .fb-st .fb-st-style label {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 2px;
+  color: var(--n-fg);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.fn .fb-st-style input { margin-top: 1px; }
+.fn .fb-st-style b { font-weight: 700; }
+
+/* No story yet: the one choice needed, at the column's left, not a centred card. */
+.fn .fb-st > .fb-st-none {
+  align-self: start;
+  max-width: 760px;
+  margin: 8px 0 0;
+  padding: 20px 22px;
+  border: var(--n-b);
+  background: var(--n-white);
+  box-shadow: var(--n-s2);
+  text-align: left;
+  color: var(--n-fg);
+}
+.fn .fb-st-none .fb-kicker { margin: 0 0 6px; color: var(--n-fg); }
+.fn .fb-st-none .fb-soft { margin: 6px 0 16px; color: var(--n-fg); }
+.fn .fb-st-none .fb-st-make {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 14px;
+}
+.fn .fb-st-none .fb-st-make > label { display: grid; gap: 4px; color: var(--n-fg); font: 700 13px/1.2 var(--font-display); }
+.fn .fb-st-none .fb-st-make select { min-width: 220px; }
+.fn .fb-st-none .fb-st-going { justify-content: flex-start; }
+
+/* The video given the column: as wide as fits the screen's height at 16:9 (`--cap`). The script
+   stands beside it when the column has room for both, and wraps below it when not. */
+.fn .fb-st { --cap: calc((100dvh - 380px) * 16 / 9); }
+.fn .fb-st .vp { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: stretch; }
+.fn .fb-st .vp-main { flex: 1 1 var(--cap); max-width: var(--cap); min-width: min(100%, 560px); }
+.fn .fb-st .vp-script { flex: 1 1 300px; min-width: 300px; min-height: 300px; }
+.fn .fb-st .vp-script-in { border-left: var(--n-b2); padding-left: 14px; }
+
+/* A Manim story's beats the same way: the picture first and wide, its words beside it with room. */
+.fn .fb-st .fb-ms-stage { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-start; }
+.fn .fb-st .fb-ms-stage > :first-child { flex: 1 1 var(--cap); max-width: var(--cap); min-width: min(100%, 560px); }
+.fn .fb-st .fb-ms-words { flex: 1 1 300px; min-width: 300px; }
+.fn .fb-st :is(.fb-ms-video, .fb-ms-missing img) { border: var(--n-b2); }
+.fn .fb-ms-through { color: var(--n-fg); font: 600 14px/1 var(--font-display); }
+
+/* The speeds: a toggle group, the pressed one filled with the area's colour. */
+.fn .fb-st .vp-speed { gap: 0; border: var(--n-b2); background: var(--n-white); }
+.fn .fb-st .vp-speed button {
+  padding: 6px 8px;
+  border: 0;
+  border-right: 2px solid var(--n-line);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 13px/1 var(--font-mono);
+  cursor: pointer;
+}
+.fn .fb-st .vp-speed button:last-child { border-right: 0; }
+.fn .fb-st .vp-speed button:hover { background: var(--n-shade); }
+.fn .fb-st .vp-speed button.on { background: var(--area); color: var(--n-on); }
+
+/* "Told as": the same toggle group. */
+.fn .fb-st-told .fb-dim { color: var(--n-fg); font: 700 13px/1 var(--font-display); }
+.fn .fb-st-told button { border: var(--n-b2); background: var(--n-white); color: var(--n-fg); font: 600 14px/1 var(--font-display); padding: 7px 12px; box-shadow: var(--n-s1); }
+.fn .fb-st-told button.on { background: var(--area); color: var(--n-on); border-color: var(--n-line); }
+
+.fn .fb-st :is(.fb-st-going, .fb-st-making) { color: var(--n-fg); }
+.fn .fb-st .fb-st-pulse { background: var(--area); outline: 1px solid var(--n-line); }
+.fn .fb-st .fb-key kbd { margin-left: 2px; font-size: 11px; }
+
+/* The original: a tab inside the sheet's right edge, clear of its scrollbar (the audit, 15). The
+   story keeps a gutter for it. */
+.fn-desk .fb-orig-tab { right: 44px; padding: 10px 4px; font-size: 15px; }
+.fn-desk .fb-orig-tab kbd { margin-top: 4px; }
+
+@media (max-width: 900px) {
+  .fn .fb-st { grid-template-columns: minmax(0, 1fr); padding: 12px 14px 90px; }
+  .fn .fb-st-rail { border-right: 0; padding-right: 0; }
+  .fn .fb-st .vp-main { max-width: none; min-width: 0; }
+  .fn-desk .fb-orig-tab { right: 0; }
+}
+
+/* Planning a unit's ideas from the Ideas tab. */
+.fn .sg-planacts { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.fn .sg-planning { margin: 8px 0 0; padding: 8px 12px; border: var(--n-b2); border-left-width: 6px; border-left-color: var(--area); background: var(--n-white); color: var(--n-fg); font: 500 14px var(--font-mono); }
+.fn .sg-planning.bad { border-left-color: var(--p-r, #c81e1e); }

@@ -1,0 +1,361 @@
+/* The clean page, after the audit (drafts/rsi/AUDIT.md). Loaded after n.css by the root layout.
+ *
+ * Scoped under `.cl.ce` (components/c/CleanStage.tsx). Colours are the stationery's tokens only, so
+ * the night sheet turns with them: text on paper `--n-fg`, text on a colour `--n-on`, lines `--n-line`. */
+
+.cl.ce {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 18px 24px 90px;
+  background: var(--n-paper);
+  color: var(--n-fg);
+}
+
+.cl.ce > * {
+  max-width: 1100px;
+}
+
+/* --------------------------------------------------------------- the head */
+
+.cl.ce .ce-head h1 {
+  margin: 0 0 6px;
+  color: var(--n-fg);
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.cl.ce .ce-lede {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--n-fg);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.cl.ce .ce-lede b {
+  font-weight: 700;
+}
+
+/* What was checked, one strip of tiles. */
+.cl.ce .ce-stats {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin: 0;
+  border: var(--n-b);
+  box-shadow: var(--n-s1);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+.cl.ce .ce-stats > div {
+  padding: 8px 14px;
+  border-right: var(--n-b2);
+}
+
+.cl.ce .ce-stats > div:last-child {
+  border-right: 0;
+}
+
+.cl.ce .ce-stats dt {
+  color: var(--n-fg);
+  font: 500 12px/1 var(--font-mono);
+}
+
+.cl.ce .ce-stats dd {
+  margin: 4px 0 0;
+  color: var(--n-fg);
+  font: 800 20px/1.1 var(--font-display);
+}
+
+.cl.ce .ce-stats > .ce-hot {
+  background: var(--area);
+}
+
+.cl.ce .ce-stats > .ce-hot dt,
+.cl.ce .ce-stats > .ce-hot dd {
+  color: var(--n-on);
+}
+
+.cl.ce .ce-rule {
+  max-width: 86ch;
+  margin: 0;
+  padding: 10px 14px;
+  border: var(--n-b2);
+  border-left-width: 8px;
+  background: var(--n-white);
+  color: var(--n-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cl.ce .ce-note,
+.cl.ce .ce-dim {
+  margin: 0;
+  color: var(--n-fg);
+  opacity: 0.75;
+  font-size: 13.5px;
+}
+
+/* --------------------------------------------------------------- the candidates */
+
+.cl.ce .ce-cands h2 {
+  margin: 0 0 8px;
+  color: var(--n-fg);
+  font: 700 17px/1.2 var(--font-display);
+}
+
+.cl.ce .ce-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--n-b);
+  box-shadow: var(--n-s2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font-size: 13.5px;
+}
+
+.cl.ce .ce-table th {
+  padding: 7px 10px;
+  border-bottom: var(--n-b);
+  background: var(--n-shade);
+  color: var(--n-fg);
+  font: 600 12px/1 var(--font-mono);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cl.ce .ce-table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--n-line);
+  vertical-align: top;
+}
+
+.cl.ce .ce-row.is-over td {
+  background: var(--n-shade);
+}
+
+.cl.ce .ce-count {
+  font: 700 14px/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+
+.cl.ce .ce-bar {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: 16px;
+  margin-top: 2px;
+  border: var(--n-b2);
+  background: var(--n-paper);
+}
+
+.cl.ce .ce-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill);
+  background: var(--n-fg);
+}
+
+.cl.ce .ce-row.is-over .ce-bar-fill {
+  background: var(--area);
+  border-right: 2px solid var(--n-line);
+}
+
+/* The one-fifth line, over the fill. */
+.cl.ce .ce-bar-line {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: var(--line);
+  width: 0;
+  border-left: 2px dashed var(--n-fg);
+}
+
+.cl.ce .ce-where {
+  padding: 2px 8px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 12.5px/1.4 var(--font-mono);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cl.ce .ce-where:hover,
+.cl.ce .ce-where[aria-expanded="true"] {
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.cl.ce .ce-status {
+  display: inline-block;
+  padding: 1px 7px;
+  border: var(--n-b2);
+  font: 700 12px/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+
+.cl.ce .ce-status.is-hidden,
+.cl.ce .ce-status.is-to-hide {
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.cl.ce .ce-status.is-stays,
+.cl.ce .ce-status.is-kept {
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+.cl.ce .ce-text {
+  max-width: 60ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.45 var(--font-serif);
+}
+
+/* The line between what is hidden and what stays. */
+.cl.ce .ce-line td {
+  padding: 4px 10px;
+  border-top: 3px dashed var(--n-line);
+  background: var(--n-paper);
+  font: 600 12px/1.4 var(--font-mono);
+}
+
+/* --------------------------------------------------------------- one page, marked */
+
+.cl.ce .ce-open > td {
+  padding: 0;
+  background: var(--n-paper);
+}
+
+.cl.ce .ce-wherebox {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-left: 8px solid var(--n-line);
+}
+
+.cl.ce .ce-pages {
+  margin: 0;
+  max-height: 5.5em;
+  overflow: auto;
+  font: 13px/1.5 var(--font-mono);
+}
+
+.cl.ce .ce-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.cl.ce .ce-pick select {
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 13px var(--font-mono);
+}
+
+.cl.ce .ce-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cl.ce .ce-k {
+  padding: 1px 6px;
+  border: 1px solid var(--n-line);
+  font: 12px/1.4 var(--font-mono);
+}
+
+.cl.ce .ce-page {
+  position: relative;
+  max-height: 420px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+}
+
+.cl.ce .ce-par {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  max-width: none;
+  margin: 0 0 6px;
+  padding: 3px 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13.5px/1.45 var(--font-serif);
+  color: var(--n-fg);
+}
+
+.cl.ce .ce-ln {
+  font: 11.5px/1.7 var(--font-mono);
+  opacity: 0.6;
+  text-align: right;
+}
+
+.cl.ce .ce-par.is-hidden,
+.cl.ce .ce-k.is-hidden {
+  background: var(--n-shade);
+}
+
+.cl.ce .ce-par.is-hidden del {
+  text-decoration-thickness: 2px;
+}
+
+.cl.ce .ce-par.is-repeat,
+.cl.ce .ce-k.is-repeat {
+  outline: 2px dashed var(--n-line);
+  outline-offset: -2px;
+}
+
+.cl.ce .ce-k.is-hidden {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.cl.ce .ce-par.is-this,
+.cl.ce .ce-k.is-this {
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.cl.ce .ce-par.is-this .ce-ln {
+  color: var(--n-on);
+}
+
+.cl.ce .ce-actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 760px) {
+  .cl.ce {
+    padding: 14px 16px 80px;
+  }
+
+  .cl.ce .ce-table thead {
+    display: none;
+  }
+
+  .cl.ce .ce-table,
+  .cl.ce .ce-table tbody,
+  .cl.ce .ce-table tr,
+  .cl.ce .ce-table td {
+    display: block;
+  }
+
+  .cl.ce .ce-row td {
+    border-top: 0;
+  }
+
+  .cl.ce .ce-row {
+    border-top: 2px solid var(--n-line);
+  }
+}

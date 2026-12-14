@@ -1,0 +1,455 @@
+/* The Roadmap, after the audit (drafts/rsi/AUDIT.md, section 5). Loaded after n.css by the root
+   layout. B's `.fb-rm-*` rules are in b.css; these put them on the stationery.
+
+   The whole journey is one sheet of rows: a main phase a row, its bar on a timeline of months, and
+   a column for each side track with what is read beside it. Names wrap; nothing is cut. The phases
+   below fold to one line each, the one being walked open. */
+
+.fn .fb-rm {
+  --trk: var(--n-yellow);
+  /* A mark drawn on the paper (a bar, a diamond, an empty ticket, a box to tick) is outlined in the
+     text's ink, so it stays visible on the dark sheet; what sits on a colour keeps the black line. */
+  --mark: var(--n-fg);
+}
+.fn .fb-rm .trk-structure { --trk: var(--n-green); }
+.fn .fb-rm .trk-mind { --trk: var(--n-blue); }
+.fn .fb-rm .trk-build { --trk: var(--n-pink); }
+
+/* B gives a channel's body the window's height; the roadmap is read down the sheet. */
+.fn .fb-chan.fb-rm .fb-c.fb-rm-body { height: auto; min-height: 0; gap: 40px; }
+
+/* --------------------------------------------------------------------------- the head */
+
+.fn .fb-rm-hero { gap: 32px; }
+.fn .fb-rm-roletitle {
+  color: var(--n-fg);
+  font: 800 clamp(28px, 3.2vw, 42px) / 1.05 var(--font-display);
+  letter-spacing: -0.025em;
+  text-shadow: none;
+}
+.fn .fb-rm-roletitle span { color: var(--n-dim); font: 600 13px/1.2 var(--font-mono); text-transform: none; }
+.fn .fb-rm-motto { border-left: 6px solid var(--n-pink); padding: 4px 0 4px 16px; }
+.fn .fb-rm-motto p { color: var(--n-fg); font-size: 17px; }
+.fn .fb-rm-goal { color: var(--n-fg); font: 700 18px/1.4 var(--font-sans); }
+
+.fn .fb-rm-objs { gap: 10px; }
+.fn .fb-rm-objs li {
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 10px;
+  align-content: start;
+  padding: 10px 12px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  box-shadow: var(--n-s1);
+}
+.fn .fb-rm-objs b { color: var(--n-fg); font: 700 15px/1.25 var(--font-display); }
+.fn .fb-rm-objs li > span:last-child { color: var(--n-fg); font-size: 14px; line-height: 1.4; }
+.fn .fb-rm-dot {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  align-self: start;
+  border: 2px solid var(--n-line);
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------- the journey */
+
+.fn .rmj { margin: 10px 0 0; }
+
+/* The key: one line, drawn with the journey's own marks. */
+.fn .rmj-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  max-width: none;
+  margin: 0 0 12px;
+  color: var(--n-fg);
+  font: 500 12.5px/1.3 var(--font-mono);
+}
+.fn .rmj-key > span { display: inline-flex; align-items: center; gap: 7px; }
+.fn .rmj-key i { font-style: normal; }
+.fn .rmj-k-bar { position: relative; display: inline-block; width: 46px; height: 14px; box-sizing: border-box; border: 2px solid var(--mark); background: var(--n-white); }
+.fn .rmj-k-bar > i { position: absolute; inset: 0 auto 0 0; width: 45%; background: var(--n-yellow); border-right: 2px solid var(--n-line); }
+.fn .rmj-key .rmj-k-pill { padding: 1px 7px; font-size: 12px; }
+.fn .rmj-key .rmj-pill.core { background: var(--n-green); color: var(--n-on); }
+
+.fn .rmj-grid {
+  --rmj-cols: minmax(150px, 13.5rem) minmax(220px, 1.3fr) repeat(var(--sides, 3), minmax(0, 1fr));
+  border: var(--n-b);
+  background: var(--n-white);
+  box-shadow: var(--n-s2);
+  color: var(--n-fg);
+}
+.fn .rmj-row {
+  display: grid;
+  grid-template-columns: var(--rmj-cols);
+  border-top: 1px solid var(--n-line);
+}
+.fn .rmj-row:nth-child(odd):not(.rmj-headrow) { background: var(--n-paper); }
+.fn .rmj-row:not(.rmj-headrow):hover { background: var(--n-shade); }
+.fn .rmj-row > * { min-width: 0; padding: 9px 10px; }
+.fn .rmj-row > * + * { border-left: 1px solid var(--n-line); }
+
+/* The header row stays in view while the rows scroll under it. */
+.fn .rmj-headrow {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-top: 0;
+  border-bottom: 2px solid var(--n-line);
+  background: var(--n-white);
+}
+.fn .rmj-th { display: grid; align-content: end; gap: 2px; }
+.fn .rmj-th b { font: 700 15px/1.15 var(--font-display); }
+.fn .rmj-th > span { color: var(--n-dim); font: 500 12px/1.3 var(--font-mono); }
+.fn .rmj-headrow > :is(.rmj-name, .rmj-cell) { background: var(--trk); color: var(--n-on); }
+.fn .rmj-headrow > :is(.rmj-name, .rmj-cell) > span { color: var(--n-on); }
+
+/* The phase's name: its number in a box, the name whole. */
+.fn a.rmj-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  color: var(--n-fg);
+  text-decoration: none;
+}
+.fn a.rmj-name:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
+.fn .rmj-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  box-sizing: border-box;
+  border: var(--n-b2);
+  background: var(--n-yellow);
+  color: var(--n-on);
+  font: 700 12px/1 var(--font-mono);
+}
+.fn .rmj-pt { display: grid; gap: 2px; }
+.fn .rmj-pt b { font: 700 14.5px/1.2 var(--font-sans); overflow-wrap: anywhere; }
+.fn .rmj-pt > span { color: var(--n-dim); font: 500 12px/1.2 var(--font-mono); }
+
+/* The timeline: a rule every three months, the phase's bar placed on it. The track runs inside
+   14px of padding each side, so the bar's percentages are of the track, not the cell. */
+.fn .rmj-time {
+  --gut: 14px;
+  position: relative;
+  min-height: 48px;
+  padding-left: var(--gut);
+  padding-right: var(--gut);
+  background-image: linear-gradient(90deg, var(--n-shade-2) 0 1px, transparent 1px);
+  background-size: 12.5% 100%;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-repeat: repeat-x;
+}
+.fn .rmj-time::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--gut);
+  width: 1px;
+  background: var(--n-shade-2);
+}
+.fn .rmj-headrow .rmj-time { min-height: 40px; background: none; }
+.fn .rmj-headrow .rmj-time::after { display: none; }
+.fn .rmj-track { position: absolute; inset: 0 var(--gut); }
+.fn .rmj-tick { position: absolute; bottom: 8px; transform: translateX(-50%); color: var(--n-fg); font: 600 12px/1 var(--font-mono); }
+.fn .rmj-unit { position: absolute; top: 8px; left: 0; color: var(--n-dim); font: 500 12px/1 var(--font-mono); }
+
+.fn .rmj-bar {
+  position: absolute;
+  top: 10px;
+  height: 14px;
+  min-width: 6px;
+  box-sizing: border-box;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  overflow: hidden;
+}
+.fn .rmj-bar > i { position: absolute; inset: 0 auto 0 0; background: var(--n-yellow); border-right: 2px solid var(--n-line); }
+.fn .rmj-bar > i[style="width:0%"],
+.fn .rmj-bar > i[style="width: 0%;"] { display: none; }
+.fn .rmj-bar:hover { box-shadow: var(--n-s1); }
+.fn .rmj-dias {
+  position: absolute;
+  top: 29px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.fn .rmj-ms { margin-left: 4px; color: var(--n-dim); font: 500 11px/1 var(--font-mono); }
+
+/* A milestone: a diamond, filled green when ticked. */
+.fn .rmj-dia {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 2px;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  transform: rotate(45deg);
+}
+.fn .rmj-dia.done { background: var(--n-green); }
+.fn a.rmj-dia:hover { background: var(--n-yellow); }
+
+/* What is read beside the phase: tickets that wrap, core ones in the track's colour. */
+.fn .rmj-pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fn .rmj-pills li { min-width: 0; max-width: 100%; }
+.fn .rmj-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1px 6px;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 500 12.5px/1.25 var(--font-sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.fn .rmj-pill.core { border-color: var(--n-line); background: var(--trk); color: var(--n-on); font-weight: 600; }
+.fn .rmj-pill.core .rmj-held { color: var(--n-on); }
+.fn .rmj-pill.ms { border-style: dashed; }
+.fn .rmj-pill .rmj-dia { width: 6px; height: 6px; }
+.fn a.rmj-pill:hover { box-shadow: var(--n-s1); transform: translate(-1px, -1px); }
+.fn .rmj-held { color: var(--n-fg); font: 700 13px/1 var(--font-sans); }
+
+/* The tracks' notes under the journey, as the stationery's cards. */
+.fn .fb-rm-tracks { gap: 12px; margin-top: 16px; }
+.fn .fb-rm-tracks li {
+  padding: 10px 12px;
+  border: var(--n-b2);
+  border-top: 8px solid var(--n-line);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+.fn .fb-rm-tracks li:nth-child(1) { border-top-color: var(--n-yellow); }
+.fn .fb-rm-tracks li:nth-child(2) { border-top-color: var(--n-green); }
+.fn .fb-rm-tracks li:nth-child(3) { border-top-color: var(--n-blue); }
+.fn .fb-rm-tracks li:nth-child(4) { border-top-color: var(--n-pink); }
+.fn .fb-rm-tracks b { color: var(--n-fg); font-family: var(--font-display); }
+.fn .fb-rm-tracks .fb-dim { color: var(--n-dim); }
+.fn .fb-rm-tracks p { color: var(--n-fg); font-size: 14px; }
+
+/* --------------------------------------------------------------------------- send me these next */
+
+.fn .fb-rm-next {
+  padding: 18px 20px;
+  border: var(--n-b);
+  background: var(--n-white);
+  box-shadow: var(--n-s2);
+}
+.fn .fb-rm-next > .fb-dim { margin: 6px 0 0; color: var(--n-fg); }
+.fn .fb-rm-next a { color: var(--n-fg); text-decoration-thickness: 2px; }
+.fn .fb-rm-next ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 0 24px;
+  margin-top: 14px;
+}
+.fn .fb-rm-next li {
+  display: block;
+  padding: 7px 0;
+  border-top: 1px solid var(--n-line);
+  color: var(--n-fg);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+/* A resource's kind, as a stamped tag. */
+.fn .fb-rm .fb-rm-kind {
+  flex: none;
+  padding: 1px 6px;
+  background: var(--n-fg);
+  color: var(--n-paper);
+  font: 600 11.5px/1.3 var(--font-mono);
+}
+.fn .fb-rm-next .fb-rm-kind { display: inline-block; margin-right: 6px; }
+.fn .fb-rm-next li > a { margin-left: 6px; white-space: nowrap; }
+
+/* --------------------------------------------------------------------------- phase by phase */
+
+.fn .fb-rm-track-head { align-items: center; border-bottom: var(--n-b); }
+.fn .rm-openall { display: inline-flex; gap: 10px; margin-left: auto; }
+.fn .rm-openall .fb-key { padding: 5px 12px; font-size: 14px; }
+
+.fn .fb-rm-phases { gap: 14px; }
+.fn .fb-rm-phase { display: block; }
+.fn .fb-rm-phase > details { border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s1); scroll-margin-top: 12px; }
+.fn .fb-rm-phase > details[open] { box-shadow: var(--n-s2); }
+.fn .fb-rm-sum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 230px 11.5rem auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 10px 14px;
+  list-style: none;
+  color: var(--n-fg);
+}
+.fn .fb-rm-sum::-webkit-details-marker { display: none; }
+.fn .fb-rm-sum::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 700 18px/1 var(--font-mono);
+}
+.fn details[open] > .fb-rm-sum::after { content: "−"; }
+.fn .fb-rm-sum:hover { background: var(--n-shade); }
+.fn details[open] > .fb-rm-sum { border-bottom: var(--n-b2); background: var(--n-yellow); color: var(--n-on); }
+.fn details[open] > .fb-rm-sum :is(.fb-rm-phase-title, .fb-rm-when, .fb-rm-counts) { color: var(--n-on); }
+.fn .fb-rm-rail::before { display: none; }
+.fn .fb-rm-rail span {
+  width: 36px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 700 14px/1 var(--font-mono);
+}
+.fn .fb-rm-sumtext { display: grid; gap: 2px; min-width: 0; }
+.fn .fb-rm-phase-title { margin: 0; color: var(--n-fg); font: 700 17px/1.25 var(--font-display); }
+.fn .fb-rm-when { margin: 0; color: var(--n-dim); font: 500 12.5px/1.3 var(--font-mono); }
+.fn .fb-rm-counts { color: var(--n-dim); font: 500 12.5px/1.3 var(--font-mono); text-align: right; }
+
+/* The phase's progress: the words on the paper, the fill a band under them, so the words never
+   sit on the colour. */
+.fn .fb-rm-progress {
+  display: block;
+  height: 26px;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+}
+.fn .fb-rm-progress i { top: auto; height: 6px; background: var(--n-green); border-top: 2px solid var(--n-line); border-right: 2px solid var(--n-line); }
+.fn details[open] > .fb-rm-sum :is(.fb-rm-progress, .fb-rm-rail span) { border-color: var(--n-line); }
+.fn .fb-rm-progress i[style="width:0%"],
+.fn .fb-rm-progress i[style="width: 0%;"] { display: none; }
+.fn .fb-rm-progress span { display: block; overflow: hidden; padding-left: 8px; color: var(--n-fg); font: 600 12px/16px var(--font-mono); white-space: nowrap; }
+
+.fn .fb-rm-phase-body { display: grid; gap: 14px; padding: 16px 18px 18px; }
+.fn .fb-rm-phase-body > .fb-soft { margin: 0; max-width: 80ch; color: var(--n-fg); }
+
+/* A resource: a card; two across when the sheet has the room. */
+.fn .fb-rm-items { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; margin: 0; }
+.fn .fb-rm-item {
+  align-content: start;
+  padding: 11px 13px;
+  border: var(--n-b2);
+  background: var(--n-paper);
+  color: var(--n-fg);
+}
+.fn .fb-rm-item.role-core { border-left: 8px solid var(--n-line); }
+.fn .fb-rm-item.role-on-ramp { border-left: 8px solid var(--n-blue); }
+.fn .fb-rm-item.role-optional { opacity: 1; border-style: dashed; }
+.fn .fb-rm-item.held { background: color-mix(in srgb, var(--n-green) 22%, var(--n-paper)); }
+.fn .fb-rm-item.side { border-left: 8px solid var(--track); }
+.fn .fb-rm-title { color: var(--n-fg); font: 700 15.5px/1.3 var(--font-sans); }
+.fn .fb-rm-by { color: var(--n-dim); font-size: 13.5px; }
+.fn .fb-rm-meta { gap: 6px 12px; color: var(--n-dim); font: 500 12.5px/1.3 var(--font-mono); }
+.fn .fb-rm-role.core { color: var(--n-fg); font-weight: 700; }
+.fn .fb-rm-role.on-ramp { color: var(--p-c); font-weight: 700; }
+.fn .fb-rm-objdots i { width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--n-line); }
+.fn .fb-rm-state { flex-basis: 100%; margin-left: 0; }
+.fn :is(.fb-rm-state, .fb-rm-state a) { color: var(--n-fg); font-weight: 600; text-decoration-thickness: 2px; }
+.fn .fb-rm-state .fb-rm-orig { color: var(--n-dim); font-weight: 500; }
+.fn .fb-rm-why { color: var(--n-fg); font-size: 14.5px; }
+.fn .fb-rm-do { color: var(--n-fg); font-size: 14px; overflow-wrap: anywhere; }
+.fn .fb-rm-do b { color: var(--n-fg); font-weight: 700; }
+.fn .fb-rm-tracktag { border: 1.5px solid var(--n-line); background: var(--track); color: var(--p-0); font-weight: 600; }
+
+.fn .fb-rm-beside { margin: 0; padding: 12px 0 0; border-left: 0; border-top: 2px dashed var(--n-line); }
+.fn .fb-rm-beside > .fb-kicker { margin: 0 0 10px; }
+
+/* Milestones: what checks the phase, each with its box. */
+.fn .fb-rm-ms { margin: 0; padding: 12px 14px; border: 2px dashed var(--n-line); background: var(--n-paper); }
+.fn .fb-rm-ms > .fb-kicker { margin: 0; }
+.fn .fb-rm-ms ul { gap: 12px; margin-top: 10px; }
+.fn .fb-rm-ms li { grid-template-columns: auto minmax(0, 1fr); gap: 12px; color: var(--n-fg); }
+.fn .fb-rm-ms b { color: var(--n-fg); font: 700 15px/1.3 var(--font-sans); }
+.fn .fb-rm-ms li.done b { color: var(--n-fg); text-decoration: line-through; text-decoration-thickness: 2px; }
+.fn .fb-rm-ms p { color: var(--n-fg); font-size: 14px; }
+.fn .fb-rm-ms .fb-rm-tracktag { margin-right: 8px; }
+
+/* The box itself: drawn, never the browser's. Empty when not done, a tick on green when done. */
+.fn .fb-rm-tick input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--mark);
+  background: var(--n-white);
+  box-shadow: 2px 2px 0 0 var(--n-line);
+  cursor: pointer;
+}
+.fn .fb-rm-tick input[type="checkbox"]:checked { background: var(--n-green); }
+.fn .fb-rm-tick input[type="checkbox"]:checked::after { content: "✓"; color: var(--n-on); font: 700 15px/1 var(--font-sans); }
+.fn .fb-rm-tick input[type="checkbox"]:disabled { cursor: progress; opacity: 0.6; }
+.fn .fb-rm-tick-ask { flex-wrap: wrap; gap: 8px; }
+.fn .fb-rm-tick-ask input {
+  width: min(280px, 60vw);
+  padding: 5px 8px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 500 13px var(--font-mono);
+}
+.fn .fb-rm-evidence { color: var(--n-fg); font-weight: 600; }
+
+/* --------------------------------------------------------------------------- how to walk it */
+
+.fn .fb-rm-principles ol { gap: 8px; max-width: 86ch; color: var(--n-fg); font-size: 15px; line-height: 1.5; }
+.fn .fb-rm-principles li::marker { font: 700 14px var(--font-mono); }
+
+/* --------------------------------------------------------------------------- narrower sheets */
+
+/* The machine open, or a narrow window: each phase takes two lines, its timeline across the top
+   and the side tracks' columns under it. */
+@container sheet (max-width: 1000px) {
+  .fn .fb-hero.fb-rm-hero { grid-template-columns: minmax(0, 1fr); }
+  .fn .fb-rm-objs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .fn .rmj-row { grid-template-columns: minmax(130px, 12rem) repeat(var(--sides, 3), minmax(0, 1fr)); }
+  .fn .rmj-row > .rmj-name { grid-row: 1 / span 2; grid-column: 1; }
+  .fn .rmj-row > .rmj-time { grid-row: 1; grid-column: 2 / -1; }
+  .fn .rmj-row > .rmj-cell { grid-row: 2; border-top: 1px dashed var(--n-line); }
+  .fn .rmj-row > .rmj-cell:nth-child(3) { border-left: 1px solid var(--n-line); }
+
+  .fn .fb-rm-sum { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .fn .fb-rm-sum::after { grid-column: 3; grid-row: 1; }
+  .fn .fb-rm-sum > :is(.fb-rm-progress, .fb-rm-counts) { grid-column: 2 / 4; }
+}
+
+/* Narrower still: everything in one column, each side track's tickets named by their track. */
+@container sheet (max-width: 620px) {
+  .fn .rmj-row { grid-template-columns: minmax(0, 1fr); }
+  .fn .rmj-row > * { grid-column: 1 !important; grid-row: auto !important; }
+  .fn .rmj-row > * + * { border-left: 0; }
+  .fn .rmj-row:not(.rmj-headrow) > .rmj-cell::before {
+    content: attr(data-track);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--n-dim);
+    font: 600 11px/1.2 var(--font-mono);
+  }
+  .fn .rmj-row:not(.rmj-headrow) > .rmj-cell:not(:has(li)) { display: none; }
+  .fn .rmj-headrow > .rmj-cell { display: none; }
+  .fn .rm-openall { margin-left: 0; }
+}

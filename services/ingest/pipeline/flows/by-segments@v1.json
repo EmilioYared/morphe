@@ -1,0 +1,11 @@
+{
+ "about": "A unit cut into segments where its explanations stop, then taught crux first over them, a layer a turn, read straight through.",
+ "blocks": {
+  "segment": {"impl": "segment@active"},
+  "story": {"impl": "crux", "model": "sonnet"},
+  "tutor": {"impl": "crux", "questions": "off"},
+  "keep": {"impl": "form@active"},
+  "correspond": {"impl": "discover"},
+  "graph": {"impl": "build"}
+ }
+}

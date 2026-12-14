@@ -1,0 +1,61 @@
+{
+ "about": "The second blind set, harder than blind.json: each structure is a concrete construction whose partner lives in another field, not a renamed axiom system a model recognises at sight. blind.json scored 7 of 8 with no help (Sonnet, 2026-11-18); its one miss, code length and prediction, is the kind kept here. Scored as blind.json is, a restatement never a hit.",
+ "items": [
+  {
+   "id": "ways",
+   "title": "Counting step by step",
+   "hidden": "binomial coefficients, and counting subsets of a given size",
+   "lean": "/-- Ways to count, built up step by step. -/\ndef ways : ℕ → ℕ → ℕ\n  | _, 0 => 1\n  | 0, _ + 1 => 0\n  | n + 1, k + 1 => ways n k + ways n (k + 1)",
+   "expect": "choose|powersetCard|multichoose|Finset\\.card"
+  },
+  {
+   "id": "blend",
+   "title": "Mixing two sequences",
+   "hidden": "multiplying power series (the Cauchy product)",
+   "lean": "/-- Mixing two sequences: each term sums the products whose positions add up to it. -/\ndef blend (a b : ℕ → ℤ) (n : ℕ) : ℤ := ∑ i ∈ Finset.range (n + 1), a i * b (n - i)",
+   "expect": "PowerSeries|Polynomial|coeff_mul|antidiagonal"
+  },
+  {
+   "id": "shear",
+   "title": "Shearing the plane",
+   "hidden": "a homomorphism from (ℤ, +) into 2×2 matrices under multiplication",
+   "lean": "/-- A shear of the plane by `n` steps. -/\ndef shear (n : ℤ) : Matrix (Fin 2) (Fin 2) ℤ := !![1, n; 0, 1]",
+   "expect": "Multiplicative|→\\*|MonoidHom|≃\\*|MulEquiv|AddMonoidHom|zpowers|Subgroup"
+  },
+  {
+   "id": "quarter",
+   "title": "A quarter turn of the grid",
+   "hidden": "multiplication by i in the Gaussian integers; an action of a cyclic group of order 4",
+   "lean": "/-- Turning a grid point a quarter turn about the origin. -/\ndef quarter (p : ℤ × ℤ) : ℤ × ℤ := (-p.2, p.1)",
+   "expect": "GaussianInt|Zsqrtd|ℤ√|Complex\\.I|ZMod 4|MulAction|AddAction|zpowers|Equiv\\.Perm|orderOf"
+  },
+  {
+   "id": "measures",
+   "title": "One count measuring another",
+   "hidden": "divisibility, and through prime factorisations the order on multisets of primes",
+   "lean": "/-- One count measures another when the second is a whole number of the first. -/\ndef measures (a b : ℕ) : Prop := ∃ k, b = a * k",
+   "expect": "factorization|Multiset|Finsupp|primeFactors|OrderEmbedding|↪o|Associates"
+  },
+  {
+   "id": "bothLit",
+   "title": "Lamps lit in both patterns",
+   "hidden": "intersection in the Boolean algebra of subsets (Finset or Set)",
+   "lean": "/-- Lamps in a row, and the lamps lit in both of two patterns. -/\ndef bothLit {n : ℕ} (s t : Fin n → Bool) : Fin n → Bool := fun i => s i && t i",
+   "expect": "Finset|\\bSet\\b|BooleanAlgebra|≃o|OrderIso|⊓"
+  },
+  {
+   "id": "grow",
+   "title": "A sum growing by smaller pieces",
+   "hidden": "the exponential, a homomorphism from addition to multiplication",
+   "lean": "/-- A sum that keeps growing by ever smaller pieces. -/\nnoncomputable def grow (x : ℝ) : ℝ := ∑' n, x ^ n / n.factorial",
+   "expect": "Real\\.exp|NormedSpace\\.exp|Multiplicative|→\\*|MonoidHom"
+  },
+  {
+   "id": "surprise",
+   "title": "Code length as summed surprise",
+   "hidden": "prediction: code lengths are log-probabilities, so coding is predicting (entropy, distributions)",
+   "lean": "/-- The ideal code length, in bits, of an outcome the model assigns probability `p`. -/\nnoncomputable def codeLength (p : ℝ) : ℝ := -Real.logb 2 p\n\n/-- A sequence predicted step by step: its code length is the sum of each step's surprise. -/\nnoncomputable def seqCodeLength {n : ℕ} (p : Fin n → ℝ) : ℝ := ∑ i, codeLength (p i)",
+   "expect": "negMulLog|[Ee]ntropy|PMF|Multiplicative|Additive|→\\*|≃\\*|MonoidHom"
+  }
+ ]
+}

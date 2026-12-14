@@ -1,0 +1,10 @@
+{
+ "about": "The whole unit in one reply (unit@v4), crux first, read straight through: no segmenting and no plan of ideas before the tutor. Stories crux first in Manim on Sonnet (they plan the unit's ideas for themselves).",
+ "blocks": {
+  "story": {"impl": "crux", "model": "sonnet"},
+  "tutor": {"impl": "one-shot"},
+  "keep": {"impl": "form@active"},
+  "correspond": {"impl": "discover"},
+  "graph": {"impl": "build"}
+ }
+}

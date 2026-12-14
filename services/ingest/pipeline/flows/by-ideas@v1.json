@@ -1,0 +1,11 @@
+{
+ "about": "A unit planned into its ideas first (unit@v3), then taught an idea a turn, each checked against its sentences. Stories crux first from the same plan.",
+ "blocks": {
+  "ideas": {"impl": "unit@v3"},
+  "story": {"impl": "crux", "model": "sonnet"},
+  "tutor": {"impl": "ideas"},
+  "keep": {"impl": "form@active"},
+  "correspond": {"impl": "discover"},
+  "graph": {"impl": "build"}
+ }
+}

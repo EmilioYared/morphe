@@ -1,0 +1,665 @@
+/* The partition stage, after the audit (drafts/rsi/AUDIT.md). Loaded after n.css by the root layout.
+ *
+ * Scoped under `.plan.pt` (components/Structure.tsx). Colours are the stationery's tokens only, so the
+ * night sheet turns with them: text on paper `--n-fg`, text on a colour `--n-on`, lines `--n-line`. */
+
+.plan.pt {
+  background: var(--n-paper);
+  color: var(--n-fg);
+}
+
+.plan.pt .plan-in {
+  padding: 18px 24px 90px;
+}
+
+/* The bar's counts: ink, never the old chrome grey or a literal black. */
+.plan.pt .bar .meta,
+.plan.pt .bar .meta b {
+  color: var(--n-fg);
+}
+
+/* --------------------------------------------------------------- the head */
+
+.plan.pt .pt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 28px;
+  margin-bottom: 16px;
+}
+
+.plan.pt .pt-lede {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.plan.pt .pt-lede h1 {
+  margin: 0 0 6px;
+  color: var(--n-fg);
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.plan.pt .pt-lede p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--n-fg);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.plan.pt .pt-lede b {
+  color: var(--n-fg);
+  font-weight: 700;
+}
+
+/* Four measures, one strip of tiles. */
+.plan.pt .pt-stats {
+  display: flex;
+  margin: 0;
+  border: var(--n-b);
+  box-shadow: var(--n-s1);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+.plan.pt .pt-stats > div {
+  padding: 8px 14px;
+  border-right: var(--n-b2);
+}
+
+.plan.pt .pt-stats > div:last-child {
+  border-right: 0;
+}
+
+.plan.pt .pt-stats dt {
+  color: var(--n-fg);
+  font: 500 12px/1 var(--font-mono);
+}
+
+.plan.pt .pt-stats dd {
+  margin: 5px 0 0;
+  color: var(--n-fg);
+  font: 800 24px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.plan.pt .pt-stats dd.from {
+  margin-top: 3px;
+  font: 400 12px/1.2 var(--font-mono);
+}
+
+/* ----------------------------------------------------- toggle group, tabs */
+
+.plan.pt .pt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.plan.pt .pt-group {
+  display: inline-flex;
+  border: var(--n-b2);
+  box-shadow: var(--n-s1);
+  background: var(--n-white);
+}
+
+.plan.pt .pt-group button {
+  padding: 6px 12px;
+  border: 0;
+  border-right: var(--n-b2);
+  border-radius: 0;
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 14px/1.2 var(--font-display);
+  cursor: pointer;
+}
+
+.plan.pt .pt-group button:last-child {
+  border-right: 0;
+}
+
+.plan.pt .pt-group button:hover {
+  background: var(--n-shade);
+}
+
+.plan.pt .pt-group button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.plan.pt .pt-hint {
+  color: var(--n-fg);
+  font: 400 13px/1.3 var(--font-mono);
+}
+
+/* ------------------------------------------------------------- the table */
+
+.plan.pt .pt-scroll {
+  overflow-x: auto;
+  border: var(--n-b);
+  box-shadow: var(--n-s2);
+  background: var(--n-white);
+  margin-right: 5px;
+}
+
+.plan.pt .pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--n-fg);
+  font-size: 14.5px;
+}
+
+.plan.pt .pt-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  border-bottom: var(--n-b);
+  background: var(--area);
+  color: var(--n-on);
+  font: 700 13.5px/1.2 var(--font-display);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.plan.pt .pt-table th + th {
+  border-left: var(--n-b2);
+}
+
+.plan.pt .pt-table th.num {
+  text-align: right;
+}
+
+.plan.pt .pt-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plan.pt .pt-sort span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.plan.pt .pt-sort:hover,
+.plan.pt .pt-sort.on {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.plan.pt .pt-table td {
+  padding: 5px 10px;
+  border-top: 1px solid color-mix(in srgb, var(--n-fg) 22%, transparent);
+  vertical-align: top;
+  line-height: 1.35;
+}
+
+.plan.pt .pt-table td + td {
+  border-left: 1px solid color-mix(in srgb, var(--n-fg) 22%, transparent);
+}
+
+.plan.pt .pt-table tbody tr {
+  cursor: pointer;
+}
+
+.plan.pt .pt-table tbody tr:hover td:not(.c),
+.plan.pt .pt-table tbody tr.lit td:not(.c) {
+  background: color-mix(in srgb, var(--area) 45%, var(--n-white));
+}
+
+.plan.pt .pt-table td.n {
+  width: 1%;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* Titles wrap; never an ellipsis. */
+.plan.pt .pt-table td.t {
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.plan.pt .pt-table td.t a {
+  color: var(--n-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.plan.pt .pt-table td.t a:hover,
+.plan.pt .pt-table td.t a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.plan.pt .pt-part {
+  margin-left: 8px;
+  white-space: nowrap;
+  color: var(--n-fg);
+  font-size: 11.5px;
+  opacity: 0.8;
+}
+
+.plan.pt .pt-table td.c {
+  min-width: 180px;
+  background: var(--n-shade);
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+.plan.pt .pt-table td.c .mono {
+  font-weight: 700;
+}
+
+.plan.pt .pt-table td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan.pt .pt-table td.w {
+  width: 170px;
+}
+
+.plan.pt .pt-table td.w > .mono {
+  display: inline-block;
+  min-width: 4.5em;
+}
+
+.plan.pt .pt-table tr.is-front td:not(.c),
+.plan.pt .pt-table tr.is-back td:not(.c) {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--n-fg) 7%, transparent) 6px 8px
+  );
+}
+
+/* Kind, as a badge: taught is the area's colour, front and back are paper. */
+.plan.pt .pt-kind {
+  display: inline-block;
+  padding: 1px 7px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 12px/1.4 var(--font-mono);
+}
+
+.plan.pt .pt-kind.k-taught {
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.plan.pt .pt-over {
+  padding: 0 4px;
+  background: var(--n-coral);
+  color: var(--n-on);
+  font-size: 11px;
+}
+
+/* The words to scale, against the limit. */
+.plan.pt .pt-meter {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: 90px;
+  height: 9px;
+  margin-left: 8px;
+  border: 1.5px solid var(--n-line);
+  background: var(--n-paper);
+}
+
+.plan.pt .pt-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--n-fg);
+}
+
+.plan.pt .pt-meter s {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px dashed var(--n-coral);
+}
+
+/* ------------------------------------------------------------- the bars */
+
+.plan.pt .pt-bars {
+  margin-top: 30px;
+}
+
+.plan.pt .pt-bars-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-bottom: 8px;
+}
+
+.plan.pt .pt-bars-head h2 {
+  margin: 0;
+  color: var(--n-fg);
+  font: 800 22px/1.1 var(--font-display);
+}
+
+.plan.pt .pt-legend {
+  max-width: 100ch;
+  margin: 0 0 10px;
+  color: var(--n-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.plan.pt .pt-rows {
+  padding: 6px 12px 10px;
+  border: var(--n-b);
+  box-shadow: var(--n-s2);
+  background: var(--n-white);
+  margin-right: 5px;
+}
+
+.plan.pt .prow {
+  /* Every column fixed but the track, so the threshold lines fall in the same place on every row. */
+  grid-template-columns: 26px 240px 1fr 270px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--n-fg) 18%, transparent);
+}
+
+.plan.pt .prow:last-child {
+  border-bottom: 0;
+}
+
+.plan.pt .prow.pt-scale-row {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.plan.pt .prow.shown {
+  background: var(--n-shade);
+}
+
+.plan.pt .pn {
+  padding-top: 4px;
+  color: var(--n-fg);
+  font-weight: 700;
+}
+
+/* The chapter's whole name, wrapped. */
+.plan.pt .pname {
+  padding-top: 3px;
+  color: var(--n-fg);
+  font: 600 14.5px/1.3 var(--font-sans);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.plan.pt .prow:hover .pname {
+  color: var(--n-fg);
+  text-decoration: underline;
+}
+
+.plan.pt .is-front .pname,
+.plan.pt .is-back .pname {
+  color: var(--n-fg);
+  font-style: italic;
+}
+
+.plan.pt .pcut {
+  border: var(--n-b2);
+  border-radius: 0;
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 500 11px/1.4 var(--font-mono);
+}
+
+.plan.pt .prow.shown .pcut {
+  border-color: var(--n-line);
+  background: var(--area);
+  color: var(--n-on);
+}
+
+.plan.pt .pmeta {
+  padding-top: 5px;
+  text-align: right;
+  white-space: normal;
+  color: var(--n-fg);
+  font-size: 12.5px;
+}
+
+.plan.pt .ptrack {
+  height: 34px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(var(--rule) - 1px),
+    color-mix(in srgb, var(--n-fg) 30%, transparent) calc(var(--rule) - 1px),
+    color-mix(in srgb, var(--n-fg) 30%, transparent) var(--rule)
+  );
+}
+
+.plan.pt .pscale span {
+  color: var(--n-fg);
+}
+
+/* A unit: heavy edges are the cut. */
+.plan.pt .pbox {
+  container-type: inline-size;
+  border: 2px solid var(--n-line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--area) 55%, var(--n-white));
+  color: var(--n-on);
+}
+
+.plan.pt .pbox + .pbox {
+  margin-left: 0;
+  border-left-width: 3px;
+}
+
+.plan.pt .pbox:hover,
+.plan.pt .pbox.lit {
+  background: var(--area);
+  border-color: var(--n-line);
+  box-shadow: var(--n-s1);
+}
+
+.plan.pt .is-front .pbox,
+.plan.pt .is-back .pbox {
+  border-color: var(--n-line);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--n-shade) 0 5px,
+    var(--n-white) 5px 9px
+  );
+  color: var(--n-fg);
+}
+
+.plan.pt .pbox.over {
+  background: var(--n-coral);
+}
+
+/* A sub-chapter the unit kept: a hairline, not a cut. */
+.plan.pt .psec {
+  border-right: 1px solid color-mix(in srgb, var(--n-line) 45%, transparent);
+}
+
+.plan.pt .psec:last-child {
+  border-right: 0;
+}
+
+/* Each box says which unit it is and how long, on its own, on a chip over the hairlines. */
+.plan.pt .pt-tag {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  max-width: calc(100% - 6px);
+  display: flex;
+  flex-direction: column;
+  padding: 1px 3px;
+  overflow: hidden;
+  background: var(--n-white);
+  color: var(--n-fg);
+  font-size: 10.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Too narrow for a label: the box's title says it on hover, and the table says it in full. */
+@container (max-width: 44px) {
+  .plan.pt .pt-tag { display: none; }
+}
+
+.plan.pt .pt-tag b {
+  font-weight: 700;
+}
+
+.plan.pt .pdetail {
+  border-left: var(--n-b2);
+}
+
+.plan.pt :is(.pdhead, .psrow, .psrow em, .psrow .pu) {
+  color: var(--n-fg);
+}
+
+.plan.pt .pdhead {
+  border-bottom: var(--n-b2);
+}
+
+.plan.pt .psrow .pt {
+  white-space: normal;
+  overflow: visible;
+}
+
+.plan.pt .psrow.lit {
+  background: color-mix(in srgb, var(--area) 45%, var(--n-white));
+}
+
+/* ------------------------------------------------------- how it was cut */
+
+.plan.pt .pt-how {
+  margin: 30px 5px 0 0;
+  border: var(--n-b);
+  box-shadow: var(--n-s1);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+.plan.pt .pt-how summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font: 700 16px/1.2 var(--font-display);
+  list-style: none;
+  cursor: pointer;
+}
+
+.plan.pt .pt-how summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan.pt .pt-how summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: var(--n-b2);
+  background: var(--area);
+  color: var(--n-on);
+  font: 700 16px/1 var(--font-mono);
+}
+
+.plan.pt .pt-how[open] summary {
+  border-bottom: var(--n-b2);
+}
+
+.plan.pt .pt-how[open] summary::before {
+  content: "−";
+}
+
+.plan.pt .pt-how-in {
+  padding: 12px 14px 16px;
+}
+
+.plan.pt .pt-how-in p {
+  max-width: 80ch;
+  margin: 0 0 8px;
+  color: var(--n-fg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.plan.pt .pt-how-in b {
+  color: var(--n-fg);
+}
+
+.plan.pt .pt-how .cut-found {
+  color: var(--n-fg);
+  font-size: 14px;
+}
+
+.plan.pt .pt-tree {
+  margin: 6px 0 14px;
+}
+
+.plan.pt .pt-tree .dendro {
+  margin: 4px 0 0;
+}
+
+.plan.pt .pt-tree figcaption {
+  color: var(--n-fg);
+  font-size: 13px;
+}
+
+.plan.pt .dendro-labels {
+  display: flex;
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.plan.pt .dendro-labels span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--n-fg);
+  font: 600 11px/1.2 var(--font-mono);
+  text-align: center;
+}
+
+.plan.pt .dendro-labels span.dl-aside {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.plan.pt .pt-how :is(.cut-model, .cut-aside) {
+  color: var(--n-fg);
+}
+
+@media (max-width: 720px) {
+  .plan.pt .plan-in {
+    padding: 14px 16px 90px;
+  }
+  .plan.pt .prow {
+    grid-template-columns: 24px 1fr;
+  }
+  .plan.pt .prow > .ptrack,
+  .plan.pt .prow > .pscale,
+  .plan.pt .prow > .pmeta {
+    grid-column: 2;
+  }
+}
+
+.plan.pt .dendro-labels span.dl-split {
+  font-weight: 800;
+}

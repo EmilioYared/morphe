@@ -1,0 +1,33 @@
+{
+ "about": "Hard items (2026-11-19): correspondences that are not one Mathlib theorem away. Each gives only one side, under innocent names, with no question.",
+ "items": [
+  {
+   "id": "kraft",
+   "title": "Lengths that fit, and their average",
+   "hidden": "compression is prediction, in full: lengths fitting Kraft's inequality are exactly sub-probability distributions q_i = 2^(-l_i); the average length under weights w is at least the entropy of w (Gibbs), with equality exactly when w = q, so the shortest lengths for w are the ones that predict w. Nothing in the input says probability, logarithm, entropy, code or prediction.",
+   "lean": "/-- Lengths, one for each of `n` items, that fit together: their halvings add up to at most one. -/\ndef fits {n : ℕ} (l : Fin n → ℕ) : Prop := ∑ i, ((1 : ℝ) / 2) ^ l i ≤ 1\n\n/-- The average length when item `i` turns up with weight `w i`. -/\ndef avgLen {n : ℕ} (w : Fin n → ℝ) (l : Fin n → ℕ) : ℝ := ∑ i, w i * l i",
+   "expect": "negMulLog|[Ee]ntropy|klDiv|PMF|stdSimplex|ProbabilityMeasure|Real\\.log|logb"
+  },
+  {
+   "id": "blendring",
+   "title": "Two patterns blended around a ring",
+   "hidden": "the discrete Fourier transform turns cyclic convolution into pointwise multiplication (the convolution theorem on ZMod n), with characters e^(2πi jk/n)",
+   "lean": "/-- Two patterns around a ring of `n` places, blended: each place sums one pattern against the other run backwards. -/\nnoncomputable def blendRing {n : ℕ} [NeZero n] (f g : ZMod n → ℂ) (k : ZMod n) : ℂ := ∑ j, f j * g (k - j)",
+   "expect": "dft|𝓕|[Ff]ourier|AddChar|stdAddChar|rootOfUnity|Complex\\.exp"
+  },
+  {
+   "id": "tally",
+   "title": "A count built from divisors",
+   "hidden": "Burnside's lemma for necklaces: the formula counts colourings of n beads in k colours up to rotation, the orbits of the cyclic group acting on Fin n → Fin k. From the formula to the structure it counts.",
+   "lean": "/-- A count built from the divisors of `n`. -/\ndef tally (n k : ℕ) : ℕ := (∑ d ∈ n.divisors, Nat.totient d * k ^ (n / d)) / n",
+   "expect": "MulAction|AddAction|orbit|Quotient|card_quotient|orbitRel|Burnside|fixedPoints"
+  },
+  {
+   "id": "walk",
+   "title": "Three times the last, less twice the one before",
+   "hidden": "a linear recurrence and its rational generating function 1/((1 - x)(1 - 2x)), or Mathlib's linear recurrence theory (its characteristic polynomial, solutions a vector space spanned by geometric sequences)",
+   "lean": "/-- Each step is three times the last, less twice the one before. -/\ndef walk : ℕ → ℤ\n  | 0 => 1\n  | 1 => 3\n  | n + 2 => 3 * walk (n + 1) - 2 * walk n",
+   "expect": "LinearRecurrence|charPoly|PowerSeries|Polynomial|geom"
+  }
+ ]
+}

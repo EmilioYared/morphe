@@ -1,0 +1,61 @@
+{
+ "about": "Structures under invented names that are secretly a known structure, given with no question. A hit is a proved claim whose kind was granted and whose type (corr's or a claim_'s, as Lean printed it) matches `expect`, which names the hidden partner. Nothing in an input names its partner. Used by discover_bench.py.",
+ "items": [
+  {
+   "id": "glorp",
+   "title": "Moves that combine and undo",
+   "hidden": "a group",
+   "lean": "/-- A way of combining two moves into one, a move that does nothing, and a way of undoing a move. -/\nstructure Glorp (M : Type) where\n  mix : M → M → M\n  rest : M\n  undo : M → M\n  mix_assoc : ∀ a b c, mix (mix a b) c = mix a (mix b c)\n  rest_mix : ∀ a, mix rest a = a\n  undo_mix : ∀ a, mix (undo a) a = rest",
+   "expect": "\\bGroup\\b|\\bMonoid\\b|DivInvMonoid|MulEquiv|≃\\*"
+  },
+  {
+   "id": "boxes",
+   "title": "Boxes that fit inside each other",
+   "hidden": "a join-semilattice",
+   "lean": "/-- Boxes, one fitting inside another, and the smallest box holding two. -/\nstructure Boxes (B : Type) where\n  fits : B → B → Prop\n  fits_refl : ∀ a, fits a a\n  fits_trans : ∀ a b c, fits a b → fits b c → fits a c\n  fits_antisymm : ∀ a b, fits a b → fits b a → a = b\n  hull : B → B → B\n  left_fits : ∀ a b, fits a (hull a b)\n  right_fits : ∀ a b, fits b (hull a b)\n  hull_least : ∀ a b c, fits a c → fits b c → fits (hull a b) c",
+   "expect": "SemilatticeSup|PartialOrder|\\bLattice\\b|IsLUB|⊔|≃o"
+  },
+  {
+   "id": "spread",
+   "title": "Spreading points forward and pulling them back",
+   "hidden": "a Galois connection (image and preimage)",
+   "lean": "/-- Where a map sends a group of points. -/\ndef spread {X Y : Type} (f : X → Y) (A : X → Prop) : Y → Prop := fun y => ∃ x, A x ∧ f x = y\n\n/-- The points a map sends into a group. -/\ndef pullBack {X Y : Type} (f : X → Y) (B : Y → Prop) : X → Prop := fun x => B (f x)",
+   "expect": "GaloisConnection|⊣|Set\\.image|Set\\.preimage|image_subset_iff"
+  },
+  {
+   "id": "outranks",
+   "title": "A ranking read from the bottom",
+   "hidden": "the order dual",
+   "lean": "/-- One thing outranks another when the usual ranking says the reverse. -/\ndef outranks {α : Type} [PartialOrder α] (a b : α) : Prop := b ≤ a",
+   "expect": "ᵒᵈ|OrderDual|toDual"
+  },
+  {
+   "id": "switches",
+   "title": "Flipping a row of switches",
+   "hidden": "addition in (ZMod 2)ⁿ, a vector space over the field with two elements",
+   "lean": "/-- A row of switches, and flipping each switch that is on in a pattern. -/\ndef flipBy {n : ℕ} (s t : Fin n → Bool) : Fin n → Bool := fun i => xor (s i) (t i)",
+   "expect": "ZMod|AddCommGroup|AddGroup|AddEquiv|≃\\+|Module|CharP"
+  },
+  {
+   "id": "outside",
+   "title": "Everything not in a region",
+   "hidden": "complement, an order-reversing involution (a Boolean algebra's complement)",
+   "lean": "/-- Everything not in a region. -/\ndef outside {α : Type} (A : α → Prop) : α → Prop := fun x => ¬ A x",
+   "expect": "ᵒᵈ|OrderDual|ᶜ|compl|BooleanAlgebra|HeytingAlgebra|Antitone"
+  },
+  {
+   "id": "detour",
+   "title": "No shortcut through a detour",
+   "hidden": "the triangle inequality of a (quasi-)metric",
+   "lean": "/-- Going from `a` to `c` never costs more than going through `b`. -/\nstructure NoShortcut (cost : ℕ → ℕ → ℕ) : Prop where\n  detour : ∀ a b c, cost a c ≤ cost a b + cost b c",
+   "expect": "dist|Metric|triangle|EDist|norm"
+  },
+  {
+   "id": "surprise",
+   "title": "Code length as summed surprise",
+   "hidden": "prediction: code lengths are log-probabilities, so coding is predicting (entropy, distributions)",
+   "lean": "/-- The ideal code length, in bits, of an outcome the model assigns probability `p`. -/\nnoncomputable def codeLength (p : ℝ) : ℝ := -Real.logb 2 p\n\n/-- A sequence predicted step by step: its code length is the sum of each step's surprise. -/\nnoncomputable def seqCodeLength {n : ℕ} (p : Fin n → ℝ) : ℝ := ∑ i, codeLength (p i)",
+   "expect": "negMulLog|[Ee]ntropy|PMF|Multiplicative|Additive|→\\*|≃\\*|MonoidHom"
+  }
+ ]
+}

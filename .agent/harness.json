@@ -1,0 +1,13 @@
+{
+ "about": "The agent's own harness, after Harness² (arXiv 2610.14224): the eight components a harness around a frozen model is made of, each a file the agent reads or code it runs under. The library grows with every change the learner decides on.",
+ "components": [
+  {"component": "system prompt", "files": ["system-prompt.md"], "line": "Who it is, where it works, what it says when done."},
+  {"component": "guardrails", "files": ["guardrails.md"], "line": "What it must never and always do, whatever is asked."},
+  {"component": "memory", "files": ["library/INDEX.md"], "line": "Lessons from earlier changes, the nearest read with each new one."},
+  {"component": "skills", "files": ["skills/edit-a-prompt.md"], "line": "How to do one kind of change well; read when the change is of that kind."},
+  {"component": "tool guidance", "files": ["tool-guidance.md"], "line": "How to use its file tools in this repository."},
+  {"component": "scripts", "files": [], "code": "apps/web/src/lib/change.ts", "line": "The probe: a Sandbox run of the tutor in use, reading the candidate's prompts."},
+  {"component": "subagents", "files": [], "line": "None yet: one agent makes each change."},
+  {"component": "middleware", "files": [], "code": "apps/web/src/lib/change.ts", "line": "Its own worktree, file tools only, and the learner's accept or revert around every change."}
+ ]
+}

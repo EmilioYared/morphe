@@ -1,0 +1,2024 @@
+/*
+ * Frontend B, the night channel.
+ *
+ * MORPHE: a tube in a dark room, in the colours of a broken signal (red, green, blue). Everything here is scoped under `.fb`,
+ * so frontend A is untouched. The components B shares with A are styled through
+ * A's own tokens: re-pointing them here turns every shared view to phosphor
+ * without restyling it rule by rule.
+ *
+ *   CRT            scanlines, a rolling bar, a curved tube's vignette, glow
+ *   pink phosphor  one hue, ordered by brightness; the spectrum becomes a ramp
+ *   1-bit dither   images and the PDF are thresholded to pink or black;
+ *                  textures are checkerboards and Bayer steps, never gradients
+ *   flashlight     the pointer lights the room and shows the dream behind it
+ *   blob tracking  what you point at, or tab to, is boxed, tagged and linked
+ *   datamosh       changing page smears the picture for half a second
+ *   dreamcore      a dithered night sky, drifting clouds, stars, soft captions
+ */
+
+.fb {
+  /* The phosphor, as a ramp from ember to white-hot. */
+  --p-0: #050608;
+  --p-1: #0a0c12;
+  --p-2: #10131c;
+  --p-3: #161a26;
+  --p-line: #242a3c;
+  --p-line-strong: #3a4466;
+  --p-dim: #8d94aa;
+  --p-mid: #c6cde0;
+  --p-hot: var(--p-hot);
+  --p-white: var(--p-white);
+
+  /* A's surfaces and text. */
+  --ink-0: var(--p-0);
+  --ink-1: var(--p-1);
+  --ink-2: var(--p-2);
+  --ink-3: var(--p-3);
+  --line: var(--p-line);
+  --line-strong: var(--p-line-strong);
+  --text: var(--p-white);
+  --text-2: var(--p-mid);
+  --text-3: var(--p-dim);
+  --desk: var(--p-0);
+  --desk-sunk: var(--p-0);
+  --desk-high: var(--p-2);
+  --rule: var(--p-line);
+  --chrome: var(--p-white);
+  --chrome-dim: var(--p-mid);
+  --chrome-faint: var(--p-dim);
+  --r: 0;
+
+  /* The reader's white page becomes a dark one, lit pink. */
+  --page: #090b10;
+  --page-ink: var(--p-white);
+  --page-dim: var(--p-dim);
+  --page-rule: var(--p-line);
+
+  /* A's spectrum, collapsed to one phosphor: six steps of brightness, so an
+     order still reads as an order. */
+  --d-orange: var(--p-b);
+  --d-rose: var(--p-m);
+  --d-violet: var(--p-r);
+  --d-blue: var(--p-hot);
+  --d-cyan: var(--p-hot-soft);
+  --d-green: var(--p-white);
+  --signal: var(--p-hot);
+  --live: var(--p-hot);
+  --warn: var(--p-m);
+  --brass: var(--p-m);
+  --blue: var(--p-mid);
+  --blue-deep: var(--p-line-strong);
+  --blue-wash: color-mix(in srgb, var(--p-hot) 8%, transparent);
+
+  --g1: #1a1f30;
+  --g2: #3a4466;
+  --g3: var(--p-b);
+  --g4: var(--p-c);
+  --g5: var(--p-hot-soft);
+
+  --l-instance: var(--p-hot-soft);
+  --l-model: var(--p-r);
+  --l-structure: var(--p-hot);
+  --l-meta: var(--p-white);
+  --k-book: var(--p-hot);
+  --k-paper: var(--p-hot);
+  --k-course: var(--p-mid);
+  --k-site: var(--p-mid);
+  --k-codebase: var(--d-cyan);
+  --k-playlist: var(--d-violet);
+  --k-custom: var(--p-dim);
+
+  /* A's tokens built from other tokens were resolved with A's colours where they
+     were declared, so they are rebuilt here from the phosphor. */
+  --chunks: repeating-linear-gradient(90deg, var(--p-hot) 0 6px, transparent 6px 8px, var(--p-line-strong) 8px 14px, transparent 14px 16px);
+  --chunks-v: repeating-linear-gradient(180deg, var(--p-hot) 0 6px, transparent 6px 8px, var(--p-line-strong) 8px 14px, transparent 14px 16px);
+  --grad: linear-gradient(100deg, var(--g1), var(--g3) 46%, var(--g5));
+  --grad-soft: linear-gradient(100deg, #1a1f3026, color-mix(in srgb, var(--p-b) 15%, transparent) 46%, color-mix(in srgb, var(--p-hot-soft) 15%, transparent));
+  --d1: radial-gradient(circle, var(--g4) 0.78px, #0000 1.13px) 0 0 / 4px 4px;
+  --d2: radial-gradient(circle, var(--g4) 1.15px, #0000 1.5px) 0 0 / 4px 4px;
+  --d3: radial-gradient(circle, var(--g4) 1.43px, #0000 1.78px) 0 0 / 4px 4px;
+  --d4: radial-gradient(circle, var(--g4) 1.66px, #0000 2.01px) 0 0 / 4px 4px;
+  --d5: radial-gradient(circle, var(--g4) 1.86px, #0000 2.21px) 0 0 / 4px 4px;
+
+  /* The interface speaks in the machine's voice (labels, buttons, data, code); what is read at
+     length is in the reading face (below, "Reading"); the book stays in its serif. The tube's
+     pixel face is kept for B's own headings and A's page titles, where it is large enough to read
+     and never asked to be bold. */
+  --font-sans: var(--face-sans, "Schibsted Grotesk", system-ui, sans-serif);
+  --font-display: var(--font-mono);
+
+  /* Textures, one bit each. */
+  --fb-check: repeating-conic-gradient(var(--p-line-strong) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  --fb-check-hot: repeating-conic-gradient(var(--p-hot) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  --fb-sparse: radial-gradient(var(--p-line-strong) 0.8px, transparent 1px) 0 0 / 4px 4px;
+
+  color: var(--text);
+  background: var(--p-0);
+}
+
+/* ------------------------------------------------------------------ the tube */
+
+.fb-screen {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Phosphor bleeds a little past every stroke. */
+  text-shadow: 0 0 5px color-mix(in srgb, var(--p-hot) 30%, transparent);
+}
+
+.fb-screen > * {
+  animation: fb-wake 520ms steps(6, end);
+}
+
+/* The tube warming up: too bright and a little soft, then settled. */
+@keyframes fb-wake {
+  0% { filter: brightness(2.2) blur(1.5px); opacity: 0.4; }
+  60% { filter: brightness(1.2) blur(0.4px); opacity: 1; }
+  100% { filter: none; }
+}
+
+@keyframes fb-roll {
+  to { background-position: 0 130vh, 0 0; }
+}
+
+/* ---------------------------------------------------------------- flashlight */
+
+/* The room is dark; the beam lights what it falls on. Never so dark that the
+   page can't be read without it. */
+
+/* What the beam finds: the dream behind the page. */
+
+/* ------------------------------------------------------------- the bezel */
+
+@keyframes fb-pulse {
+  50% { opacity: 0.35; }
+}
+
+.fb-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.fb-nav a {
+  padding: 4px 10px;
+  color: var(--p-mid);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.fb-nav a:hover {
+  color: var(--p-white);
+  border-color: var(--p-line-strong);
+}
+
+.fb-nav a[aria-current="page"] {
+  color: var(--p-0);
+  background: var(--p-hot);
+  text-shadow: none;
+}
+
+.fb-key {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--p-line-strong);
+  background: transparent;
+  color: var(--p-mid);
+  font: inherit;
+  font-family: var(--font-crt), var(--font-mono), monospace;
+  font-size: 19px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fb-key:hover {
+  color: var(--p-white);
+  border-color: var(--p-hot);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--p-hot) 33%, transparent);
+}
+
+.fb-key[aria-pressed="true"] {
+  color: var(--p-white);
+  background: var(--fb-check);
+}
+
+/* A little window onto a night sky, with one cloud crossing it. */
+
+/* --------------------------------------------------------------- tracking */
+
+/* Keyboard focus stays marked even without the tracker. */
+.fb :focus-visible {
+  outline: 1px solid var(--p-hot);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- one bit */
+
+/* Pictures are shown as they are: a book's figures, a slide, a PDF's printed page. They sit over
+   the tube's stripes, scanlines and glass, which stay on everything around them. */
+.fb-screen img,
+.fb-screen .paper canvas {
+  position: relative;
+  z-index: 47;
+}
+
+/* ------------------------------------------------------------------ pages */
+
+.fb-page {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+}
+
+.fb-h,
+.fb-title,
+.fb-kicker,
+.fb-room-title h1,
+.fb-room-body h1 {
+  font-family: var(--font-crt), var(--font-mono), monospace;
+  font-weight: 400;
+}
+
+.fb-h {
+  margin: 0 0 14px;
+  font-size: 26px;
+  letter-spacing: 0.03em;
+  color: var(--p-hot);
+}
+
+.fb-kicker {
+  margin: 0;
+  font-size: 19px;
+  color: var(--p-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fb-title {
+  margin: 4px 0 18px;
+  font-size: clamp(64px, 12vw, 148px);
+  line-height: 0.82;
+  color: var(--p-white);
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--p-hot) 80%, transparent),
+    0 0 28px color-mix(in srgb, var(--p-hot) 40%, transparent),
+    0 0 70px color-mix(in srgb, var(--p-hot) 20%, transparent);
+}
+
+.fb-hero-small .fb-title {
+  font-size: clamp(48px, 8vw, 92px);
+}
+
+/* The dream's voice: soft, lowercase, in the book's serif. */
+.fb-soft {
+  max-width: 60ch;
+  margin: 0 0 12px;
+  font: italic 16px/1.5 var(--font-serif), serif;
+  color: var(--p-dim);
+}
+
+.fb-hero {
+  padding: 8px 0 36px;
+  margin-bottom: 28px;
+  border-bottom: 4px solid transparent;
+  border-image: repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 8px) 4;
+}
+
+.fb-today-body {
+  max-width: 900px;
+}
+
+/* ------------------------------------------------------------- the guide */
+
+.fb-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fb-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-crt), monospace;
+  font-size: 19px;
+}
+
+.fb-dim {
+  color: var(--p-dim);
+}
+
+.fb-search input {
+  width: 220px;
+  padding: 6px 8px;
+  border: 1px solid var(--p-line-strong);
+  background: var(--p-1);
+  color: var(--p-white);
+  font: 14px var(--font-mono), monospace;
+}
+
+.fb-search input:focus {
+  border-color: var(--p-hot);
+  outline: none;
+}
+
+.fb-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--p-line);
+}
+
+.fb-row {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) 9ch auto 14ch;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--p-line);
+  color: var(--p-white);
+  text-decoration: none;
+}
+
+.fb-row:hover {
+  background: var(--fb-sparse), var(--p-2);
+}
+
+.fb-row:hover .fb-row-t {
+  color: var(--p-hot);
+}
+
+.fb-row-n {
+  font: 22px/1 var(--font-crt), monospace;
+  color: var(--p-dim);
+}
+
+.fb-row-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.fb-row-k,
+.fb-row-m {
+  font-size: 12px;
+  color: var(--p-dim);
+}
+
+.fb-row-m {
+  text-align: right;
+}
+
+.fb-row-p {
+  display: flex;
+  gap: 2px;
+}
+
+.fb-row-p i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--p-line-strong);
+}
+
+.fb-row-p i.on {
+  background: var(--p-hot);
+  border-color: var(--p-hot);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--p-hot) 53%, transparent);
+}
+
+.fb-row-p i.half {
+  background: var(--fb-check-hot);
+}
+
+/* -------------------------------------------------------------- the room */
+
+.fb-room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.fb-room-head {
+  position: relative;
+  /* No layer of its own: what the room's body floats over it, such as the lesson assistant, is
+     drawn on top, and a picture in the body can still rise above the tube. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--p-line);
+  background: var(--p-1);
+}
+
+.fb-back {
+  font: 20px/1 var(--font-crt), monospace;
+  color: var(--p-dim);
+  text-decoration: none;
+}
+
+.fb-back:hover {
+  color: var(--p-hot);
+}
+
+.fb-room-title {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.fb-room-title .fb-kicker {
+  font-size: 16px;
+}
+
+.fb-room-title h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--p-white);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--p-hot) 67%, transparent);
+}
+
+.fb-dial {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--p-line-strong);
+}
+
+.fb-dial-ch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-right: 1px solid var(--p-line-strong);
+  color: var(--p-mid);
+  text-decoration: none;
+  font: 20px/1 var(--font-crt), monospace;
+}
+
+.fb-dial-ch:last-child {
+  border-right: 0;
+}
+
+a.fb-dial-ch:hover {
+  color: var(--p-white);
+  background: var(--fb-check);
+}
+
+.fb-dial-ch[aria-current="page"] {
+  color: var(--p-0);
+  background: var(--p-hot);
+  text-shadow: none;
+}
+
+.fb-dial-ch.off {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.fb-dial-n {
+  opacity: 0.65;
+}
+
+.fb-dial-led {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+}
+
+.fb-dial-led.on {
+  background: currentColor;
+}
+
+.fb-room-body {
+  position: relative;
+  /* No layer of its own, so a picture inside rises above the tube's overlays. */
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The room header already says where you are and what stage this is. */
+.fb-room-body .bar :is(.home-link, .name, .steps, .sep) {
+  display: none;
+}
+
+.fb-hush {
+  max-width: 640px;
+  margin: 12vh auto 0;
+  padding: 32px;
+  border: 1px solid var(--p-line);
+  background: var(--fb-sparse), var(--p-1);
+  text-align: center;
+}
+
+.fb-hush .fb-soft {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------------------------------------------------------- small screens */
+
+@media (max-width: 860px) {
+  
+
+  .fb-row {
+    grid-template-columns: 3ch minmax(0, 1fr) auto;
+  }
+
+  .fb-row-k,
+  .fb-row-m {
+    display: none;
+  }
+
+  
+
+  .fb-page {
+    padding: 24px 16px 72px;
+  }
+}
+
+/* -------------------------------------------------------------- stillness */
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-screen > * {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * C's views on the tube (Diagrams, cards, the librarian, the sandbox, the wiring, tuning in, a
+ * room's newer stations). They draw with C's colour tokens, which take the phosphor here. The
+ * faces are the tube's first ones, packaged with the app and never fetched.
+ * ------------------------------------------------------------------------------------------- */
+.fb {
+  --font-crt: "VT323", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --face-chrome: "VT323", ui-monospace, monospace;
+  --font-chrome: var(--face-chrome);
+  --font-pixel: var(--face-chrome);
+
+  --c-face: var(--p-2);
+  --c-hi: var(--p-line-strong);
+  --c-lo: #000000;
+  --c-line: var(--p-line);
+  --c-paper: var(--p-1);
+  --c-paper-2: var(--p-2);
+  --c-ink: var(--p-white);
+  --c-ink-2: var(--p-mid);
+  --c-ink-3: var(--p-dim);
+  --c-dim: var(--p-dim);
+  --c-sel: var(--p-hot);
+  --c-sel-ink: var(--p-0);
+  --c-title: var(--p-3);
+  --c-title-ink: var(--p-hot);
+  --c-title-off: var(--p-2);
+  --c-title-off-ink: var(--p-mid);
+  --c-desk: var(--p-0);
+  --c-code: var(--p-2);
+  --c-jump: var(--p-mid);
+  --c-boot: var(--p-0);
+}
+
+/* A view of C's inside a channel takes the channel's width, not a window's. */
+.fb-c { position: relative; min-width: 0; height: calc(100vh - 250px); min-height: 520px; }
+.fb-c > .cw, .fb-c .cw:not(.cw-dialog) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+
+/* ---------------------------------------------------------------------------------------------
+ * An RGB display. Three lights, red, green and blue, and what they make added together: yellow
+ * (red and green) for what is live, cyan (green and blue) for what is chosen, magenta (blue and
+ * red) for a warning, white (all three) for what is fully lit. Nothing is one colour by itself.
+ * ------------------------------------------------------------------------------------------- */
+.fb {
+  --p-r: #ff1e34;
+  --p-g: #1eff50;
+  --p-b: #2848ff;
+  --p-y: #ffe83c;
+  --p-c: #32f0ff;
+  --p-m: #ff38e6;
+  --p-white: #f3f5ff;
+  --p-mid: #c8cde0;
+
+  --p-hot: var(--p-y);
+  --p-hot-soft: #fff3a6;
+  --p-choose: var(--p-c);
+  --p-warn: var(--p-m);
+
+  --signal: var(--p-y);
+  --live: var(--p-y);
+  --warn: var(--p-m);
+  --brass: var(--p-y);
+  --blue: var(--p-c);
+  --blue-deep: var(--p-b);
+  --blue-wash: color-mix(in srgb, var(--p-c) 8%, transparent);
+
+  /* A's spectrum, as the mixes run round the colour wheel. */
+  --d-orange: var(--p-r);
+  --d-rose: var(--p-m);
+  --d-violet: var(--p-b);
+  --d-blue: var(--p-c);
+  --d-cyan: var(--p-g);
+  --d-green: var(--p-y);
+  --g1: var(--p-b);
+  --g2: var(--p-m);
+  --g3: var(--p-r);
+  --g4: var(--p-y);
+  --g5: var(--p-white);
+  --grad: linear-gradient(100deg, var(--p-b), var(--p-m) 30%, var(--p-r) 50%, var(--p-y) 72%, var(--p-g) 86%, var(--p-c));
+  --l-instance: var(--p-c);
+  --l-model: var(--p-m);
+  --l-structure: var(--p-y);
+  --l-meta: var(--p-white);
+  --k-book: var(--p-y);
+  --k-paper: var(--p-y);
+  --k-course: var(--p-c);
+  --k-site: var(--p-c);
+  --k-codebase: var(--p-g);
+  --k-playlist: var(--p-m);
+
+  --c-sel: var(--p-c);
+  --c-title-ink: var(--p-c);
+  --c-jump: var(--p-y);
+}
+
+/* Lit type: white where the three lights meet, a red fringe one side and a blue the other, as a
+   tube does when its guns are a little out of line. */
+.fb-title {
+  color: var(--p-white);
+  text-shadow: -0.045em 0 0 color-mix(in srgb, var(--p-r) 90%, transparent), 0.045em 0 0 color-mix(in srgb, var(--p-b) 90%, transparent),
+    0 0.02em 0 color-mix(in srgb, var(--p-g) 55%, transparent), 0 0 22px color-mix(in srgb, var(--p-c) 18%, transparent);
+}
+.fb-h,
+.fb-kicker {
+  color: var(--p-white);
+  text-shadow: -1px 0 0 color-mix(in srgb, var(--p-r) 85%, transparent), 1px 0 0 color-mix(in srgb, var(--p-b) 85%, transparent);
+}
+
+/* What is chosen is cyan; what is near it, magenta; the threads between them, yellow. */
+.fb-nav a[aria-current="page"] { background: var(--p-c); color: #000; text-shadow: none; }
+
+.fb-bands { position: absolute; inset: 0; display: block; opacity: 0.62; }
+
+.fb-strip { position: relative; height: 44px; margin: 8px 0 28px; overflow: hidden; border-block: 1px solid var(--p-line); }
+.fb-strip .fb-bands { opacity: 0.8; }
+
+/* ---------------------------------------------------------------------------------------------
+ * Room to read. Pages take the window's width; a channel's header is one line, so what is read
+ * below it gets the height; Diagrams gives its node the room and its how-to-read a narrow column.
+ * ------------------------------------------------------------------------------------------- */
+.fb-page { max-width: none; padding: 28px clamp(16px, 2.6vw, 44px) 64px; }
+.fb-chan { padding-top: 16px; padding-bottom: 20px; }
+.fb-chan .fb-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 0 0 12px;
+  margin-bottom: 14px;
+}
+.fb-chan .fb-hero .fb-kicker { order: 0; margin: 0; }
+.fb-chan .fb-hero .fb-title { font-size: clamp(36px, 3.6vw, 52px); margin: 0; line-height: 1; }
+.fb-chan .fb-hero .fb-soft { margin: 0; flex: 1 1 320px; }
+.fb-c { height: calc(100vh - 150px); }
+
+/* ---------------------------------------------------------------------------------------------
+ * The first channel, together. Tune it in sits by find; today is there in full; the sea runs the
+ * width of the window at the end, its top fading into the page and its sky the signal's bands;
+ * Singularity keeps its corner over it.
+ * ------------------------------------------------------------------------------------------- */
+.fb-guide-head { flex-wrap: wrap; gap: 10px 14px; }
+.fb-tune { white-space: nowrap; }
+
+/* Add a source, over the page. */
+.fb-over { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #050608cc; backdrop-filter: blur(2px); }
+.fb-c.fb-over-box { width: min(940px, 94vw); height: min(640px, 86vh); }
+
+/* Singularity: a black disk, three rings out of step, two eyes. */
+.fb-sing {
+  position: fixed;
+  right: clamp(14px, 2vw, 30px);
+  bottom: clamp(14px, 2vw, 28px);
+  z-index: 65;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--p-white);
+}
+
+.fb-sing:focus-visible { outline: none; }
+.fb-sing:focus-visible .fb-sing-name { outline: 1px solid var(--p-c); outline-offset: 2px; }
+.fb-sing-name {
+  font: 15px/1 var(--font-crt);
+  letter-spacing: 0.08em;
+  color: var(--p-white);
+  text-shadow: -1px 0 #ff1e34, 1px 0 #2848ff;
+}
+.fb-c.fb-sing-panel {
+  position: fixed;
+  right: clamp(14px, 2vw, 30px);
+  bottom: calc(clamp(14px, 2vw, 28px) + 92px);
+  z-index: 66;
+  width: min(440px, calc(100vw - 28px));
+  height: min(560px, calc(100vh - 190px));
+}
+.fb-sing-panel .lb-fig { display: none; }
+/* The conversation's window always fills the panel, wherever it was once dragged to. */
+.fb-sing-panel .c-modal { position: absolute !important; inset: 0 !important; background: none !important; }
+.fb-sing-panel .cw { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+
+/* ---------------------------------------------------------------------------------------------
+ * Every channel carries the signal: a thin strip of the bands under its header, and along the top
+ * of a source's room. Today is a channel like the others, the window's width. The room's dial
+ * speaks the mixes: cyan where you are, yellow where the work is done.
+ * ------------------------------------------------------------------------------------------- */
+.fb-strip.fb-strip-thin { height: 18px; margin: 0 0 14px; border-block: 0; }
+.fb-strip.fb-strip-thin .fb-bands { opacity: 0.85; }
+.fb-chan .fb-hero { margin-bottom: 10px; }
+.fb-chan .fb-c { height: calc(100vh - 182px); }
+.fb-room > .fb-strip.fb-strip-thin { margin: 0 0 10px; }
+
+.fb-today-body { max-width: none; }
+.fb-today-body .td { max-width: none; margin: 0; padding: 4px 0 40px; }
+
+.fb-dial-ch[aria-current="page"] { background: var(--p-c); color: #000; }
+.fb-dial-led.on { background: var(--p-y); border-color: var(--p-y); box-shadow: 0 0 6px color-mix(in srgb, var(--p-y) 60%, transparent); }
+.fb-dial-ch[aria-current="page"] .fb-dial-led.on { background: #000; border-color: #000; box-shadow: none; }
+
+.fb { --fb-zoom: 1.12; }
+.fb-screen > * { zoom: var(--fb-zoom); }
+
+.fb-logo { display: block; flex: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--p-y) 40%, transparent)); }
+
+/* ---------------------------------------------------------------------------------------------
+ * ascii-magic-art (MIT; src/vendor/ascii-magic-art), played in the tube's own light: white letters
+ * with the red and blue fringe, where something waits or is empty.
+ * ------------------------------------------------------------------------------------------- */
+.fb-ascii {
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.15;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  color: var(--p-mid);
+  text-shadow: -0.06em 0 color-mix(in srgb, var(--p-r) 60%, transparent), 0.06em 0 color-mix(in srgb, var(--p-b) 60%, transparent);
+  white-space: pre;
+  user-select: none;
+}
+
+.td-empty-art { display: grid; justify-items: start; gap: 10px; }
+.fb-lost { display: grid; justify-items: center; gap: 14px; padding-top: 60px; text-align: center; }
+.fb-ascii.colour { text-shadow: none; }
+
+/* ---------------------------------------------------------------------------------------------
+ * The keyboard: the finder (Ctrl+K or /), "g" and a letter, "?" for every key, and where focus is.
+ * ------------------------------------------------------------------------------------------- */
+.k-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--p-line);
+  background: transparent;
+  color: var(--p-dim);
+  font: inherit;
+  font-size: 0.7em;
+  cursor: pointer;
+}
+.k-hint:hover, .k-hint:focus-visible { color: var(--p-c); border-color: var(--p-c); }
+.k-hint span { margin-left: 4px; }
+.fb kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 5px;
+  border: 1px solid var(--p-dim);
+  border-bottom-width: 2px;
+  background: #000;
+  color: var(--p-ink, #f3f5ff);
+  font: 13px/1.3 var(--font-mono), monospace;
+  text-align: center;
+}
+.k-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding-top: 12vh;
+  background: #000000b0;
+}
+.k-box {
+  width: min(680px, calc(100vw - 32px));
+  border: 1px solid var(--p-c);
+  background: var(--p-1, #07080c);
+  box-shadow: 0 0 0 1px #000, 0 24px 70px #000;
+  font-family: var(--font-mono), monospace;
+}
+.k-q {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--p-line);
+  outline: 0;
+  background: #000;
+  color: var(--p-ink, #f3f5ff);
+  font: 20px/1.3 var(--font-mono), monospace;
+  caret-color: var(--p-c);
+}
+.k-list { max-height: min(56vh, 480px); margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; }
+.k-list li {
+  display: grid;
+  grid-template-columns: 1fr auto 10ch;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px;
+  color: var(--p-ink, #f3f5ff);
+  font-size: 16px;
+  cursor: pointer;
+}
+.k-list li.on { background: var(--p-c); color: #000; }
+.k-list li.on kbd { border-color: #000; }
+.k-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-kind { color: var(--p-dim); font-size: 13px; text-align: right; }
+.k-list li.on .k-kind { color: #000; }
+.k-none { color: var(--p-dim) !important; cursor: default !important; }
+.k-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--p-line);
+  color: var(--p-dim);
+  font-size: 13px;
+}
+.k-title { margin: 0; padding: 14px 16px 4px; color: var(--p-ink, #f3f5ff); font: 600 18px/1.2 var(--font-mono), monospace; }
+.k-keys { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+.k-keys th { width: 15ch; padding: 6px 16px; text-align: left; font-weight: 400; white-space: nowrap; }
+.k-keys td { padding: 6px 16px 6px 0; color: var(--p-ink, #f3f5ff); font-size: 15px; }
+.k-chord {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--p-y);
+  background: #000;
+  color: var(--p-ink, #f3f5ff);
+  font: 15px/1.6 var(--font-mono), monospace;
+}
+.k-chord > b { color: var(--p-y); }
+
+/* Where the keyboard is: a cyan ring on whatever has focus. */
+.fb :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--p-c);
+  outline-offset: 2px;
+}
+.k-q:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------------------------------------------
+ * The guide's rows: each source's kind as its pixel icon, in the tube's lights.
+ * ------------------------------------------------------------------------------------------- */
+.fb {
+  --ik-w: #f3f5ff;
+  --ik-g: #9aa3c0;
+  --ik-G: #4a5270;
+  --ik-n: #1a2a9a;
+  --ik-b: #2848ff;
+  --ik-t: #109aa6;
+  --ik-c: #32f0ff;
+  --ik-r: #ff1e34;
+  --ik-R: #8c1020;
+  --ik-y: #ffe83c;
+  --ik-Y: #8c7c14;
+  --ik-m: #ff38e6;
+  --ik-e: #1eff50;
+}
+.fb-row { grid-template-columns: 3ch 40px 30px minmax(0, 1fr) 9ch auto 14ch; }
+.fb-row-i { display: grid; place-items: center; width: 30px; height: 30px; }
+.fb-row-i .c-icon { image-rendering: pixelated; }
+.fb-row:hover .fb-row-i .c-icon, .fb-row:focus-visible .fb-row-i .c-icon {
+  filter: drop-shadow(-1.5px 0 #ff1e34e6) drop-shadow(1.5px 0 #2848ffe6);
+}
+@media (max-width: 760px) { .fb-row { grid-template-columns: 3ch 40px 30px minmax(0, 1fr) auto; } }
+
+/* ---------------------------------------------------------------------------------------------
+ * The Sandbox's plan: how a run works (the test pipeline) and the agent (the workflow's steps).
+ * ------------------------------------------------------------------------------------------- */
+.sbp { margin: 18px 0 8px; }
+.sbp-h { margin: 18px 0 10px; color: var(--c-ink); font: 600 17px var(--font-mono); }
+.sbp-pipe { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.sbp-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--c-hi);
+  background: var(--c-paper);
+  color: var(--c-ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.sbp-stage b { color: var(--c-ink); font-size: 14.5px; }
+.sbp-stage.model { border: 3px double #32f0ff; }
+.sbp-n { color: #ffe83c; font: 12px var(--font-mono); }
+.sbp-stage:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: -19px;
+  transform: translateY(-50%);
+  color: #ffe83c;
+  font: 18px var(--font-mono);
+}
+.sbp-agent .wf { margin-top: 8px; }
+@media (max-width: 1200px) {
+  .sbp-pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sbp-stage:nth-child(3n)::after { display: none; }
+}
+.sbp-stage { overflow-wrap: anywhere; }
+.sbp .wf-stat { font-size: 11px; line-height: 1.3; }
+.sbp .wf-label { line-height: 1.25; }
+
+/* The cards page fits the screen: the Cardfile above, Night Tide along the bottom, nothing to
+   scroll, so the sea is there while you answer. (Sizes are in the page's zoomed units.) */
+.fb-screen:has(.fb-cards) { overflow: hidden; }
+.fb-cards > .fb-hero, .fb-cards > .fb-strip, .fb-cards > .fb-strip-thin { display: none; }
+.fb-cards .fb-c { position: relative; z-index: 2; height: 60vh; min-height: 0; margin-top: 6px; }
+.fb-cards .c-modal-free > .cw { top: 4px !important; height: calc(100% - 8px) !important; }
+
+/* Morphe, the mascot: the form, a line of light in the corner, lifted a little when pointed at. */
+.fb-morphe-pic { display: block; transition: transform 160ms ease; }
+.fb-morphe:hover .fb-morphe-pic, .fb-morphe:focus-visible .fb-morphe-pic { transform: translateY(-3px); }
+.fb-logo { display: block; flex: none; }
+
+/* ---------------------------------------------------------------------------------------------
+ * The story channel: a unit told as scenes. The units down the left, the scenes as a strip of
+ * cells, the picture lit large and the sentences beside it one at a time, the one being said lit.
+ * ------------------------------------------------------------------------------------------- */
+.fb-st {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  min-height: 100%;
+  padding: 18px clamp(12px, 2vw, 28px) 40px;
+}
+.fb-st-rail { min-width: 0; border-right: 1px solid var(--p-line); padding-right: 14px; }
+.fb-st-rail ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.fb-st-rail a {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  color: var(--p-mid);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.fb-st-rail a small { grid-column: 2; color: var(--p-dim); font: 12px var(--font-mono), monospace; }
+.fb-st-rail-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.fb-st-rail a:hover { color: var(--p-white); background: var(--fb-check); }
+.fb-st-rail a[aria-current="page"] { color: var(--p-white); border-color: var(--p-hot); }
+.fb-st-rail .fb-dial-led { color: var(--p-hot); }
+.fb-st-none { margin-top: 8vh; }
+.fb-st-make { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.fb-st-make label, .fb-cr-row label, .fb-cr-wide { display: grid; gap: 4px; text-align: left; font-size: 13px; }
+.fb-st-make select, .fb-cr select, .fb-cr input:not([type="radio"]), .fb-cr textarea, .fb-rf-head input {
+  padding: 6px 8px;
+  border: 1px solid var(--p-line-strong);
+  background: var(--p-1);
+  color: var(--p-white);
+  font: 14px var(--font-mono), monospace;
+}
+.fb-st-going { display: flex; gap: 10px; align-items: center; justify-content: center; color: var(--p-hot); font: 14px var(--font-mono), monospace; }
+.fb-st-pulse { width: 8px; height: 8px; background: var(--p-hot); animation: fb-st-pulse 1.1s steps(2) infinite; }
+@keyframes fb-st-pulse { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .fb-st-pulse { animation: none; } }
+.fb-st-bad { color: var(--p-warn); font: 14px var(--font-mono), monospace; }
+.fb-st-main { min-width: 0; display: grid; gap: 14px; align-content: start; }
+.fb-st-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.fb-st-head .fb-h { margin-bottom: 6px; }
+.fb-st-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-st-assumes { max-width: 70ch; color: var(--p-mid); font-size: 14px; }
+.fb-st-assumes summary { cursor: pointer; color: var(--p-dim); font: 13px var(--font-mono), monospace; }
+.fb-st-assumes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.fb-st-strip { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; }
+.fb-st-strip li { flex: 1 1 0; }
+.fb-st-strip button {
+  display: block;
+  width: 100%;
+  height: 12px;
+  padding: 0;
+  border: 1px solid var(--p-line-strong);
+  background: transparent;
+  cursor: pointer;
+}
+.fb-st-strip button.past { background: var(--fb-check); }
+.fb-st-strip button.now { background: var(--p-hot); border-color: var(--p-hot); box-shadow: 0 0 10px color-mix(in srgb, var(--p-hot) 45%, transparent); }
+.fb-st-scene { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 22px; align-items: start; }
+.fb-st-stage { min-width: 0; padding: 16px; border: 1px solid var(--p-line); background: var(--fb-sparse), var(--p-1); }
+.fb-st-beat { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; font-size: 15px; }
+.fb-st-mark { padding: 1px 6px; border: 1px solid var(--p-line-strong); color: var(--p-mid); font: 12px var(--font-mono), monospace; text-transform: none; letter-spacing: 0; }
+.fb-st-mark.doubt { border-color: var(--p-warn); color: var(--p-warn); }
+.fb-st-title { margin: 6px 0 14px; font: 400 24px/1.15 var(--font-crt), var(--font-mono), monospace; color: var(--p-white); }
+/* One full-width column, so a picture that is as wide as it is given (a diagram, a plot) is given
+   the whole stage, not the width of its content. */
+.fb-st-picture { min-height: 220px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; color: var(--p-white); overflow-x: auto; }
+.fb-st-eq { display: grid; gap: 10px; width: 100%; }
+.fb-st-eq-step { opacity: 0.45; }
+.fb-st-eq-step.now { opacity: 1; }
+.fb-st-note { margin: 2px 0 0; color: var(--p-mid); font-size: 14px; text-align: center; }
+.fb-st-diagram { justify-self: stretch; width: 100%; height: auto; max-height: 420px; }
+.fb-st-edge path { fill: none; stroke: var(--p-mid); stroke-width: 1.5; }
+.fb-st-arrowhead { fill: var(--p-mid); }
+.fb-st-edge-label { display: grid; place-items: end center; height: 100%; color: var(--p-choose); font-size: 12px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.fb-st-node rect { fill: var(--p-0); stroke: var(--p-line-strong); stroke-width: 1.5; }
+.fb-st-node { opacity: 0.12; transition: opacity 300ms ease; }
+.fb-st-node.on { opacity: 1; }
+.fb-st-node.on rect { stroke: var(--p-hot); }
+.fb-st-node-label { display: grid; place-items: center; height: 100%; padding: 0 8px; color: var(--p-white); font-size: 14px; text-align: center; line-height: 1.2; }
+.fb-st-figure { margin: 0; text-align: center; }
+.fb-st-figure img { max-width: 100%; max-height: 380px; }
+.fb-st-figure figcaption { margin-top: 8px; color: var(--p-mid); font-size: 13px; }
+.fb-st-statement { max-width: 32ch; margin: 0; font: italic 26px/1.35 var(--font-serif), serif; text-align: center; color: var(--p-white); }
+.fb-st-numbers { border-collapse: collapse; font: 14px var(--font-mono), monospace; }
+.fb-st-numbers th, .fb-st-numbers td { padding: 5px 12px; border: 1px solid var(--p-line); text-align: right; }
+.fb-st-numbers th { color: var(--p-hot); font-weight: 400; }
+.fb-st-live { width: 100%; }
+.fb-st-words { display: grid; gap: 14px; align-content: start; }
+.fb-st-predict { padding: 12px; border: 1px dashed var(--p-line-strong); color: var(--p-mid); }
+.fb-st-predict.now { border-color: var(--p-choose); color: var(--p-white); }
+.fb-st-predict p { margin: 0 0 8px; }
+.fb-st-answer { color: var(--p-choose); }
+.fb-st-said { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 46vh; overflow: auto; }
+.fb-st-said li { font: 17px/1.55 var(--font-serif), serif; transition: color 200ms ease; }
+.fb-st-said li.later { color: var(--p-line-strong); }
+.fb-st-said li.past { color: var(--p-dim); }
+.fb-st-said li.now { color: var(--p-white); padding-left: 10px; border-left: 2px solid var(--p-hot); }
+.fb-st-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 13px var(--font-mono), monospace; }
+.fb-st-nav .fb-key:disabled, .fb-cr .fb-key:disabled { opacity: 0.35; cursor: not-allowed; }
+.fb-tex-display { display: block; }
+@media (max-width: 980px) {
+  .fb-st { grid-template-columns: 1fr; }
+  .fb-st-rail { border-right: 0; padding-right: 0; max-height: 200px; overflow: auto; }
+  .fb-st-scene { grid-template-columns: 1fr; }
+}
+
+/* A room channel that is a page of its own, not a window: references, correspondences. */
+.fb-room-pad { max-width: 1240px; margin: 0 auto; padding: 22px clamp(12px, 2.4vw, 32px) 56px; }
+
+/* ------------------------------------------------- references: what a paper cites, and is cited by */
+.fb-rf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: start; }
+.fb-rf ul, .fb-rf ol { margin: 0; }
+.fb-rf-by ul { list-style: none; padding: 0; display: grid; gap: 14px; }
+.fb-rf a { color: var(--p-choose); }
+.fb-rf blockquote { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--p-line-strong); color: var(--p-mid); font: italic 14px/1.5 var(--font-serif), serif; }
+.fb-rf-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+.fb-rf-list { padding-left: 34px; display: grid; gap: 8px; font-size: 14px; color: var(--p-mid); }
+.fb-rf-list li::marker { color: var(--p-dim); font-family: var(--font-mono), monospace; }
+.fb-rf-list li.held { color: var(--p-white); }
+.fb-rf-list li.held::marker { color: var(--p-hot); }
+@media (max-width: 860px) { .fb-rf { grid-template-columns: 1fr; } }
+
+/* ------------------------------------- correspondences: two rings that close as far as Lean lets them */
+.fb-cr-page { position: relative; }
+.fb-cr { display: grid; gap: 22px; }
+.fb-cr-start { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--p-line); background: var(--fb-sparse), var(--p-1); }
+.fb-cr-from { display: flex; gap: 18px; font: 14px var(--font-mono), monospace; color: var(--p-mid); }
+.fb-cr-from input { accent-color: var(--p-hot); }
+.fb-cr textarea { width: 100%; resize: vertical; }
+.fb-cr-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.fb-cr-row label { flex: 1 1 200px; }
+.fb-cr-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.fb-cr-runs ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.fb-cr-runs a { display: grid; gap: 2px; padding: 7px 9px; border: 1px solid transparent; color: var(--p-mid); text-decoration: none; }
+.fb-cr-runs a:hover { color: var(--p-white); background: var(--fb-check); }
+.fb-cr-runs a[aria-current="page"] { color: var(--p-white); border-color: var(--p-hot); }
+.fb-cr-r-title { font-size: 14px; }
+.fb-cr-r-meta { color: var(--p-dim); font: 12px var(--font-mono), monospace; }
+.fb-cr-none { margin-top: 20px; }
+.fb-cr-run { min-width: 0; display: grid; gap: 16px; }
+.fb-cr-run-head h2 { margin: 0 0 6px; font: 400 26px var(--font-crt), var(--font-mono), monospace; color: var(--p-hot); }
+.fb-cr-run-head p { margin: 0; }
+.fb-cr-problems { padding: 10px 14px; border: 1px solid var(--p-warn); color: var(--p-warn); }
+.fb-cr-hero { margin: 0; display: grid; justify-items: center; gap: 8px; padding: 12px; border: 1px solid var(--p-line); background: var(--p-0); }
+.fb-cr-hero svg { max-width: 100%; height: auto; }
+.fb-cr-hero figcaption { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; width: 100%; font: 13px var(--font-mono), monospace; color: var(--p-mid); }
+.fb-cr-hero figcaption > span:last-child { text-align: right; }
+.fb-cr-pair { display: block; flex: none; }
+.fb-cr-pair circle { stroke-width: 1.6; mix-blend-mode: screen; }
+.fb-cr-pair.is-big circle { stroke-width: 2.2; }
+
+.fb-cr-pair.is-refused circle { stroke-dasharray: 5 4; }
+.fb-cr-pair.is-analogy circle { stroke-dasharray: 2 4; opacity: 0.7; }
+.fb-cr-verdict { text-align: center; color: var(--p-white); }
+.fb-cr-verdict.is-proved { color: var(--p-hot); }
+.fb-cr-verdict.is-refused { color: var(--p-warn); }
+.fb-cr-verdict.is-analogy { color: var(--p-dim); }
+.fb-cr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fb-cr-list button {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--p-mid);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fb-cr-list button .fb-cr-pair { grid-row: span 2; }
+.fb-cr-list button:hover { color: var(--p-white); background: var(--fb-check); }
+.fb-cr-list button.is-on { color: var(--p-white); border-color: var(--p-hot); }
+.fb-cr-li-title { font-size: 14px; }
+.fb-cr-li-kind { color: var(--p-dim); font: 12px var(--font-mono), monospace; }
+.fb-cr-claim { display: grid; gap: 10px; color: var(--p-mid); font-size: 15px; line-height: 1.55; }
+.fb-cr-claim h3 { margin: 0; font: 400 21px var(--font-crt), var(--font-mono), monospace; color: var(--p-white); }
+.fb-cr-claim h3 small { color: var(--p-dim); font-size: 15px; }
+.fb-cr-claim h4, .fb-cr-claims h4 { margin: 6px 0 2px; font: 400 15px var(--font-mono), monospace; color: var(--p-hot); text-transform: lowercase; }
+.fb-cr-claim p { margin: 0; }
+.fb-cr-claim b { color: var(--p-white); }
+.fb-cr-obligation { padding: 10px 12px; border-left: 2px solid var(--p-hot); background: var(--p-1); display: grid; gap: 6px; }
+.fb-cr-obligation.is-not { border-left-color: var(--p-warn); }
+.fb-cr-claims ul, .fb-cr-two ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.fb-cr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.fb-cr-by { color: var(--p-dim); font: 12px var(--font-mono), monospace; font-style: normal; }
+.fb-cr-lean, .fb-cr-errors {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--p-line);
+  background: var(--p-0);
+  color: var(--p-white);
+  font: 13px/1.5 var(--font-mono), monospace;
+  white-space: pre-wrap;
+}
+.fb-cr-lean.is-peek { max-height: 160px; color: var(--p-mid); }
+.fb-cr-errors { border-color: var(--p-warn); color: var(--p-warn); }
+.fb-cr-more { color: var(--p-mid); font-size: 14px; }
+.fb-cr-more summary { cursor: pointer; color: var(--p-dim); font: 13px var(--font-mono), monospace; }
+.fb-cr-more > * + * { margin-top: 8px; }
+.fb-cr-found { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.fb-cr-found code { color: var(--p-choose); }
+.fb-cr-foot { display: flex; gap: 10px; }
+.fb-cr-quiet-btn { padding: 4px 10px; border: 1px solid var(--p-line); background: transparent; color: var(--p-dim); font: 13px var(--font-mono), monospace; cursor: pointer; }
+.fb-cr-quiet-btn:hover { color: var(--p-white); border-color: var(--p-line-strong); }
+.fb-cr-quiet-btn.is-bad { color: var(--p-warn); border-color: var(--p-warn); }
+@media (max-width: 860px) { .fb-cr-grid { grid-template-columns: 1fr; } }
+
+/* A finding explained (components/b/Explain.tsx): the story's own scene classes, in the run's column. */
+.fb-ex { display: grid; gap: 8px; margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--p-line); background: var(--p-1); }
+.fb-ex .fb-soft { margin: 0; font-size: 14px; }
+.fb-ex-play { justify-self: start; }
+.fb-ex-player { display: grid; gap: 10px; margin: 4px 0 16px; padding: 12px; border: 1px solid var(--p-line-strong); background: var(--p-1); }
+.fb-ex-player .fb-st-scene { min-height: 320px; }
+.fb-ex-verdict .fb-st-statement { font-family: var(--font-mono), monospace; font-size: 17px; color: var(--p-hot); }
+.fb-ex-problems { color: var(--p-dim); font-size: 13px; }
+.fb-ex-problems ul { margin: 6px 0 0; padding-left: 18px; }
+.fb-st-numbers caption { caption-side: bottom; padding-top: 8px; color: var(--p-dim); font: 12px var(--font-mono), monospace; text-align: center; white-space: nowrap; }
+
+/* Diagrams' list: narrowed to a source and to words searched for. */
+.tt-filter { position: sticky; top: 0; z-index: 1; display: grid; gap: 6px; padding: 6px 0 8px; background: var(--p-1); }
+.tt-filter select, .tt-filter input { width: 100%; padding: 5px 8px; border: 1px solid var(--p-line-strong); background: var(--p-0); color: var(--p-white); font: 13px var(--font-mono), monospace; }
+.tt-filter input:focus, .tt-filter select:focus { outline: 1px solid var(--p-choose); }
+.tt-none { padding: 8px 0; }
+
+/* Discover's runs: searched, filtered by kind and verdict, and paged. */
+.fb-cr-filter { display: grid; gap: 6px; margin-bottom: 8px; }
+.fb-cr-filter > div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fb-cr-filter input, .fb-cr-filter select { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--p-line-strong); background: var(--p-0); color: var(--p-white); font: 13px var(--font-mono), monospace; }
+.fb-cr-filter input:focus, .fb-cr-filter select:focus { outline: 1px solid var(--p-choose); }
+.fb-cr-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+
+/* A source's plant at the head of its row (components/b/Plant.tsx). */
+.fb-plant { flex: none; overflow: visible; }
+.fb-plant line { stroke: var(--p-line-strong); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fb-plant line.d0 { stroke-width: 1.6; }
+.fb-plant line.d1 { stroke-width: 1.2; }
+
+.fb-plant line.lit { stroke: var(--p-hot); stroke-width: 1.6; filter: drop-shadow(0 0 1.5px var(--p-hot)); }
+.fb-plant .leaf { filter: drop-shadow(0 0 1.5px var(--p-choose)); }
+.fb-plant .leaf { fill: var(--p-choose); }
+.fb-plant-none { display: inline-block; }
+
+/* The bloom over the keep panel when keeping ends (components/b/Bloom.tsx). */
+.tograph { position: relative; }
+.fb-bloom { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 2; }
+
+/* A codestudy run in the sandbox (components/c/CodeStudy.tsx). */
+.cs-wrap { display: grid; gap: 10px; }
+.cs-tabs { display: flex; gap: 6px; }
+.cs-tabs button { padding: 4px 10px; border: 1px solid var(--p-line-strong); background: var(--p-0); color: var(--p-mid); font: 13px var(--font-mono), monospace; cursor: pointer; }
+.cs-tabs button.on { border-color: var(--p-hot); color: var(--p-white); }
+.cs { display: grid; gap: 12px; }
+.cs-facts { margin: 0; color: var(--p-dim); font: 13px var(--font-mono), monospace; }
+.cs-summary { margin: 0; max-width: 80ch; line-height: 1.55; }
+.cs-overview .fb-st-diagram { max-height: 520px; }
+.cs-abstractions { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.cs-abstractions p { margin: 2px 0 0; max-width: 90ch; line-height: 1.5; }
+.cs-files { color: var(--p-choose); font: 12px var(--font-mono), monospace; }
+.cs-skipped { color: var(--p-mid); font-size: 14px; }
+.cs-chapters { display: grid; gap: 6px; }
+.cs-chapters h4 { margin: 6px 0 2px; }
+.cs-chapter { border: 1px solid var(--p-line); }
+.cs-chapter-head { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 10px; border: 0; background: var(--p-1); color: var(--p-white); font: 15px var(--font-mono), monospace; text-align: left; cursor: pointer; }
+.cs-chapter-head small { color: var(--p-dim); }
+.cs-chapter.open .cs-chapter-head { border-bottom: 1px solid var(--p-line); }
+.cs-chapter-body { padding: 10px 16px; display: grid; gap: 10px; max-width: 100ch; }
+.cs-md { line-height: 1.6; }
+.cs-md pre { overflow-x: auto; padding: 8px 10px; background: var(--p-0); border: 1px solid var(--p-line); }
+.cs-md blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--p-warn); color: var(--p-mid); }
+.cs-diagram { display: grid; }
+.cs-graph { width: 100%; height: auto; display: block; }
+.cs-edge path { fill: none; stroke: var(--p-mid); stroke-width: 1.2; }
+.cs-edge.asserted path { stroke: var(--p-warn); stroke-dasharray: 5 4; }
+.cs-edge text { fill: var(--p-choose); font: 10px var(--font-mono), monospace; paint-order: stroke; stroke: var(--p-1); stroke-width: 3px; }
+.cs-head { fill: var(--p-mid); }
+.cs-node rect { fill: var(--p-0); stroke: var(--p-hot); stroke-width: 1.3; }
+.cs-node-label { display: grid; place-items: center; height: 100%; padding: 0 6px; color: var(--p-white); font: 12px/1.2 var(--font-mono), monospace; text-align: center; }
+
+/* The grounded study under a repository's plan. */
+.cp-study { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--p-line); }
+.cp-study > h2 { margin: 0 0 10px; }
+
+/* A sandbox frame (app/sandbox/frame): the picture alone on a fixed stage. */
+.fb-frame-only { background: var(--p-0); min-height: 100vh; }
+.fb-frame { width: 960px; min-height: 560px; padding: 20px 24px; background: var(--p-1); border: 1px solid var(--p-line); }
+.fb-frame .fb-st-picture { min-height: 480px; }
+
+/* An explain run in the sandbox (components/c/ExplainLab.tsx). */
+.xl { display: grid; gap: 10px; }
+.xl-why { margin: 0; max-width: 100ch; color: var(--p-mid); font-size: 14px; }
+.xl-title { margin: 4px 0 0; }
+.xl-title small { display: block; color: var(--p-dim); font-weight: 400; }
+.xl-scenes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.xl-scene { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 14px; padding: 10px; border: 1px solid var(--p-line); background: var(--p-1); }
+@media (max-width: 900px) { .xl-scene { grid-template-columns: 1fr; } }
+.xl-media img, .xl-media video { width: 100%; height: auto; display: block; border: 1px solid var(--p-line); background: #000; }
+.xl-words { display: grid; gap: 6px; align-content: start; }
+.xl-head { margin: 0; color: var(--p-white); font: 15px var(--font-mono), monospace; }
+.xl-head small { color: var(--p-dim); }
+.xl-said { margin: 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.5; }
+.xl-critic { margin: 0; padding-left: 16px; font: 12px var(--font-mono), monospace; }
+.xl-critic .bad { color: var(--p-warn); }
+.xl-critic .ok { color: var(--p-dim); }
+.xl-code { max-height: 320px; overflow: auto; font-size: 12px; }
+.xl-audio { width: 100%; height: 32px; }
+
+/* A story told in Manim (components/b/ManimStory.tsx): the beat's video large, its words beside it. */
+.fb-ms-stage { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .fb-ms-stage { grid-template-columns: 1fr; } }
+.fb-ms-video, .fb-ms-missing img { width: 100%; height: auto; display: block; background: #000; border: 1px solid var(--p-line); }
+.fb-ms-missing { display: grid; gap: 8px; }
+.fb-ms-missing audio { width: 100%; }
+.fb-ms-words { display: grid; gap: 10px; align-content: start; }
+.fb-ms-through { display: inline-flex; gap: 6px; align-items: center; color: var(--p-mid); font: 13px var(--font-mono), monospace; }
+
+/* The tutor's way to the unit's Manim explainer (components/Sitting.tsx). */
+.sit-watch { margin: 0 0 12px; font: 13px var(--font-mono), monospace; }
+.sit-crux { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; max-width: 60ch; color: var(--p-mid); font-size: 14px; line-height: 1.45; cursor: pointer; }
+.sit-crux input { margin-top: 3px; }
+.snext { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.snext .sgo { min-width: 120px; }
+.sit-cold { margin: 0 0 12px; padding: 6px 10px; border-left: 2px solid var(--p-mid); color: var(--p-mid); font: 13px/1.5 var(--font-mono), monospace; }
+.sit-watch a { color: var(--p-mid); text-decoration: underline; text-underline-offset: 3px; }
+.sit-watch a:hover, .sit-watch a:focus-visible { color: var(--p-ink, inherit); }
+
+/* Making every unit's story (components/b/Story.tsx), under the units rail. */
+.fb-st-all { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--p-line); }
+.fb-st-all p { margin: 0; font-size: 13px; }
+.fb-st-all label { display: flex; gap: 8px; align-items: center; }
+
+/* What Lean decided, under a finding told in Manim (components/b/Explain.tsx). */
+.fb-ms-verdict { display: grid; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--p-line); }
+.fb-ms-verdict p { margin: 0; }
+.fb-ms-shown { margin: 0; white-space: pre-wrap; font: 12px var(--font-mono), monospace; color: var(--p-mid); }
+
+/* Asking before a unit's story is made again (components/b/Story.tsx). */
+.fb-st-again { display: grid; gap: 6px; }
+.fb-st-again p { margin: 0; font-size: 13px; color: var(--p-mid); }
+
+@keyframes fb-dr-blink { 50% { opacity: 0; } }
+/* Three levels a loop, so each light comes back where it was: (1 / 0.62)^3. */
+@keyframes fb-dr-fall { from { transform: scale(1); } to { transform: scale(4.196); } }
+/* A stage played live (components/b/StagePlayer.tsx): the page scaled to the width, the voice under it. */
+.sp { display: grid; gap: 10px; margin: 12px 0 18px; }
+.sp-screen { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--p-line); background: #17181b; }
+.sp-frame { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; border: 0; transform-origin: 0 0; }
+.sp-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sp-said { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--p-dim); }
+.sp-said .now { color: var(--p-white); }
+.sp-said .past { color: var(--p-mid); }
+
+/* A long-form video played live (components/b/VideoPlayer.tsx): the screen, and its sections beside it. */
+.vp { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; margin: 12px 0 18px; align-items: start; }
+@media (max-width: 960px) { .vp { grid-template-columns: 1fr; } }
+.vp-main { display: grid; gap: 10px; }
+.vp-track { height: 3px; background: var(--p-line); }
+.vp-track i { display: block; height: 100%; background: var(--p-y); }
+
+/* ---------------------------------------------------------------------------------------------
+ * Brightness (Control Panel > Color > Brightness, `settings.brightness`, set on the tube as
+ * `data-bright`). Three things dim the text: the greys of secondary text, the scanlines over
+ * everything, and the glass's dark corners. "bright" is the default, a step above how the tube was
+ * made ("as made"); "brighter" and "brightest" go further, the last with no scanlines.
+ * ------------------------------------------------------------------------------------------- */
+.fb { --p-dim: #b9bfd1; --p-mid: #e3e7f2; --p-line: #323a56; --p-line-strong: #4c5682; --fb-scan: 0.12; --fb-glass: 0.65; --p-b: #4a66ff; }
+.fb[data-bright="as-made"] { --p-dim: #8d94aa; --p-mid: #c8cde0; --p-line: #242a3c; --p-line-strong: #3a4466; --fb-scan: 0.22; --fb-glass: 1; --p-b: #2848ff; }
+.fb[data-bright="brighter"] { --p-dim: #ced3e1; --p-mid: #eef0f7; --p-line: #3e4867; --p-line-strong: #5c6895; --fb-scan: 0.05; --fb-glass: 0.4; --p-b: #6b82ff; }
+.fb[data-bright="brightest"] { --p-dim: #e2e6ef; --p-mid: #f6f7fb; --p-white: #ffffff; --p-line: #4a5580; --p-line-strong: #6b78a8; --fb-scan: 0; --fb-glass: 0.15; --p-b: #8a9cff; }
+
+/* A Manim scene in the video player: the voiced video fills the screen (components/b/VideoPlayer.tsx). */
+.vp-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+/* ---------------------------------------------------------------------------------------------
+ * The roadmap (app/roadmap/page.tsx): the goal and its five objectives, each kept in one light
+ * wherever it is named; tracks of phases on a rail; resources as rows; milestones as boxes to tick.
+ * ------------------------------------------------------------------------------------------- */
+.fb .fb-hero.fb-rm-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .fb .fb-hero.fb-rm-hero { grid-template-columns: 1fr; } }
+.fb-rm-goal { font: 600 19px/1.45 var(--font-sans), sans-serif; color: var(--p-white); margin: 6px 0 10px; max-width: 60ch; }
+.fb-rm-objs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fb-rm-objs li { display: grid; grid-template-columns: 12px 1fr; column-gap: 10px; align-items: baseline; }
+.fb-rm-objs b { color: var(--light); font: 600 14px var(--font-mono), monospace; }
+.fb-rm-objs li > span:last-child { grid-column: 2; color: var(--p-mid); font-size: 14px; }
+.fb-rm-dot { width: 10px; height: 10px; background: var(--light); box-shadow: 0 0 8px var(--light); align-self: center; }
+.fb-rm-body { display: grid; gap: 34px; }
+.fb-rm-next { border: 1px solid var(--p-line-strong); padding: 14px 18px; background: color-mix(in srgb, var(--p-y) 4%, var(--p-1)); }
+.fb-rm-next ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.fb-rm-next li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; color: var(--p-white); }
+.fb-rm-next a { color: var(--p-c); }
+.fb-rm-track-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--p-line); padding-bottom: 8px; margin-bottom: 14px; }
+.fb-rm-phases { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
+.fb-rm-phase { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+.fb-rm-rail { position: relative; display: flex; justify-content: center; }
+.fb-rm-rail::before { content: ""; position: absolute; top: 34px; bottom: -26px; width: 2px; background: var(--p-line); }
+.fb-rm-phase:last-child .fb-rm-rail::before { display: none; }
+.fb-rm-rail span { position: relative; width: 36px; height: 30px; display: grid; place-items: center; border: 1px solid var(--p-y); color: var(--p-y); font: 600 14px var(--font-mono), monospace; background: var(--p-0); }
+
+.fb-rm-phase-title { margin: 2px 0 2px; font: 600 18px/1.3 var(--font-sans), sans-serif; color: var(--p-white); }
+.fb-rm-when { margin: 0 0 6px; color: var(--p-dim); font: 13px var(--font-mono), monospace; }
+.fb-rm-items { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.fb-rm-item { border: 1px solid var(--p-line); padding: 10px 14px; background: var(--p-1); display: grid; gap: 6px; }
+.fb-rm-item.role-core { border-left: 3px solid var(--p-y); }
+.fb-rm-item.role-on-ramp { border-left: 3px solid var(--p-c); }
+.fb-rm-item.role-optional { opacity: 0.85; }
+.fb-rm-item.held { border-color: color-mix(in srgb, var(--p-g) 55%, var(--p-line)); }
+.fb-rm-item-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.fb-rm-kind { font: 12px var(--font-mono), monospace; color: var(--p-0); background: var(--p-mid); padding: 1px 6px; text-transform: lowercase; }
+.fb-rm-title { font: 600 16px var(--font-sans), sans-serif; color: var(--p-white); }
+.fb-rm-by { color: var(--p-mid); font-size: 14px; }
+.fb-rm-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; color: var(--p-dim); font: 13px var(--font-mono), monospace; }
+.fb-rm-role.core { color: var(--p-y); }
+.fb-rm-role.on-ramp { color: var(--p-c); }
+.fb-rm-objdots { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 6px; }
+.fb-rm-objdots i { width: 9px; height: 9px; display: inline-block; }
+.fb-rm-state { margin-left: auto; color: var(--p-c); }
+.fb-rm-state.held { color: var(--p-g); }
+.fb-rm-why { margin: 0; color: var(--p-mid); font-size: 15px; line-height: 1.45; max-width: 78ch; }
+.fb-rm-do { margin: 0; color: var(--p-dim); font-size: 14px; line-height: 1.45; max-width: 78ch; }
+.fb-rm-do b { color: var(--p-y); font-weight: 600; }
+.fb-rm-ms { margin-top: 12px; border: 1px dashed var(--p-line-strong); padding: 10px 14px; }
+.fb-rm-ms ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.fb-rm-ms li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
+.fb-rm-ms b { color: var(--p-white); }
+.fb-rm-ms p { margin: 2px 0 0; color: var(--p-mid); font-size: 14px; line-height: 1.45; }
+
+.fb-rm-principles ol { margin: 8px 0; padding-left: 22px; display: grid; gap: 6px; color: var(--p-mid); }
+
+/* The learner's own epigraph, above the goal (app/roadmap/page.tsx). */
+.fb-rm-motto { margin: 10px 0 14px; padding: 10px 0 10px 16px; border-left: 3px solid var(--p-m); max-width: 62ch; }
+.fb-rm-motto p { margin: 0; font: italic 18px/1.55 var(--font-serif), serif; color: var(--p-white); }
+
+/* The role the roadmap leads to, the largest words on the page (app/roadmap/page.tsx). */
+.fb-rm-roletitle { margin: 4px 0 8px; font: 700 clamp(26px, 3.4vw, 40px)/1.1 var(--font-sans), sans-serif; color: var(--p-y); text-shadow: 0 0 14px color-mix(in srgb, var(--p-y) 45%, transparent); }
+.fb-rm-roletitle span { display: block; font: 13px var(--font-mono), monospace; color: var(--p-dim); text-shadow: none; text-transform: lowercase; margin-bottom: 4px; }
+
+/* The roadmap's journey map (components/b/Journey.tsx) and the side reading woven into each phase. */
+.fb-jr { margin: 8px 0 0; }
+.fb-jr figcaption { margin-top: 6px; font-size: 13px; }
+.fb-rm-tracks { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fb-rm-tracks li { border-left: 3px solid var(--track); padding: 4px 0 4px 10px; }
+.fb-rm-tracks b { color: var(--track); }
+.fb-rm-tracks p { margin: 4px 0 0; color: var(--p-mid); font-size: 13.5px; line-height: 1.45; }
+.fb-rm-beside { margin-top: 14px; padding: 10px 0 0 12px; border-left: 2px dotted var(--p-line-strong); }
+.fb-rm-item.side { border-left: 3px solid var(--track); }
+.fb-rm-tracktag { font: 11px var(--font-mono), monospace; color: var(--p-0); background: var(--track); padding: 1px 6px; margin-right: 4px; }
+
+/* The intake page opened from the roadmap: which resource this is (app/new/page.tsx). */
+.fb-from-roadmap { border: 1px solid var(--p-y); padding: 10px 14px; margin-bottom: 14px; background: color-mix(in srgb, var(--p-y) 5%, var(--p-1)); }
+.fb-from-roadmap p { margin: 4px 0; }
+.fb-from-roadmap b { color: var(--p-white); }
+.fb-from-roadmap a { color: var(--p-c); }
+
+/* The roadmap as a tracker: standing, progress and ticks (app/roadmap/page.tsx, components/b/RoadmapTick.tsx). */
+.fb-rm-progress { position: relative; height: 18px; border: 1px solid var(--p-line-strong); background: var(--p-0); margin: 4px 0 8px; max-width: 520px; }
+.fb-rm-progress i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--p-y) 55%, transparent); }
+.fb-rm-progress span { position: relative; padding-left: 8px; font: 12px/18px var(--font-mono), monospace; color: var(--p-white); }
+
+.fb-rm-state .fb-rm-orig { color: var(--p-dim); margin-right: 10px; }
+.fb-rm-state .fb-rm-add { color: var(--p-c); }
+.fb-rm-tick { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fb-rm-tick input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--p-g); margin-top: 2px; }
+.fb-rm-tick-ask { display: inline-flex; gap: 6px; align-items: center; }
+.fb-rm-tick-ask input { background: var(--p-0); color: var(--p-white); border: 1px solid var(--p-line-strong); padding: 2px 6px; font: 12px var(--font-mono), monospace; width: 260px; }
+.fb-rm-evidence { font: 12px var(--font-mono), monospace; color: var(--p-c); }
+.fb-rm-ms li.done b { color: var(--p-g); }
+.fb-rm-ms li { grid-template-columns: auto 1fr; }
+
+/* The original, always at hand while learning (components/b/Original.tsx): a tab on the right edge,
+ * and a drawer that holds the unit as the source has it. */
+.fb-orig-tab {
+  position: fixed;
+  right: 0;
+  top: 46%;
+  z-index: 40;
+  writing-mode: vertical-rl;
+  padding: 12px 6px;
+  font: inherit;
+  font-family: var(--font-crt), var(--font-mono), monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: var(--p-mid);
+  background: var(--p-1);
+  border: 1px solid var(--p-line-strong);
+  border-right: 0;
+  cursor: pointer;
+}
+.fb-orig-tab kbd {
+  margin-top: 6px;
+  font: inherit;
+  color: var(--p-dim);
+}
+.fb-orig-tab:hover,
+.fb-orig-tab.on {
+  color: var(--p-white);
+  border-color: var(--p-hot);
+}
+.fb-orig {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  width: min(46vw, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 44px 16px 18px;
+  overflow: auto;
+  background: var(--p-0);
+  border-left: 1px solid var(--p-line-strong);
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+}
+.fb-orig-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.fb-orig-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  color: var(--p-white);
+}
+.fb-orig-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fb-orig-views button,
+.fb-orig-vlist button {
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--p-mid);
+  background: transparent;
+  border: 1px solid var(--p-line-strong);
+  cursor: pointer;
+}
+.fb-orig-views button.on,
+.fb-orig-vlist button.on {
+  color: var(--p-0);
+  background: var(--p-hot);
+  border-color: var(--p-hot);
+}
+.fb-orig-vlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.fb-orig-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--p-line-strong);
+}
+.fb-orig-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.fb-orig-pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 70vh;
+}
+.fb-orig-pdf iframe {
+  flex: 1;
+  width: 100%;
+  border: 1px solid var(--p-line-strong);
+  background: #fff;
+}
+.fb-orig-video p,
+.fb-orig-pdf p,
+.fb-orig-note {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.fb-orig a {
+  color: var(--p-hot);
+}
+.fb-orig-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .fb-orig {
+    width: 100vw;
+    padding-right: 18px;
+  }
+  .fb-orig-tab {
+    top: auto;
+    bottom: 80px;
+  }
+}
+
+/* A told video's speed (lib/speed.ts), and a scene still being made, waited for. */
+.vp-speed { display: inline-flex; gap: 2px; }
+.vp-speed button {
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--p-dim);
+  background: transparent;
+  border: 1px solid var(--p-line);
+  cursor: pointer;
+}
+.vp-speed button.on { color: var(--p-0); background: var(--p-hot); border-color: var(--p-hot); }
+.vp-pending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  color: var(--p-mid);
+  background: var(--p-0);
+}
+.vp-pending p { margin: 0; }
+.fb-st-making { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--p-mid); }
+
+/* The units column's controls stay inside it: label and menu side by side, the menu shrinking. */
+.fb-st-all label { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; align-items: center; }
+.fb-st-all select { width: 100%; min-width: 0; }
+.fb-st-all .fb-key { width: 100%; white-space: normal; }
+/* Which telling is watched, when a unit has more than one. */
+.fb-st-told { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+.fb-st-told button {
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--p-mid);
+  background: transparent;
+  border: 1px solid var(--p-line-strong);
+  cursor: pointer;
+}
+.fb-st-told button.on { color: var(--p-0); background: var(--p-hot); border-color: var(--p-hot); }
+/* With the switch above the story, the units column (and the ask column) span both rows, so the
+ * story stays beside the units instead of dropping under them. */
+.fb-st:has(> .fb-st-told) > .fb-st-rail { grid-column: 1; grid-row: 1 / span 2; }
+.fb-st > .fb-st-told { grid-column: 2; grid-row: 1; }
+.fb-st > .fb-st-told + * { grid-column: 2; grid-row: 2; }
+.fb-st:has(> .fb-st-told) { grid-template-rows: auto 1fr; }
+.fb-st > .fb-st-told { align-self: start; }
+
+.fb:not([data-bright="as-made"]) .fb-screen { text-shadow: none; }
+.fb:not([data-bright="as-made"]) .fb-screen :is(h1, h2):not(.fb-title) {
+  text-shadow: 0 0 5px color-mix(in srgb, var(--p-hot) 30%, transparent);
+}
+.fb:not([data-bright="as-made"]) .fb-screen > * { animation: none; }
+
+/* ---------------------------------------------------------------------------------------------
+ * Reading. Prose is set in the reading face (Control > Fonts > Main reading), not the machine's
+ * monospace: a paragraph of the tutor or the book in a fixed-width face ran to over a hundred
+ * letters a line and read slowly. These rules weigh nothing (`:where`), so any component that
+ * gives its text a face of its own keeps it; code, data and labels stay in the monospace.
+ * ------------------------------------------------------------------------------------------- */
+:where(.fb-screen) :where(p, blockquote, dd, figcaption),
+:where(.fb-screen) :where(.ub-md, .hp-topic, .tsit, .lb-turn, .sg-turn, article) :where(li) {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+:where(.fb-screen) :where(p) { max-width: 74ch; }
+:where(.fb-screen) :where(pre, code, kbd, samp) :where(p, li) { font-family: var(--font-mono); }
+.ub-md { max-width: 70ch; }
+
+/* A channel's header is its name and one line about it: the "CH 04 · the wiring" label said again
+ * what the title and the bar above already say, and the room it took is the window's. */
+.fb-chan .fb-hero .fb-kicker { display: none; }
+.fb-chan .fb-hero { padding-bottom: 6px; margin-bottom: 8px; }
+.fb-chan .fb-hero .fb-title { font-size: clamp(30px, 2.8vw, 40px); }
+.fb-c { height: calc(100vh - 128px); }
+
+/* A sitting's settings and tools, folded under its header so the lesson comes first. */
+.sdetails { margin: 0 0 14px; font-size: 14px; color: var(--p-dim); }
+.sdetails > summary { cursor: pointer; width: fit-content; padding: 2px 0; color: var(--p-mid); }
+.sdetails > summary:hover { color: var(--p-white); }
+.sdetails[open] { padding: 8px 12px 10px; border: 1px solid var(--p-line); }
+.sdetails .sknobs { margin: 6px 0; word-break: break-word; }
+.sdetails .stools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+
+.fb-row-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+
+/* A scene in the sandbox's lab, held as its frame until played (ExplainLab's SceneVideo). */
+.xl-poster { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.xl-poster img { width: 100%; height: auto; display: block; border: 1px solid var(--p-line); background: #000; }
+.xl-poster-blank { display: block; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--p-line); }
+.xl-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--p-white); background: rgb(0 0 0 / 0.25); opacity: 0.85; }
+.xl-poster:hover .xl-play, .xl-poster:focus-visible .xl-play { background: rgb(0 0 0 / 0.45); opacity: 1; }
+
+/* Control, as MORPHE's own page (components/b/Settings.tsx): three sections, each choice a large
+ * target, every change shown at once on the page itself. */
+.fbs { display: grid; gap: 26px; max-width: 1100px; padding-bottom: 40px; }
+.fbs-sec h2 { margin: 0 0 2px; font: 26px/1.1 var(--font-crt), var(--font-mono), monospace; color: var(--p-white); }
+.fbs-line { margin: 0 0 12px; color: var(--p-mid); }
+.fbs-screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.fbs-screen { display: grid; gap: 6px; align-content: start; padding: 12px 14px; text-align: left; color: var(--p-mid); background: var(--p-1); border: 1px solid var(--p-line-strong); cursor: pointer; }
+.fbs-screen b { font: 17px var(--font-mono), monospace; color: var(--p-white); }
+.fbs-screen span { font: 14px/1.45 var(--font-sans); }
+.fbs-screen:hover { border-color: var(--p-mid); }
+.fbs-screen.on { border-color: var(--p-c); box-shadow: inset 0 0 0 1px var(--p-c); }
+.fbs-screen.on b::before { content: "● "; color: var(--p-c); }
+.fbs-fonts { border: 1px solid var(--p-line); }
+.fbs-fonts .cf-row { grid-template-columns: minmax(180px, 1fr) minmax(200px, 1fr) minmax(0, 1.4fr); gap: 16px; padding: 10px 14px; border-top: 1px solid var(--p-line); }
+.fbs-fonts .cf-row:first-child { border-top: 0; }
+.fbs-fonts .cf-role b { font: 15px var(--font-mono), monospace; color: var(--p-white); }
+.fbs-fonts .cf-role small, .fbs-fonts .cf-pick small { font: 13px/1.4 var(--font-sans); color: var(--p-dim); }
+.fbs-fonts .cf-sample { color: var(--p-white); }
+.fbs-fonts select { padding: 6px 8px; font: 14px var(--font-sans); color: var(--p-white); background: var(--p-1); border: 1px solid var(--p-line-strong); }
+.fbs-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fbs-acts button { padding: 6px 12px; font: 14px var(--font-mono), monospace; color: var(--p-white); background: var(--p-1); border: 1px solid var(--p-line-strong); cursor: pointer; }
+.fbs-acts button:disabled { opacity: 0.45; cursor: default; }
+
+@media (max-width: 760px) { .fbs-fonts .cf-row { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------------------------------------
+ * How it works, played (components/b/Wiring.tsx). A circuit board fills the screen behind the page,
+ * held in place as the page scrolls over it; the stages' cards rise on the left, beside the topics,
+ * while the signal moves along the copper on the right. Light adds on this board, as on the tube.
+ * ------------------------------------------------------------------------------------------- */
+/* The page takes exactly the screen's room and scrolls its own cards, so the board and what is
+ * pinned to it (the topics, the soundtrack) always fit the window, whatever its size. */
+/* A percentage height already allows for the page's zoom; a measured pixel height would be enlarged by it. */
+.fbw-main { position: relative; height: 100%; }
+.fbw { position: relative; height: 100%; overflow: hidden; --rail: 260px; }
+.fbw-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 68% 45%, #0b1322 0%, #05070c 70%), #05070c;
+}
+/* The board's fibreglass weave, faint, under the copper. */
+.fbw-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(120 150 220 / 0.035) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgb(120 150 220 / 0.035) 0 1px, transparent 1px 28px);
+}
+.fbw-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fbw-labels { position: absolute; inset: 0; pointer-events: none; }
+.fbw-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  padding: 2px 7px;
+  font: 13px/1.2 var(--font-mono), monospace;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+  background: rgb(5 7 12 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.fbw-label i { font-style: normal; opacity: 0.7; font-size: 10px; }
+.fbw-label:hover, .fbw-label.on { color: #000; background: var(--c); border-color: var(--c); }
+.fbw-row { position: absolute; left: 0; top: 0; font: 30px/1 var(--font-crt), var(--font-mono), monospace; white-space: nowrap; opacity: 0.85; text-shadow: 0 0 12px currentColor; }
+
+.fbw-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: var(--rail);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 14px 12px 24px 16px;
+  background: linear-gradient(90deg, rgb(4 5 9 / 0.92), rgb(4 5 9 / 0.78));
+  border-right: 1px solid var(--p-line);
+}
+.fbw-rail input { box-sizing: border-box; width: 100%; padding: 7px 10px; font: 14px var(--font-sans); color: var(--p-white); background: var(--p-1); border: 1px solid var(--p-line-strong); outline: none; }
+.fbw-rail input:focus { border-color: var(--p-c); }
+.fbw-rail ul, .fbw-rail ol { list-style: none; margin: 4px 0; padding: 0; }
+.fbw-rail ol { margin: 2px 0 8px 8px; padding-left: 8px; border-left: 1px solid var(--p-line); }
+.fbw-rail button { display: block; width: 100%; padding: 4px 8px; text-align: left; font: 14px/1.35 var(--font-sans); color: var(--p-mid); background: none; border: 0; cursor: pointer; }
+.fbw-rail button:hover { color: var(--p-white); background: var(--p-2); }
+.fbw-rail button.on { color: #000; background: var(--p-c); }
+.fbw-rail small { display: block; font-size: 12px; color: var(--p-dim); }
+.fbw-railgroup { margin: 16px 0 4px; font-size: 12px; color: var(--p-dim); }
+.fbw-rail .fbw-railhead { margin-top: 2px; font-size: 15px; color: var(--c); }
+.fbw-rail .fbw-railhead.on { color: #000; background: var(--c); }
+.fbw-none { padding: 6px 8px; color: var(--p-dim); }
+
+.fbw-deck {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgb(4 5 9 / 0.86);
+  border: 1px solid var(--p-line-strong);
+}
+.fbw-deck.on { border-color: var(--p-y); box-shadow: 0 0 18px color-mix(in srgb, var(--p-y) 25%, transparent); }
+.fbw-play { width: 34px; height: 34px; font-size: 14px; color: #000; background: var(--p-y); border: 0; cursor: pointer; }
+.fbw-track { font: 13px var(--font-sans); color: var(--p-dim); }
+.fbw-track b { color: var(--p-white); font-weight: 600; }
+.fbw-meter { display: flex; align-items: flex-end; gap: 2px; height: 22px; }
+.fbw-meter i { width: 5px; height: 100%; background: var(--p-y); transform-origin: bottom; transform: scaleY(0.06); }
+.fbw-meter i:nth-child(2) { background: var(--p-c); }
+.fbw-meter i:nth-child(3) { background: var(--p-m, #ff3be0); }
+.fbw-deck input[type="range"] { width: 80px; accent-color: var(--p-y); }
+.fbw-engine { position: absolute; right: 18px; top: 10px; margin: 0; font: 12px var(--font-mono); color: var(--p-dim); }
+
+/* The page scrolled over the board: only its cards take the pointer, so the board's labels stay live. */
+.fbw-flow { position: absolute; inset: 0; z-index: 1; overflow-y: auto; scrollbar-width: none; padding-left: calc(var(--rail) + clamp(20px, 3vw, 48px)); pointer-events: none; }
+.fbw-flow::-webkit-scrollbar { display: none; }
+.fbw-intro, .fbw-head, .fbw-st, .fbw-end { display: flex; flex-direction: column; justify-content: center; min-height: 78vh; max-width: min(500px, 40vw); }
+.fbw-intro { min-height: 88vh; }
+.fbw-intro > *, .fbw-head > *, .fbw-card { pointer-events: auto; }
+.fbw-title { margin: 0 0 14px; font: clamp(56px, 7vw, 104px)/0.9 var(--font-crt), var(--font-mono), monospace; color: var(--p-white); text-shadow: -0.04em 0 0 color-mix(in srgb, var(--p-r) 90%, transparent), 0.04em 0 0 color-mix(in srgb, var(--p-b) 90%, transparent), 0 0 24px color-mix(in srgb, var(--p-c) 25%, transparent); }
+.fbw-lede { margin: 0 0 12px; font: 19px/1.55 var(--font-sans); color: var(--p-white); }
+.fbw-hint { font-size: 15px; color: var(--p-dim); }
+.fbw-head h2 { margin: 2px 0 8px; font: 52px/1 var(--font-crt), var(--font-mono), monospace; color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+.fbw-kind { margin: 0; font: 14px var(--font-mono); color: var(--p-dim); }
+.fbw-head p { color: var(--p-white); }
+.fbw-head .fbw-soft { color: var(--p-mid); }
+.fbw-card {
+  padding: 18px 20px 16px;
+  background: rgb(5 7 12 / 0.86);
+  border: 1px solid color-mix(in srgb, var(--c, var(--p-c)) 35%, var(--p-line));
+  border-left: 3px solid var(--c, var(--p-c));
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.fbw-st.on .fbw-card { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 34px color-mix(in srgb, var(--c) 22%, transparent), 0 10px 40px rgb(0 0 0 / 0.5); }
+.fbw-where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 0 0 6px; font: 13px var(--font-mono); color: var(--p-dim); max-width: none; }
+.fbw-where span { color: var(--c); }
+.fbw-card h3 { margin: 0 0 8px; font: 40px/1 var(--font-crt), var(--font-mono), monospace; color: var(--p-white); }
+.fbw-card h2 { margin: 0 0 10px; font: 32px/1 var(--font-crt), var(--font-mono), monospace; color: var(--p-white); }
+.fbw-line { margin: 0 0 12px; font: 17px/1.55 var(--font-sans); color: var(--p-white); }
+.fbw-io { display: grid; gap: 6px; margin: 0 0 10px; }
+.fbw-io div, .fbw-gloss div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+.fbw-io dt { font: 12px/1.6 var(--font-mono); color: var(--p-dim); }
+.fbw-io dd { margin: 0; font: 13.5px/1.5 var(--font-mono); color: var(--p-mid); overflow-wrap: anywhere; }
+.fbw-more > summary { cursor: pointer; font-size: 14px; color: var(--c); }
+.fbw-more[open] > .hp-topic { max-height: 52vh; overflow-y: auto; margin-top: 10px; padding-right: 6px; }
+.fbw-more .hp-crumb, .fbw-more .hp-title, .fbw-more .hp-lead { display: none; }
+.fbw-end { gap: 18px; padding-bottom: 20vh; }
+.fbw-gloss { display: grid; gap: 8px; margin: 0; }
+.fbw-gloss div { grid-template-columns: 120px minmax(0, 1fr); }
+.fbw-gloss dt { font: 13px var(--font-mono); color: var(--p-c); }
+.fbw-gloss dd { margin: 0; font-size: 14px; color: var(--p-mid); }
+@media (max-width: 900px) {
+  .fbw { --rail: 0px; }
+  .fbw-rail { display: none; }
+  .fbw-flow { padding: 0 16px; }
+  .fbw-intro, .fbw-head, .fbw-st, .fbw-end { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fbw-card { transition: none; } }
+
+.fbw-introplay { text-align: left; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; align-self: flex-start; margin: 6px 0 14px; padding: 12px 18px; font: 17px var(--font-sans); color: var(--p-white); background: rgb(5 7 12 / 0.8); border: 1px solid var(--p-y); cursor: pointer; }
+.fbw-introplay span { display: grid; place-items: center; width: 34px; height: 34px; font-size: 14px; color: #000; background: var(--p-y); }
+.fbw-introplay small { flex-basis: 100%; padding-left: 46px; font-size: 13px; color: var(--p-dim); }
+.fbw-introplay:hover, .fbw-introplay.on { box-shadow: 0 0 22px color-mix(in srgb, var(--p-y) 35%, transparent); }
+
+@keyframes fb-prism-blink { 50% { opacity: 0; } }
+/* ENHANCE (components/b/enhance/): a picture rendered over itself, or large in the middle of the
+ * screen, with its level in the corner; the letters typed so far by the pointer, as on a terminal. */
+.fb-enhanceable { display: inline-flex; }
+.fb-enh { position: fixed; z-index: 90; overflow: hidden; background: #02030a; border: 1px solid color-mix(in srgb, var(--p-y) 60%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--p-y) 25%, transparent), 0 12px 40px rgb(0 0 0 / 0.6); pointer-events: none; }
+.fb-enh.big { pointer-events: auto; }
+.fb-enh canvas { display: block; width: 100%; height: 100%; }
+.fb-enh-back { position: fixed; inset: 0; z-index: 89; background: rgb(0 0 0 / 0.72); }
+.fb-enh-tag { position: absolute; left: 8px; top: 6px; font: 12px var(--font-mono); letter-spacing: 0.08em; color: var(--p-y); text-shadow: 0 0 8px currentColor; }
+.fb-enh-close { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--p-mid); cursor: pointer; }
+.fb-enh-fail { margin: 0; padding: 12px; font: 13px var(--font-mono); color: var(--p-mid); }
+/* The scan line that sweeps a picture each time its level rises. */
+.fb-enh-sweep { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--p-c); box-shadow: 0 0 14px var(--p-c), 0 0 2px #fff; animation: fb-enh-sweep 0.7s ease-in forwards; }
+@keyframes fb-enh-sweep { from { transform: translateY(0); opacity: 1; } to { transform: translateY(var(--h, 640px)); opacity: 0; } }
+.fb-enh-echo { position: fixed; z-index: 95; padding: 2px 6px; font: 14px var(--font-mono); letter-spacing: 0.12em; color: var(--p-c); background: rgb(0 0 0 / 0.8); border: 1px solid var(--p-line-strong); pointer-events: none; }
+.fb-enh-echo span { color: var(--p-dim); }
+@media (prefers-reduced-motion: reduce) { .fb-enh-sweep { display: none; } }
+.fbw-hintline { margin: 12px 0 0; font: italic 14px var(--font-serif); color: var(--p-dim); }
+
+/* Pictures enhanced into scenes of their own sit as blocks, not inline. */
+.fb-enhanceable.fb-enh-block { display: block; min-width: 0; }
+
+/* Story's units as a drawer (components/b/Story.tsx): closed, a narrow strip with its handle, and
+ * the picture takes the width. */
+.fb-st-fold { display: block; margin: 0 0 8px; padding: 4px 8px; font: 13px var(--font-mono); color: var(--p-mid); background: var(--p-1); border: 1px solid var(--p-line); cursor: pointer; }
+.fb-st-fold:hover { color: var(--p-white); border-color: var(--p-line-strong); }
+.fb-st.rail-off { grid-template-columns: 34px minmax(0, 1fr); }
+.fb-st.rail-off .fb-st-rail { padding-right: 0; border-right: 0; }
+.fb-st.rail-off .fb-st-rail > :not(.fb-st-fold) { display: none; }
+.fb-st.rail-off .fb-st-fold { width: 30px; padding: 6px 0; text-align: center; }
+
+/* Morphe as the lesson assistant: its window fills his panel, and the panel is taller. */
+.fb-c.fb-sing-panel.lesson { width: min(480px, calc(100vw - 28px)); height: min(640px, calc(100vh - 170px)); overflow: hidden; }
+.fb-sing-panel.lesson .mv.ask { position: absolute; inset: 0; width: 100% !important; height: 100% !important; min-height: 0; }
+
+/* How it works: its soundtrack sits left of Morphe, who has the corner. */
+.fbw-deck { right: 150px; }
+
+/* The programme guide's pages. */
+.fb-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font: 14px var(--font-mono); color: var(--p-dim); }
+.fb-pager button { padding: 5px 12px; font: 14px var(--font-mono); color: var(--p-white); background: var(--p-1); border: 1px solid var(--p-line-strong); cursor: pointer; }
+.fb-pager button:disabled { opacity: 0.35; cursor: default; }
+
+/* The tutor without the unit beside it: the lesson has the width, the segments a line above it. */
+.tsit-solo { display: grid; gap: 12px; min-width: 0; }
+.seg-strip { display: grid; gap: 6px; }
+.seg-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font: 13px var(--font-mono); color: var(--p-dim); }
+.seg-strip-hint kbd { font-size: 11px; }
+.seg-strip-line { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.seg-strip-line li { min-width: 26px; }
+.seg-strip-line button { display: block; width: 100%; height: 26px; padding: 0; font: 600 12px var(--font-mono); color: #000; background: color-mix(in srgb, var(--c) 70%, #000); border: 1px solid var(--c); cursor: pointer; }
+.seg-strip-line button:hover { background: var(--c); }
+.seg-strip-line button.on { background: var(--c); box-shadow: 0 0 0 2px var(--p-white); }
+.seg-strip-open { padding: 10px 14px 12px; background: var(--p-1); border: 1px solid var(--c); border-left: 3px solid var(--c); }
+.seg-strip-open header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; font: 13px var(--font-mono); color: var(--p-dim); }
+.seg-strip-open header b { color: var(--c); }
+.seg-strip-open header button { margin-left: auto; background: none; border: 0; color: var(--p-mid); font-size: 18px; cursor: pointer; }
+.seg-strip-open .ub-md { max-height: 40vh; overflow-y: auto; }
+.seg-strip-note { margin: 0; font-size: 13px; color: var(--p-dim); }
+
+/* Visual mode: the video and its script side by side, the script scrolling on its own beside it,
+ * as tall as the video and its controls, never taller. */
+.vp { grid-template-columns: minmax(0, 1fr) minmax(300px, 34%); align-items: stretch; }
+.vp-script { position: relative; min-height: 320px; }
+.vp-script-in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--p-line); padding-left: 14px; }
+.vp-script-in > .fb-kicker { margin: 0; }
+.vp-script-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+.vp-sec h4 { margin: 12px 0 4px; }
+.vp-sec h4 button { all: unset; cursor: pointer; font: 600 14px var(--font-mono); color: var(--p-mid); }
+.vp-sec h4 button.on, .vp-sec h4 button:hover { color: var(--p-white); }
+.vp-scene { margin: 0 0 10px; padding: 4px 0 4px 10px; border-left: 2px solid transparent; }
+.vp-scene.on { border-left-color: var(--p-y); }
+.vp-scene-t { all: unset; cursor: pointer; display: block; margin-bottom: 2px; font: 12px var(--font-mono); color: var(--p-dim); }
+.vp-scene-t:hover { color: var(--p-white); }
+.vp-line { margin: 0 0 4px; font: 15px/1.5 var(--font-sans); color: var(--p-mid); cursor: pointer; max-width: none; }
+.vp-line:hover { color: var(--p-white); }
+.vp-line.past { color: var(--p-dim); }
+.vp-line.now { color: var(--p-white); background: color-mix(in srgb, var(--p-y) 14%, transparent); box-shadow: -10px 0 0 color-mix(in srgb, var(--p-y) 14%, transparent); }
+.vp-script-foot { margin: 0; font-size: 12px; }
+@media (max-width: 960px) {
+  .vp { grid-template-columns: 1fr; }
+  .vp-script-in { position: static; max-height: 50vh; border-left: 0; padding-left: 0; }
+}
+
+/* The tutor's units fold away in MORPHE too (C's rules for this were C's alone, so the button only
+ * changed its label here): folded, a narrow strip with its handle, and the lesson takes the room. */
+.fb .tutor .tcols.units-off { grid-template-columns: 34px minmax(0, 1fr); }
+.fb .tutor .tcols.units-off .tunits { display: none; }
+.fb .tutor .tcols.units-off .tside-fold { width: 30px; padding: 6px 0; text-align: center; }
+
+/* Clear of the Original's tab on the right edge, and of Morphe in the corner. */
+.tsit-solo { padding-right: 44px; }
+.vp-script-scroll { padding-bottom: 110px; }
+
+/* The sandbox's check-first runs: a question a segment, the learner's answer and the call made. */
+.sb-check { display: grid; gap: 10px; margin: 8px 0 12px; padding-left: 22px; }
+.sb-check li { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; }
+.sb-check li span { color: var(--p-mid); }
+.sb-check li.sb-bad b { color: var(--p-r, #ff6b6b); }
+
+/* Check first: a question a segment before teaching, then the lesson from the first one missed. */
+.cf { display: grid; gap: 14px; max-width: 78ch; }
+.cf-intro p, .cf-result p { margin: 0 0 10px; font: 16px/1.55 var(--font-sans); }
+.cf-note { margin: 0; font-size: 14px; color: var(--p-dim); }
+.cf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cf-form ol { display: grid; gap: 14px; margin: 10px 0 14px; padding-left: 22px; }
+.cf-form label { display: block; margin-bottom: 4px; font: 16px/1.45 var(--font-sans); }
+.cf-seg { font: 12px var(--font-mono); color: var(--p-dim); margin-right: 4px; }
+.cf textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; font: 15px/1.45 var(--font-sans); color: var(--p-white); background: var(--p-1); border: 1px solid var(--p-line); resize: vertical; }
+.cf textarea:focus-visible { outline: 2px solid var(--p-y); outline-offset: 1px; }
+.cf-quiet { background: none; border: 0; color: var(--p-mid); text-decoration: underline; cursor: pointer; font: 14px var(--font-sans); }
+.cf-quiet:hover { color: var(--p-white); }
+.cf-result { padding: 12px 14px; border: 1px solid var(--p-line); background: var(--p-1); }
+.cf-result summary { cursor: pointer; color: var(--p-mid); font-size: 14px; }
+.cf-marks { display: grid; gap: 10px; margin: 10px 0 0; padding-left: 22px; }
+.cf-marks li { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; }
+.cf-marks li span { color: var(--p-mid); }
+.cf-marks li.right b { color: var(--p-g, #6fdc8c); }
+.cf-marks li.wrong b { color: var(--p-y); }
+.cf-why { font-style: italic; }
+.cf-lesson { display: grid; gap: 14px; }
+.cf-turn { padding-left: 14px; border-left: 2px solid var(--p-line); }
+.cf-turn.tutor { border-left-color: var(--p-g, #6fdc8c); }
+.cf-turn.you { border-left-color: var(--p-y); }
+.cf-who { margin: 0 0 4px; font: 12px var(--font-mono); color: var(--p-dim); }
+.cf-plain { margin: 0; white-space: pre-wrap; font: 16px/1.55 var(--font-sans); }
+.cf-turn .ub-md { font-size: 16px; line-height: 1.6; }
+.cf-reply { display: grid; gap: 8px; }
+
+.cf-earlier { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--p-line); }
+.cf-earlier summary { cursor: pointer; color: var(--p-mid); font-size: 14px; }
+.cf-earlier article { display: grid; gap: 10px; margin: 12px 0 18px; }
+.cf-sure { font-size: 14px; color: var(--p-mid); }
+
+/* Taste rounds (sandbox/taste): two openings, blind, side by side. */
+.taste-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 16px; }
+.taste-nav button { padding: 3px 10px; border: 1px solid var(--p-line); border-radius: 4px; background: transparent; color: var(--p-mid); font: 13px var(--font-mono), monospace; cursor: pointer; }
+.taste-nav button[aria-current="true"] { color: var(--p-white); border-color: var(--p-mid); }
+.taste-nav button.voted::after { content: " \2713"; }
+.taste-count { margin-left: auto; color: var(--p-mid); font: 13px var(--font-mono), monospace; }
+.taste-title { margin: 0 0 12px; font-size: 20px; }
+.taste-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .taste-cols { grid-template-columns: 1fr; } }
+.taste-side { min-width: 0; padding: 12px 14px; border: 1px solid var(--p-line); border-radius: 4px; overflow: hidden; }
+.taste-side img { display: block; max-width: 100%; height: auto; }
+.taste-side.chosen { border-color: var(--p-white); }
+.taste-side-head { display: flex; gap: 12px; align-items: baseline; margin: 0 0 8px; color: var(--p-mid); font: 13px var(--font-mono), monospace; }
+.taste-side-head b { color: var(--p-white); font-size: 16px; }
+.taste-reveal { margin-left: auto; color: var(--p-white); }
+.taste-vote { position: sticky; bottom: 0; margin-top: 16px; padding: 12px 0; background: var(--ink-0); border-top: 1px solid var(--p-line); }
+.taste-q { margin: 0 0 8px; }
+.taste-vote textarea { width: 100%; max-width: 720px; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--p-line); background: transparent; color: inherit; font: inherit; }
+.taste-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.taste-buttons button { padding: 6px 16px; border: 1px solid var(--p-line); border-radius: 4px; background: transparent; color: var(--p-white); font: 14px var(--font-mono), monospace; cursor: pointer; }
+.taste-buttons button[aria-pressed="true"] { border-color: var(--p-white); background: var(--p-line); }
+.taste-buttons kbd { margin-left: 6px; color: var(--p-mid); font-size: 12px; }
+.taste-next { margin-left: auto; }
+.taste-tally { margin-top: 16px; font: 14px var(--font-mono), monospace; }
+.taste-pick-set { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; padding: 12px; border: 1px solid var(--p-line); border-radius: 4px; }
+.taste-pick-set h2 { width: 100%; margin: 0; font-size: 16px; }
+.taste-pick-set select { max-width: 100%; }
+.taste-go { padding: 4px 14px; border: 1px solid var(--p-mid); border-radius: 4px; background: transparent; color: var(--p-white); cursor: pointer; }
+
+/* The figure gallery (sandbox/figures). */
+.fig-gallery { display: grid; gap: 34px; max-width: 900px; }
+.fig-gallery-item h2 { margin: 0 0 4px; font-size: 18px; }
+.fig-gallery-item details { margin-top: 6px; color: var(--p-mid); font-size: 13px; }
+.fig-gallery-item pre { max-height: 260px; overflow: auto; padding: 8px; border: 1px solid var(--p-line); font: 12px var(--font-mono), monospace; white-space: pre-wrap; }
+
+/* The board is dark in both themes: its faint text must not take the paper's grey. */
+.fbw-card .hp-faint { color: #a3a3b2; }

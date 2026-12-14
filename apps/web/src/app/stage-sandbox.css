@@ -1,0 +1,289 @@
+/* The sandbox page, after the audit (drafts/rsi/AUDIT.md). Loaded after n.css by the root layout.
+ *
+ * Scoped under `.sbx` (components/c/Sandbox.tsx), on the page and in the machine's Sandbox tab. No
+ * window: the task tabs, then one sheet of plain sections (the runs, then A against B). Colours are
+ * the stationery's tokens only, so the night sheet turns with them: text on paper `--n-fg`, text
+ * on a colour `--n-on`, lines and shadows `--n-line`. */
+
+/* The page's room grows with what it holds; the sheet scrolls, nothing inside it does. */
+.fn .fb-sbx .fb-c { height: auto; min-height: 0; }
+
+.fn .sbx {
+  --c-ink: var(--n-fg);
+  --c-ink-2: var(--n-fg);
+  --c-ink-3: var(--n-dim);
+  --c-paper: var(--n-white);
+  --c-face: var(--n-paper);
+  --c-line: var(--n-line);
+  --c-lo: var(--n-line);
+  --c-hi: var(--n-line);
+  display: grid;
+  min-width: 0;
+  color: var(--n-fg);
+  font: 400 15px/1.45 var(--font-sans);
+}
+
+/* ----------------------------------------------------------------------------- the task tabs */
+
+/* One row of tickets, as a source's stages are: the one open is paper and joined to the sheet. A row
+   wider than the room scrolls sideways; no label is cut or wrapped. */
+.fn .sbx-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  margin-bottom: -3px;
+  padding: 8px 3px 0 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.fn .sbx .sbx-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 5px;
+  margin-right: -3px;
+  padding: 8px 9px;
+  border: var(--n-b);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 13px/1 var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fn .sbx .sbx-tab:hover { background: var(--n-shade); }
+.fn .sbx .sbx-tab small { font: 500 12px/1 var(--font-mono); color: var(--n-fg); }
+.fn .sbx .sbx-tab[aria-selected="true"] {
+  z-index: 1;
+  padding-top: 14px;
+  border-bottom-color: var(--n-paper);
+  background: var(--n-paper);
+  font-weight: 800;
+}
+.fn .sbx .sbx-tab[aria-selected="true"] small {
+  padding: 2px 5px;
+  border: var(--n-b2);
+  background: var(--area);
+  color: var(--n-on);
+}
+
+/* ----------------------------------------------------------------------------- the sheet */
+
+.fn .sbx-panel {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+  padding: 22px 22px 26px;
+  border: var(--n-b);
+  background: var(--n-paper);
+}
+.fn .sbx-sec { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.fn .sbx-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.fn .sbx .sbx-h {
+  margin: 0;
+  color: var(--n-fg);
+  font: 800 24px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.fn .sbx .sbx-h small { margin-left: 10px; font: 500 14px/1.3 var(--font-mono); letter-spacing: 0; color: var(--n-fg); }
+.fn .sbx .sbx-h3 { margin: 6px 0 0; color: var(--n-fg); font: 800 18px/1.2 var(--font-display); }
+.fn .sbx-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fn .sbx .sbx-btn { min-height: 36px; padding: 6px 13px; font-size: 14.5px; }
+.fn .sbx .sb-about { color: var(--n-fg); font-size: 14px; line-height: 1.5; max-width: 90ch; }
+.fn .sbx .sb-err { padding: 8px 10px; border: var(--n-b2); border-style: dashed; background: var(--n-white); color: var(--n-fg); font-size: 14px; }
+
+/* A run going: its progress across the top of the sheet. */
+.fn .sbx-running { padding: 12px 14px; border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s1); }
+.fn .sbx .sb-blocks { padding: 3px; border: var(--n-b2); background: var(--n-paper); box-shadow: none; }
+.fn .sbx .sb-blocks i.on { background: var(--area); outline: 1px solid var(--n-line); }
+
+/* ----------------------------------------------------------------------------- the runs table */
+
+.fn .sbx-scroll { min-width: 0; overflow-x: auto; border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s1); }
+.fn .sbx-table { width: 100%; border-collapse: collapse; font: 400 14px/1.35 var(--font-sans); color: var(--n-fg); }
+.fn .sbx-cap { caption-side: bottom; padding: 8px 12px; border-top: var(--n-b2); text-align: left; font-size: 13px; color: var(--n-fg); background: var(--n-paper); }
+.fn .sbx-table :is(th, td) { padding: 8px 10px; border-bottom: 2px solid var(--n-line); text-align: left; vertical-align: middle; }
+.fn .sbx-table tbody tr:last-child td { border-bottom: 0; }
+.fn .sbx-table thead th {
+  position: relative;
+  padding: 0;
+  background: var(--n-shade);
+  color: var(--n-fg);
+  font: 700 13.5px/1.2 var(--font-display);
+  vertical-align: bottom;
+  border-bottom: var(--n-b);
+}
+.fn .sbx-table thead th + th { border-left: 2px solid var(--n-line); }
+.fn .sbx-table thead th.sbx-cmp { padding: 8px 10px; text-align: center; white-space: nowrap; }
+/* A header is a button that sorts; a long label wraps inside its own column, never into the next. */
+.fn .sbx .sbx-sort {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  min-width: 5.5ch;
+  max-width: 12ch;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fn .sbx .sbx-sort:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.fn .sbx-run .sbx-sort { max-width: none; }
+.fn .sbx th.sbx-n .sbx-sort { justify-content: flex-end; margin-left: auto; text-align: right; }
+.fn .sbx .sbx-sort i { flex: none; width: 1ch; font: 400 10px/1.4 var(--font-mono); font-style: normal; }
+.fn .sbx th:is([aria-sort="ascending"], [aria-sort="descending"]) { background: var(--area); color: var(--n-on); }
+
+.fn .sbx-table td.sbx-n {
+  text-align: right;
+  white-space: nowrap;
+  font: 500 14px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fn .sbx-table td.sbx-lead { font-weight: 800; font-size: 15.5px; }
+.fn .sbx-table td.sbx-run { min-width: 200px; }
+.fn .sbx-table td.sbx-run b { font: 700 14px/1.3 var(--font-mono); overflow-wrap: anywhere; }
+.fn .sbx-table td.sbx-run small { display: block; margin-top: 2px; font: 400 13px/1.3 var(--font-sans); color: var(--n-fg); }
+.fn .sbx-use {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: var(--n-b2);
+  font: 600 11.5px/1.3 var(--font-mono);
+  font-style: normal;
+  vertical-align: 1px;
+}
+
+/* A and B: a radio and a checkbox drawn by the stationery (empty off, the area's colour on), each
+   with its letter, so the column says what it does. */
+.fn .sbx-table td.sbx-pick { width: 1%; padding: 6px 8px; white-space: nowrap; text-align: center; }
+.fn .sbx-pick label { display: inline-flex; align-items: center; gap: 0; cursor: pointer; font: 700 13px/1 var(--font-mono); }
+.fn .sbx-pick input { margin: 0 5px 0 0; }
+.fn .sbx-pick input:disabled + span { opacity: 0.4; }
+
+.fn .sbx-table tbody tr { cursor: pointer; }
+.fn .sbx-table tbody tr:hover td { background: var(--n-shade); }
+.fn .sbx-table tbody tr.sbx-a td { background: color-mix(in srgb, var(--area) 38%, var(--n-white)); }
+.fn .sbx-table tbody tr.sbx-b td {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--area) 30%, var(--n-white)) 0 6px, var(--n-white) 6px 12px);
+}
+.fn .sbx-table tbody tr.sbx-a td:first-child { box-shadow: inset 6px 0 0 var(--n-line); }
+
+.fn .sbx-empty { margin: 0; padding: 18px 20px; border: 3px dashed var(--n-line); font-size: 15px; }
+
+/* ----------------------------------------------------------------------------- new run */
+
+.fn .sbx-new { display: grid; gap: 12px; padding: 16px 18px 18px; border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s2); }
+.fn .sbx .sbx-new .sbx-h3 { margin: 0; }
+.fn .sbx-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.fn .sbx-field { display: grid; gap: 5px; flex: 1 1 200px; min-width: 0; }
+.fn .sbx-field.sbx-wide { flex: 2 1 320px; }
+.fn .sbx-field > span { font: 700 13.5px/1 var(--font-display); color: var(--n-fg); }
+.fn .sbx .sbx-field select { width: 100%; min-height: 40px; padding: 6px 8px; font-size: 15px; justify-content: flex-start; text-align: left; }
+.fn .sbx .sbx-go { flex: none; min-width: 110px; }
+
+/* What can be opened for more: a plain line with a marker, the text below it at reading width. */
+.fn .sbx-more { display: grid; gap: 8px; }
+.fn .sbx-more > summary {
+  justify-self: start;
+  padding: 4px 0;
+  font: 700 14.5px/1.2 var(--font-display);
+  color: var(--n-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* How a run works: the steps in order, numbered in ink on the area's colour, each as tall as its
+   words; a path breaks only after a slash. */
+.fn .sbx .sbp { margin: 0; }
+.fn .sbx .sbp-h { margin: 10px 0 8px; color: var(--n-fg); font: 800 16px/1.2 var(--font-display); }
+.fn .sbx .sbp > .sbp-h:first-child { display: none; }
+.fn .sbx .sbp-pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fn .sbx .sbp-stage {
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border: var(--n-b2);
+  background: var(--n-paper);
+  color: var(--n-fg);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: normal;
+}
+.fn .sbx .sbp-stage::after { display: none; }
+.fn .sbx .sbp-stage.model { border: 4px double var(--n-line); }
+.fn .sbx .sbp-stage b { color: var(--n-fg); font: 800 15px/1.25 var(--font-display); }
+.fn .sbx .sbp-n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: var(--n-b2);
+  background: var(--area);
+  color: var(--n-on);
+  font: 700 12px/1 var(--font-mono);
+}
+.fn .sbx .sbp-stage code { font: 500 13px/1.4 var(--font-mono); white-space: normal; overflow-wrap: normal; }
+
+/* ----------------------------------------------------------------------------- A against B */
+
+.fn .sbx .sb-readout { padding: 16px 18px; border: var(--n-b); background: var(--n-white); box-shadow: none; }
+.fn .sbx .sb-bigname b { white-space: normal; overflow-wrap: anywhere; color: var(--n-fg); }
+.fn .sbx .sb-bigname small { color: var(--n-fg); font-size: 13px; }
+.fn .sbx .sb-bignum { color: var(--n-fg); font-family: var(--font-display); font-weight: 800; }
+
+.fn .sbx .sb-tag { border: var(--n-b2); background: var(--area); color: var(--n-on); }
+
+.fn .sbx .sb-mlabel { color: var(--n-fg); font: 600 13px/1.2 var(--font-display); }
+.fn .sbx .sb-noise { color: var(--n-dim, #6b6b6b); font: 400 12px/1.2 var(--font-sans); font-style: normal; }
+.fn .sbx .sb-bar { background: var(--n-fg); }
+
+.fn .sbx .sb-scale span { color: var(--n-fg); }
+
+.fn .sbx .sb-flows { padding: 14px 16px; border: var(--n-b2); background: var(--n-white); box-shadow: none; }
+
+.fn .sbx .sb-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--n-fg); font-size: 13.5px; }
+.fn .sbx .sb-pieces { gap: 14px; }
+.fn .sbx .sb-piece { padding: 12px 14px; border: var(--n-b2); background: var(--n-white); box-shadow: none; }
+.fn .sbx .sb-piece-head h3 { color: var(--n-fg); font: 800 15.5px/1.3 var(--font-display); }
+.fn .sbx .sb-piece-head h3 small { color: var(--n-fg); font: 400 13px var(--font-sans); }
+.fn .sbx .sb-scores { color: var(--n-fg); font-size: 13.5px; }
+.fn .sbx .sb-scores b { color: var(--n-fg); }
+.fn .sbx .sb-notes { color: var(--n-fg); font-size: 13.5px; }
+.fn .sbx .sb-steps-toggle { color: var(--n-fg); font: 600 13.5px var(--font-display); text-decoration-thickness: 2px; }
+.fn .sbx :is(.sb-trace h4, .sb-col h4) { color: var(--n-fg); font: 800 14px/1.25 var(--font-display); }
+.fn .sbx :is(.sb-trace ol, .sb-verdicts) { color: var(--n-fg); font-size: 13.5px; }
+.fn .sbx .sb-kind { border-color: var(--n-line); }
+.fn .sbx :is(.sb-turn, .sb-trace pre) { border: var(--n-b2); background: var(--n-paper); color: var(--n-fg); box-shadow: none; font-size: 13.5px; }
+.fn .sbx .sb-chip { border-color: var(--n-line); color: var(--n-fg); }
+.fn .sbx .sb-chip.sb-hit { background: var(--n-fg); color: var(--n-paper); }
+.fn .sbx .sb-chip.sb-miss { background: var(--n-white); }
+.fn .sbx .sb-check li span { color: var(--n-fg); }
+.fn .sbx .sb-axis { stroke: var(--n-fg); }
+.fn .sbx .sb-rowlabel { fill: var(--n-fg); }
+
+@container sheet (max-width: 720px) {
+  .fn .sbx .sbp-pipe { grid-template-columns: minmax(0, 1fr); }
+  .fn .sbx-panel { padding: 16px 14px 20px; }
+  .fn .sbx .sb-readout { grid-template-columns: 1fr; }
+}
+
+/* A workflow's chart: boxes and arrows in ink on white, the end in ink. */
+.fn .sbx .wf-cap { color: var(--n-fg); font: 700 14px/1.2 var(--font-mono); }
+.fn .sbx .wf-node { border: var(--n-b2); background: var(--n-white); color: var(--n-fg); gap: 3px; padding: 5px 8px; }
+.fn .sbx .wf-node.wf-model { border: 4px double var(--n-line); }
+.fn .sbx .wf-node.wf-end { background: var(--n-fg); color: var(--n-paper); border-radius: 0; }
+.fn .sbx .wf-node.wf-idle { border-style: dashed; color: var(--n-dim); }
+.fn .sbx .wf-label { font: 500 12.5px/1.22 var(--font-sans); }
+.fn .sbx .wf-stat { font: 400 11px/1.25 var(--font-mono); opacity: 1; }
+.fn .sbx .wf-edge { stroke: var(--n-fg); stroke-width: 2; }
+.fn .sbx .wf-head { fill: var(--n-fg); }
+.fn .sbx .wf-elabel { fill: var(--n-fg); stroke: var(--n-white); font: 600 11.5px var(--font-sans); }
+.fn .sbx-table td.sbx-run small span { white-space: nowrap; }
+
+/* A turn is shown whole, in the sheet's own scroll; a step's reply, opened on asking, may be long. */
+.fn .sbx .sb-turn { max-height: none; overflow: visible; }
+.fn .sbx .sb-trace pre { max-height: 60vh; }

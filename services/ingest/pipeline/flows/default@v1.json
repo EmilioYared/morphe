@@ -1,0 +1,12 @@
+{
+ "about": "The pipeline as the app runs it on 2026-12-03: each script's own default model (Models.md, the local model) unless named; stories in Manim on Sonnet.",
+ "blocks": {
+  "segment": {"impl": "segment@active"},
+  "ideas": {"impl": "unit@v3"},
+  "story": {"impl": "manim-voice", "model": "sonnet"},
+  "tutor": {"impl": "tutor@active"},
+  "keep": {"impl": "form@active"},
+  "correspond": {"impl": "discover"},
+  "graph": {"impl": "build"}
+ }
+}

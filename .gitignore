@@ -1,0 +1,62 @@
+# Node
+node_modules/
+.next/
+.turbo/
+*.tsbuildinfo
+npm-debug.log*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Source material.
+#
+# 1.4 GB of PDFs, and the one thing in here that cannot be regenerated from
+# anything else in the repo. It is version-controlled by existing, not by
+# git: committing it would make every clone a multi-gigabyte download of
+# files that never change. Back it up separately.
+library/
+# The agent's library of lessons is its harness, kept in git (apps/web/src/lib/agent-harness.ts).
+!.agent/library/
+
+# The daily list. Personal, so it stays on this machine.
+/today/
+
+# Pipeline scratch: Kaggle upload staging and intermediate conversions.
+services/ingest/work/
+services/ingest/.cache/
+# The sandbox's runs: every step of every model call, rerun at will. Its sets, with their
+# answer keys, are kept.
+services/ingest/sandbox/runs/
+
+# What you learn is yours, kept on this machine: tutor state, what was kept, discoveries.
+packages/tutor/state/
+knowledge/
+discoveries/
+.verify/
+.next-prod/
+
+
+# Local
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Disposable app snapshots and proof from .claude/skills/verify-web.
+.verify/
+
+# The How page's soundtrack: a personal copy, never committed.
+apps/web/public/how/
+
+# A change asked for from inside the app: its record and the agent's steps (lib/change.ts).
+.agent/changes/
+
+# This machine's choices from Setup (the local model, Claude fallback). Never shared.
+morphe.local.json
+
+# Sandbox sets hold text from your own sources; they stay on this machine.
+services/ingest/sandbox/sets/*.json

@@ -1,0 +1,36 @@
+{
+  "role": "",
+  "goal": "Write your goal here: where all of this is going.",
+  "made": "2026-12-14",
+  "motto": "",
+  "about": "Your roadmap: the goal, the objectives that make it up, and tracks of phases, each with the resources to study and the milestones that check them. It is data: edit packages/roadmap/roadmap.json as your plan changes. A resource whose title matches a source on your shelf is marked as there.",
+  "objectives": [
+    {
+      "id": "o1",
+      "title": "A first objective",
+      "line": "One plain line on what reaching it means."
+    }
+  ],
+  "principles": [
+    "Produce, don't only consume: every phase ends in something you derived, built or wrote."
+  ],
+  "tracks": [
+    {
+      "id": "main",
+      "title": "Main track",
+      "share": "most of your study time",
+      "phases": [
+        {
+          "id": "p0",
+          "title": "A first phase",
+          "when": "months 0 to 3",
+          "why": "Why this phase comes first.",
+          "start": 0,
+          "end": 3,
+          "items": [],
+          "milestones": []
+        }
+      ]
+    }
+  ]
+}

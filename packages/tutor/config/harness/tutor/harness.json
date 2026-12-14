@@ -1,0 +1,65 @@
+{
+ "task": "tutor",
+ "components": [
+  {
+   "file": "crux.md",
+   "constant": "hybrid.CRUX",
+   "component": "subagent",
+   "line": "Finds the unit's crux before it is taught: the one idea it rests on, the sentences it rests on, and the layers to build up in, every segment placed."
+  },
+  {
+   "file": "opening.md",
+   "constant": "hybrid.RULES",
+   "component": "skill",
+   "line": "The opening turn of a crux-first sitting, as a template: {opening} is how it opens and {pictures} the figure rules."
+  },
+  {
+   "file": "open-gloss.md",
+   "constant": "hybrid.OPEN_GLOSS",
+   "component": "skill",
+   "line": "How the opening opens (tutor v6, in use): the crux in the first sentence, a new term glossed inside it."
+  },
+  {
+   "file": "open-term.md",
+   "constant": "hybrid.OPEN_TERM",
+   "component": "skill",
+   "line": "How the opening opens in tutor v5: the term the crux rests on, then the crux."
+  },
+  {
+   "file": "say-back.md",
+   "constant": "hybrid.SAY_BACK",
+   "component": "skill",
+   "line": "The close of an opening with questions: the learner says the crux back."
+  },
+  {
+   "file": "no-say-back.md",
+   "constant": "hybrid.NO_SAY_BACK",
+   "component": "skill",
+   "line": "The close of an opening read straight through: ask nothing."
+  },
+  {
+   "file": "later.md",
+   "constant": "hybrid.LATER",
+   "component": "skill",
+   "line": "The turns after the opening, with questions: one layer a turn. {pictures} is the figure rules."
+  },
+  {
+   "file": "later-read.md",
+   "constant": "hybrid.LATER_READ",
+   "component": "skill",
+   "line": "The turns after the opening, read straight through (no questions): one layer a turn, nothing asked. {pictures} is the figure rules."
+  },
+  {
+   "file": "pictures.md",
+   "constant": "hybrid.PICTURES",
+   "component": "tool guidance",
+   "line": "The figure rules: when a picture earns its place and how a ```viz block is written."
+  },
+  {
+   "file": "repair.md",
+   "constant": "hybrid.REPAIR",
+   "component": "guardrail",
+   "line": "What a turn that failed a check is told when it is asked for again."
+  }
+ ]
+}

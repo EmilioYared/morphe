@@ -1,0 +1,200 @@
+/* The tutor page, after the audit (drafts/rsi/AUDIT.md). Loaded after n.css by the root layout. */
+
+/* ------------------------------------------------------------------ the reading column */
+
+/* Prose keeps a measure a line can be read at; tables, figures and code take the whole column.
+   Folding the rail folds the unit list too (Tutor.tsx), and the freed width goes to a larger
+   type at the same measure, and to the tables. */
+.fn .tutor { --t-measure: 78ch; }
+.fn .tutor .tsit,
+.fn .tutor .tsit-solo { max-width: none; min-width: 0; }
+.fn .tutor .tmain { min-width: 0; padding-bottom: 120px; } /* the last lines scroll clear of the badge */
+.fn .tutor .thead,
+.fn .tutor .sstart,
+.fn .tutor .sit-cold,
+.fn .tutor .sreply,
+.fn .tutor .snote,
+.fn .tutor .sfull,
+.fn .tutor .tsit > .asub { max-width: var(--t-measure); }
+.fn .tutor .stext { overflow-wrap: break-word; }
+.fn .tutor .stext:not(.md),
+.fn .tutor .stext.md :is(p, ul, ol, h1, h2, h3, h4, blockquote, .katex-display) { max-width: var(--t-measure); }
+.fn-desk.folded .tutor .stext { font-size: 18px; }
+.fn-desk.folded .tutor .stext.md table { font-size: 16.5px; }
+
+/* --------------------------------------------------------------------------------- tables */
+
+/* Whole, never broken inside a word, and scrolled sideways when the column is too narrow. */
+.fn .tutor .stext.md table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: var(--n-b2);
+  border-collapse: collapse;
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+.fn .tutor .stext.md :is(th, td),
+.fn .tutor .fb-st-numbers :is(th, td) {
+  min-width: 6ch;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  vertical-align: top;
+  border: 1px solid var(--n-line);
+  color: var(--n-fg);
+}
+.fn .tutor .stext.md th,
+.fn .tutor .fb-st-numbers th {
+  background: var(--n-shade);
+  color: var(--n-fg);
+  font-weight: 700;
+  border-bottom: var(--n-b2);
+}
+.fn .tutor .stext.md td code { overflow-wrap: normal; white-space: nowrap; }
+.fn .tutor .fb-st-numbers { background: var(--n-white); color: var(--n-fg); text-align: left; }
+.fn .tutor .fb-st-numbers td { text-align: left; }
+.fn .tutor .fb-st-numbers caption { color: var(--n-dim); white-space: normal; }
+
+/* A figure takes the column; a table inside it scrolls inside it. */
+.fn .tutor .stext .viz { max-width: 100%; min-width: 0; }
+.fn .tutor .viz-whole .viz-stepped-body { justify-items: start; overflow-x: auto; }
+.fn .tutor .viz-whole .viz-stepped-body { display: block; }
+.fn .tutor .viz-whole .viz-stepped-body > table { width: fit-content; max-width: none; }
+
+/* ----------------------------------------------------------------------- the words in a turn */
+
+/* A defined term is ink, bold, underlined in the area's colour: never a pale tint. */
+.fn .tutor .stext.md strong {
+  color: var(--n-fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--area);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+.fn .tutor .stext.md :is(th, h1, h2, h3, h4) strong { text-decoration: none; }
+.fn .tutor .stext.md em { color: inherit; }
+.fn .tutor .stext,
+.fn .tutor .sturn.learner .stext { color: var(--n-fg); }
+.fn .tutor .sth { color: var(--n-fg); flex-wrap: wrap; }
+.fn .tutor .sth .dim { color: var(--n-dim); }
+
+/* What was measured about a turn: plain words, separated by dots, at a readable contrast. */
+.fn .tutor .smeas { gap: 4px 0; color: var(--n-dim); font: 13.5px/1.5 var(--font-sans); }
+.fn .tutor .smeas > span:not(.sok, .sbad) + span:not(.sok, .sbad)::before { content: "·"; margin: 0 8px; }
+.fn .tutor .smeas .sok,
+.fn .tutor .smeas .sbad {
+  margin-left: 12px;
+  padding: 0 6px;
+  border: var(--n-b2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--n-on);
+}
+.fn .tutor .smeas .sbad + .sbad { margin-left: 6px; }
+.fn .tutor .smeas .sok { background: var(--n-green); }
+.fn .tutor .smeas .sbad { background: var(--n-coral); }
+
+.fn .tutor .sit-cold { color: var(--n-fg); border-left: 3px solid var(--area); }
+.fn .tutor .sunchecked summary,
+.fn .tutor .sdetails summary { color: var(--n-fg); }
+
+/* ------------------------------------------------------------------------- the segment strip */
+
+/* Each segment a stationery block: its colour as a band along the top, its number in ink on paper,
+   so every label reads whatever the colour; the open one is filled with the area's colour. */
+.fn .tutor .seg-strip-head { color: var(--n-dim); }
+.fn .tutor .seg-strip-line { margin-bottom: 10px; }
+.fn .tutor .seg-strip-line button {
+  height: 30px;
+  padding: 8px 0 0;
+  line-height: 1;
+  background: linear-gradient(var(--c) 0 8px, var(--n-white) 8px);
+  border: var(--n-b2);
+  color: var(--n-fg);
+  font-weight: 700;
+}
+.fn .tutor .seg-strip-line button:hover { background: linear-gradient(var(--c) 0 8px, var(--n-shade) 8px); }
+.fn .tutor .seg-strip-line button.on {
+  background: linear-gradient(var(--c) 0 8px, var(--area) 8px);
+  color: var(--n-on);
+  box-shadow: var(--n-s1);
+}
+
+/* ------------------------------------------------------------------ checkboxes and radios */
+
+/* The stationery's box: a square with a 2px stroke, paper inside; checked, filled with the area's
+   colour and ticked. An unchecked box can no longer read as a checked one. */
+.fn .tutor :is(input[type="checkbox"], input[type="radio"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  border: var(--n-b2);
+  border-radius: 0;
+  background: var(--n-white);
+  box-shadow: 2px 2px 0 0 var(--n-line);
+  cursor: pointer;
+}
+.fn .tutor input[type="radio"] { border-radius: 50%; }
+.fn .tutor :is(input[type="checkbox"], input[type="radio"]):checked { background: var(--area); }
+.fn .tutor input[type="checkbox"]:checked::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--n-on);
+  clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 39% 70%);
+}
+.fn .tutor input[type="radio"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--n-on);
+}
+.fn .tutor :is(input[type="checkbox"], input[type="radio"]):focus-visible { outline: 3px solid var(--n-fg); outline-offset: 2px; }
+.fn .tutor :is(input[type="checkbox"], input[type="radio"]):disabled { opacity: 0.5; cursor: default; }
+html[data-theme="dark"] .fn .tutor :is(input[type="checkbox"], input[type="radio"]) { border-color: var(--n-dim); }
+.fn .tutor .sit-crux { color: var(--n-fg); align-items: flex-start; gap: 10px; max-width: var(--t-measure); }
+
+/* ------------------------------------------------------------------------------- the tabs */
+
+.fn .tutor .ttabs { flex-wrap: wrap; row-gap: 6px; }
+.fn .tutor .ttabs-more { display: inline-flex; align-items: center; margin-left: auto; }
+.fn .tutor .ttabs-more > summary {
+  padding: 8px 0;
+  color: var(--n-dim);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.fn .tutor .ttabs-more > summary::-webkit-details-marker { display: none; }
+.fn .tutor .ttabs-more > summary::before { content: "▸ "; }
+.fn .tutor .ttabs-more[open] > summary::before { content: "▾ "; }
+.fn .tutor .ttabs-more[open] > summary { margin-right: 14px; }
+.fn .tutor .ttabs-more-in { display: inline-flex; gap: 18px; align-items: center; }
+.fn .tutor .ttabs .tcopy {
+  padding: 3px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+}
+
+/* ------------------------------------------------------------------------ the unit list */
+
+/* A unit's whole name, wrapped, never cut off with an ellipsis (the audit, C7). */
+.fn .tutor .tut { overflow: visible; text-overflow: clip; white-space: normal; }
+.fn .tutor .tchh { color: var(--n-dim); }
+
+/* Whether this sitting will be taught by the unit's plan of ideas. */
+.fb.fn .sit-byplan { margin: 8px 0; padding: 6px 10px; border: var(--n-b2, 2px solid var(--n-line)); background: var(--n-paper); color: var(--n-text); font-size: 13px; }
+.fb.fn .sit-byplan.on { background: var(--n-green, #05e17a); color: var(--n-on); --n-fg: var(--n-on); }
+.fb.fn .tutor .sover { margin-left: auto; padding: 3px 10px; border: var(--n-b2, 2px solid var(--n-line)); background: var(--n-paper); color: var(--n-text); box-shadow: var(--n-s1); font: 600 12.5px var(--font-sans); cursor: pointer; }
+.fb.fn .tutor .sover:hover:not(:disabled) { transform: translate(-1px, -1px); }

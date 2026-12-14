@@ -1,0 +1,44 @@
+# Local dependencies for the pipeline's orchestration half.
+#
+# The heavy work -- MinerU, torch, NeMo -- runs on Kaggle's GPUs and is
+# installed by the kernel, not here. Locally this only needs to resolve and
+# download audio, drive the Kaggle client, and serve the optional HTTP API.
+#
+# Pinned from the environment the pipeline was developed against. There was
+# no requirements file at all, which is why the monorepo copy could not run
+# anything: the venv was excluded as regenerable and nothing described how
+# to regenerate it.
+#
+#   python -m venv .venv
+#   .venv/Scripts/pip install -r requirements.txt     # Windows
+#   .venv/bin/pip install -r requirements.txt         # macOS / Linux
+#
+# The app finds .venv automatically; see runner.rs.
+
+kaggle==2.2.4
+# kaggle 2.2.4 imports six (kaggle/models/upload_file.py) without declaring it; without it
+# the CLI dies on start, and that read as being logged out.
+six==1.17.0
+yt-dlp==2026.8.19
+requests==2.34.2
+pydantic==2.13.5
+pymupdf==1.28.2
+python-dotenv==1.2.3
+httpx==0.28.1
+tqdm==4.70.0
+# The tutor's config files carry their contract in a fenced yaml block and
+# `teach.py` builds its prompt from them. `packages/tutor/config/validate.py`
+# has always needed this; it was simply never declared anywhere.
+pyyaml==6.0.3
+
+# The crawler parses HTML. `lxml` is named explicitly rather than left to
+# beautifulsoup's default parser: the default is Python's own, which is
+# lenient in different ways on different versions, and a site's markup is
+# not something to be surprised by twice.
+#
+# These were missing from this file while the crawler was being written,
+# and nothing caught it: a shell `python` is the system interpreter, which
+# had them, while the app runs .venv, which did not. Every CLI test passed
+# and the route answered `No module named 'bs4'`.
+beautifulsoup4==4.15.0
+lxml==6.1.3

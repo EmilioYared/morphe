@@ -1,0 +1,163 @@
+/* --------------------------------------------------------------------------- the home page, paged
+
+   The shelf and the day's list come a page at a time. A card and a task's row are a fixed height,
+   so the components can count how many fit on the sheet without scrolling (NShelf, Today). */
+
+/* One screen: a slim header (the title and the tally on one line, no lede), and the shelf with Today
+   beside it for as long as the sheet is 640px wide, with the rail folded or open or the machine
+   open. Under that the two stack, as before. The selectors are one class longer than n.css's
+   narrow rules, so these win at any width. */
+.fn-home { padding-top: 16px; padding-bottom: 24px; }
+.fn-home .fn-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-bottom: 16px; padding-bottom: 12px; }
+.fn-home .fn-title { font-size: clamp(28px, 3vw, 40px); }
+.fn-home .fn-lede { display: none; }
+.fn-home .fn-tally { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+.fn-home .fn-tally div { padding: 6px 14px; }
+.fn-home .fn-tally dd { margin-top: 4px; font-size: 26px; }
+.fn-home .fn-home-grid { grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 340px); gap: 24px; }
+.fn-home .fn-side { gap: 16px; }
+.fn-home .fn-pad { padding: 14px; }
+.fn-home .fn-due { order: -1; padding: 10px 14px; }
+.fn-home .fn-due-n { font-size: 44px; }
+@container sheet (max-width: 640px) {
+  .fn-home .fn-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .fn-home .fn-tally { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
+  .fn-home .fn-head { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The shelf: denser cards, every row the same height, a title up to three lines so it is not cut. */
+.fn-shelf .fn-shelf-bar { margin-bottom: 16px; }
+/* Find and Add a source share the first line, the kinds have the second to themselves, so a long
+   shelf (three-digit counts) does not push the cards down a line. */
+.fn-shelf-bar > .fn-btn-main { order: 1; }
+.fn-shelf-bar > .fn-chips { order: 2; flex-basis: 100%; }
+.fn-cards.fn-cards-paged {
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  grid-auto-rows: 176px;
+  gap: 14px;
+}
+.fn-cards-paged > li { min-width: 0; }
+.fn-cards-paged .fn-card { gap: 8px; padding: 11px 13px 10px; overflow: hidden; }
+.fn-cards-paged .fn-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fn-cards-paged .fn-card-kind { flex: none; gap: 6px; padding: 2px 8px 2px 4px; font-size: 12px; }
+.fn-cards-paged .fn-card-size {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--n-dim);
+  font: 500 12px/1.2 var(--font-mono);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fn-cards-paged .fn-card h3 { font-size: 18px; line-height: 1.12; -webkit-line-clamp: 3; }
+.fn-cards-paged .fn-tickets i { height: 22px; max-width: 32px; font-size: 11px; }
+.fn-cards-paged .fn-card-foot { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.fn-cards-paged .fn-card-next {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fn-cards-paged .fn-card-next b { font-size: 14px; }
+.fn-cards-paged .fn-card-sit { flex: none; color: var(--n-dim); font: 500 12px/1.2 var(--font-mono); }
+
+/* The pager: Previous and Next as the stationery's buttons, the pages as tickets, this one punched
+   in ink. */
+.fn-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 18px;
+  color: var(--n-fg);
+}
+.fn-pg {
+  min-width: 36px;
+  height: 34px;
+  padding: 0 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  box-shadow: var(--n-s1);
+  color: var(--n-fg);
+  font: 600 14px/1 var(--font-display);
+  cursor: pointer;
+}
+.fn-pg:hover:not(:disabled) { background: var(--n-shade); }
+.fn-pg:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.fn-pg:disabled { box-shadow: none; color: var(--n-dim); border-color: var(--n-dim); cursor: default; }
+.fn-pg:focus-visible { outline: 3px solid var(--area); outline-offset: 2px; }
+.fn-pg-nums { display: flex; align-items: center; }
+.fn-pg-n { margin-right: -2px; box-shadow: none; font: 500 13px/1 var(--font-mono); }
+.fn-pg-n[aria-current="page"] { position: relative; z-index: 1; background: var(--n-fg); color: var(--n-paper); font-weight: 700; }
+.fn-pg-n[aria-current="page"]:hover { background: var(--n-fg); }
+.fn-pg-gap { padding: 0 8px; font: 500 13px/1 var(--font-mono); }
+.fn-pg-of { margin-left: auto; font: 500 13px/1.2 var(--font-mono); white-space: nowrap; }
+.fn-pg-of b { font-weight: 700; }
+
+/* The day's list: a task is at most two lines and every row the same height, so a page's rows can
+   be counted; a longer one shows the rest on hover. */
+.td-paged .td-list li { box-sizing: border-box; height: 48px; padding: 0; }
+.td-paged .td-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.td-paged .td-from { flex: none; white-space: nowrap; }
+.td-paged .td-pips { flex: none; }
+.td-paged .fn-pager { margin: 14px 0 4px; }
+
+/* Beside the shelf the panel is narrow: the count goes under the buttons, the pages shrink. */
+.fn-side .fn-pager { gap: 8px; }
+.fn-side .fn-pg-step { padding: 0 8px; }
+.fn-side .fn-pg-of { flex-basis: 100%; margin-left: 0; }
+
+/* Today's own header on the home page, compact so its list gets the column: the date and the four
+   tallies on one line (the date takes what is left, two lines at most, and drops above the tallies
+   only when the column is too narrow for both), and the add form one row, the size as its pips (the
+   name stays in the button's title) and Add small. Nothing in the column may be wider than the
+   column: every part may shrink, and the tallies wrap rather than run past the edge. */
+.fn-home .fn-side, .fn-home .fn-side > *, .fn-home .td { min-width: 0; max-width: 100%; }
+.fn-home .td-paged .td-head { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
+/* The title and the date share the first line (the date drops under it when the column is narrow),
+   the tallies have the line under them to themselves, so nothing can overlap. */
+.fn-home .td-paged .td-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.fn-home .td-paged .td-head h1 { font-size: 22px; }
+.fn-home .td-paged .td-dim, .fn-home .td-paged .td-date { margin: 0; font-size: 13px; line-height: 1.2; }
+.fn-home .td-paged .td-score { flex-wrap: wrap; gap: 4px 12px; max-width: 100%; }
+.fn-home .td-paged .td-score dt { font-size: 11px; }
+.fn-home .td-paged .td-score dd { margin-top: 1px; font-size: 17px; }
+.fn-home .td-paged .td-score dd span { font-size: 11px; }
+.fn-home .td-paged .td-score > div:nth-child(3) dd span { display: none; }
+.fn-home .td-paged .td-add { flex-wrap: wrap; gap: 6px; padding: 0 0 8px; }
+/* The field keeps 120px at least; when the column is too narrow for the pips and Add beside it they
+   go on a second row. */
+.fn-home .td-paged .td-add .td-input { flex: 1 1 120px; min-width: 120px; height: 34px; padding: 0 8px; font-size: 14px; text-overflow: ellipsis; }
+.fn-home .td-paged .td-sizes { flex: none; }
+.fn-home .td-paged .td-sizes > button { height: 34px; padding: 0 7px; gap: 0; font-size: 0; }
+.fn-home .td-paged .td-add .td-go { flex: none; min-width: 0; height: 34px; padding: 0 12px; }
+
+/* A task's text keeps the room: in a column of 300px or less (the machine open) "from <date>" is
+   hidden (the pips and the remove button stay) and the row's gaps close. */
+.fn-home .fn-side { container: side / inline-size; }
+@container side (max-width: 300px) {
+  .td-paged .td-from { display: none; }
+  .td-paged .td-list li { gap: 8px; }
+  .td-paged .td-text { min-width: 4em; }
+}
+
+/* One-line rows must not widen the panel: the list's tracks may shrink to nothing. */
+.fn-home-grid > * { min-width: 0; }
+.td-paged .td-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+/* The pager stays one line on the shelf: in a narrow room (the machine open) the range goes. */
+.fn-shelf { container: shelf / inline-size; }
+@container shelf (max-width: 620px) {
+  .fn-shelf .fn-pg-range { display: none; }
+  .fn-shelf .fn-pg-step { padding: 0 8px; }
+}

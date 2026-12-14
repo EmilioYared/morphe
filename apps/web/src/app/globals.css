@@ -1,0 +1,5952 @@
+/**
+ * Computational minimalism: a near-black ground, off-white type, and the
+ * field (a dithered wave with Life growing on it) as the one memorable thing.
+ *
+ * Colour means one thing: alive, or where you are. It comes from one source,
+ * the distortion spectrum (`--d-*`), the colours a lens splits light into.
+ * Everything else is ink on ground.
+ * Motion answers something you did, or is slow enough to ignore. The reasoning
+ * is in DESIGN.md.
+ */
+
+:root {
+  /* ------------------------------------------------------------ layers */
+
+  /* A concept's layer, as a colour, and the same colour everywhere.
+   *
+   * These are the values the vault world draws its notes with, so a
+   * concept tagged `structure` on a map page, in a decision figure and
+   * floating in the vault is one colour in all three. The layer is the
+   * single most repeated reading in this system; it had better not look
+   * different depending on which page is showing it.
+   *
+   * They were greys, and they were scoped inside `.atlas {}` -- which
+   * does not wrap either component that reads them, so the decisions
+   * figure has been resolving them to nothing. Like the kind tokens
+   * before them, they live on `:root` now and actually reach.
+   *
+   * 5.3:1 at worst on the lightest panel a station page uses. */
+  --l-instance: #ff4840;
+  --l-model: #48f070;
+  --l-structure: #548cff;
+  --l-meta: #e460f8;
+
+  /* ------------------------------------------------------ source kinds */
+
+  /* Each kind of source has its own place on the spectrum. */
+  --k-book: var(--d-orange);
+  --k-paper: var(--d-green);
+  --k-course: var(--d-blue);
+  --k-site: var(--d-blue);
+  --k-codebase: var(--d-cyan);
+  --k-playlist: var(--d-violet);
+  --k-custom: var(--text-2);
+
+  /* These sat inside `.hub {}` until now -- a selector the rework
+     deleted along with the page it styled. Every kind glyph in the app
+     has been resolving to the fallback grey ever since, which is why
+     making them ramp steps in an earlier pass appeared to work: nothing
+     was reading them. On `:root` they reach the whole app. */
+
+  /* ------------------------------------------------------------- type */
+
+  /* One superfamily, two registers. IBM Plex Sans says things to a
+   * paths, counts, gauges. They were drawn together, which is why this
+   * reads as one voice with a technical mode rather than as two fonts.
+   *
+   * `--font-display` and `--font-inter` are kept as names because rules
+   * across the app ask for them, and both now resolve to the same
+   * grotesque. Three faces became one; two downloads went away.
+   */
+  --font-display: var(--font-sans);
+  --font-inter: var(--font-sans);
+
+  /* A 1.333 scale from 14px. Large enough a step that hierarchy is
+   * legible without a weight change, which matters when there is only
+   * one family doing the work. */
+  --t-0: 0.875rem;
+  --t-1: 1rem;
+  --t-2: 1.333rem;
+  --t-3: 1.777rem;
+  --t-4: 2.369rem;
+  --t-5: 3.157rem;
+  --t-6: 4.209rem;
+
+  /* 4px base. Everything structural lands on it. */
+  --u: 4px;
+
+  /* Rhythm. Three gaps and one gutter, so vertical space is chosen from
+     a set rather than invented per section -- which is what the stack of
+     unrelated clamps down this file had become. */
+  --gap-sm: calc(var(--u) * 3);
+  --gap-md: calc(var(--u) * 6);
+  --gap-lg: clamp(40px, 6vw, 88px);
+  --pad-x: clamp(16px, 4vw, 48px);
+  /* The measure for anything made of words. */
+  --shell: 1180px;
+
+  /* ------------------------------------------------------------- ramp */
+
+  /* Order is carried by lightness now, not hue.
+   *
+   * This was a five-step blue — validated, ordinal, and the thing every
+   * stage badge and note layer is coloured by. It goes because the
+   * identity is monochrome with a single meaning for colour, and an
+   * which is exactly the budget that has to be free.
+   *
+   * The names survive so the rules written against them keep working and
+   * keep meaning what they say. Measured on the ground below: steps 14
+   * to 16 L* apart, monotone, where 6 is enough to read as ordered.
+   */
+  --g1: #3a3a38;
+  --g2: #5c5c58;
+  --g3: #807f7a;
+  --g4: #a6a49e;
+  --g5: #d4d1ca;
+  --grad: linear-gradient(100deg, var(--g1) 0%, var(--g3) 46%, var(--g5) 100%);
+  --grad-soft: linear-gradient(100deg, #3a3a3826 0%, #807f7a26 46%, #d4d1ca26 100%);
+
+  /* --------------------------------------------------------- densities */
+
+  /* The same five steps as texture. A badge can be a density instead of
+   * a shade, which is what lets a monochrome page carry an ordinal
+   * reading at small sizes where five greys start to collapse. */
+  /* Even steps of ink: 12, 26, 40, 54, 68 per cent coverage, all on
+   * one 4px grid in one shade, so the only thing that varies is how
+   * much of the cell is filled.
+   *
+   * The first attempt varied dot size and grid together and came out
+   * at 2, 7, 17, 28, 95 per cent -- two steps too faint to see, one
+   * jump of 67 points, and no ordinal reading at all. Computed rather
+   * than eyeballed this time: radius = side * sqrt(coverage / pi).
+   */
+  --d1: radial-gradient(circle at 50% 50%, var(--g4) 0.78px, #0000 1.13px)
+       0 0 / 4px 4px;
+  --d2: radial-gradient(circle at 50% 50%, var(--g4) 1.15px, #0000 1.50px)
+       0 0 / 4px 4px;
+  --d3: radial-gradient(circle at 50% 50%, var(--g4) 1.43px, #0000 1.78px)
+       0 0 / 4px 4px;
+  --d4: radial-gradient(circle at 50% 50%, var(--g4) 1.66px, #0000 2.01px)
+       0 0 / 4px 4px;
+  --d5: radial-gradient(circle at 50% 50%, var(--g4) 1.86px, #0000 2.21px)
+       0 0 / 4px 4px;
+
+  /* ----------------------------------------------------------- surfaces */
+
+  /* Near-black, neutral. The old ground had a cool cast that made it a
+   * quiet sixth member of a blue ramp; with the ramp grey, the cast had
+   * nothing to belong to. */
+  --ink-0: #0a0a09;
+  --ink-1: #111110;
+  --ink-2: #181817;
+  --ink-3: #22221f;
+  /* Structure is meant to be seen: 3.19:1 on the ground, where a
+   * decorative hairline would sit near 2 and a grid that carries
+   * meaning should not. */
+  --line: #30302c;
+
+  /* Ink. Deliberately not #fff -- white is spent on one thing and has to
+   * stay spent. 15.7:1, 6.0:1 and 4.6:1 on the ground, so every tier
+   * clears the 4.5:1 floor for body text and not merely the large-text
+   * one.
+   *
+   * The third tier was briefly set to the same value as `--line`, which
+   * is a different job: 3.2:1 is right for a rule and wrong for a
+   * sentence, and the page that showed it was a paragraph of reasoning
+   * nobody could read. A line is furniture and a word is content; they
+   * do not get the same grey.
+   *
+   * Then the whole ramp moved up a step, because those first numbers
+   * were measured against the ground and the app does not put its text
+   * on the ground. Panels stack: `--ink-1` through `--ink-3` and a
+   * raised step at #252625, and the dimmest ink on the lightest of them
+   * was 4.16:1 -- passing on the page behind it and failing where it
+   * actually sat. The floor these now clear is 4.5:1 on the *lightest*
+   * surface, not the darkest: 4.57 at worst, 15.7 at best. */
+  --text: #eceae4;
+  --text-2: #aeaca5;
+  --text-3: #8d8b84;
+
+  /* The only pure white on the page: a cell that is alive. Nothing else
+   * may reach it, which is what makes the brightest pixel on screen
+   * always the thing that is happening. */
+  --live: var(--signal);
+
+  --r: 2px;
+
+  /* ------------------------------------------- the desk's own names */
+
+  /* Aliases, so seven pages of rules written against these keep working
+   * and keep meaning what they say. */
+  --desk: var(--ink-0);
+  --desk-sunk: var(--ink-0);
+  --desk-high: var(--ink-2);
+  --rule: var(--line);
+
+  --chrome: var(--text);
+  --chrome-dim: var(--text-2);
+  --chrome-faint: var(--text-3);
+
+  --blue: var(--g5);
+  --blue-deep: var(--g2);
+  --blue-wash: #d4d1ca14;
+  /* The single warning tone, for maths the renderer refused. Kept warm
+   * which is what makes it read as an exception. */
+  --brass: #d8a93a;
+
+  /* The document panes show printed pages, so they stay paper. */
+  --page: #ffffff;
+  --page-ink: #15171a;
+  --page-dim: #636363;
+  --page-rule: #e2e5e9;
+  --line-strong: #4e4e48;
+  --d-orange: #ff6a1a;
+  --d-rose: #ff3d7f;
+  --d-violet: #b45cff;
+  --d-blue: #4d8dff;
+  --d-cyan: #2fdce0;
+  --d-green: #4dea8a;
+  /* Separate pixels of each colour in turn, always the same size. */
+  --chunks: repeating-linear-gradient(90deg, var(--d-orange) 0px 6px, transparent 6px 8px, var(--d-rose) 8px 14px, transparent 14px 16px, var(--d-violet) 16px 22px, transparent 22px 24px, var(--d-blue) 24px 30px, transparent 30px 32px, var(--d-cyan) 32px 38px, transparent 38px 40px, var(--d-green) 40px 46px, transparent 46px 48px);
+  --chunks-v: repeating-linear-gradient(180deg, var(--d-orange) 0px 6px, transparent 6px 8px, var(--d-rose) 8px 14px, transparent 14px 16px, var(--d-violet) 16px 22px, transparent 22px 24px, var(--d-blue) 24px 30px, transparent 30px 32px, var(--d-cyan) 32px 38px, transparent 38px 40px, var(--d-green) 40px 46px, transparent 46px 48px);
+  /* Where one solid colour has to stand in for all of them: a focus ring, say. */
+  --signal: var(--d-cyan);
+  --warn: #e9b949;
+
+  --bar: 48px;
+  --rail: 288px;
+  --split: 50%;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--desk-sunk);
+  color: var(--chrome);
+  /* Inter across the app now, with Plex kept as the fallback so nothing
+   * loses its tabular figures if the face fails to load. */
+  font-family: var(--font-inter), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* ------------------------------------------------------------------ the bar */
+
+.desk {
+  display: grid;
+  grid-template-rows: var(--bar) 1fr;
+  height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 0 14px;
+  background: var(--desk);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.bar .name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #e9edf2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 34ch;
+}
+
+.bar .sep {
+  width: 1px;
+  height: 18px;
+  background: var(--rule);
+  flex: none;
+}
+
+.bar .right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.meta {
+  color: var(--chrome-dim);
+  white-space: nowrap;
+}
+
+.meta b {
+  color: var(--chrome);
+  font-weight: 600;
+}
+
+/* A control that reads as chrome: blue, flat, no card. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--chrome-dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tap:hover:not(:disabled) {
+  color: var(--blue);
+  border-color: var(--blue-deep);
+}
+
+.tap[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: var(--blue-deep);
+  background: var(--blue-wash);
+}
+
+.tap:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tap:focus-visible,
+.chapter:focus-visible,
+.field:focus-visible,
+.drop:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* ----------------------------------------------------------------- the body */
+
+.body {
+  display: grid;
+  grid-template-columns: var(--rail) var(--split) 1fr;
+  min-height: 0;
+  background: var(--desk-sunk);
+}
+
+.body.no-rail {
+  grid-template-columns: 0 var(--split) 1fr;
+}
+
+/* Each pane names its own column.
+ *
+ * Hiding the rail with `display: none` takes it out of the grid, and
+ * everything after it then slides one column to the left -- which put the
+ * printed page in the rail's zero-width column and left the last column
+ * empty, so closing the contents made the PDF vanish. Placement cannot
+ * depend on which siblings happen to be displayed. */
+.body > .rail {
+  grid-column: 1;
+}
+
+.body > .pane {
+  grid-column: 2;
+}
+
+.body > .md-pane {
+  grid-column: 3;
+}
+
+/* The converted side closed, so the printed page has the window. */
+.body.no-md,
+.body.no-md.no-rail {
+  grid-template-columns: var(--rail) 1fr 0;
+}
+
+.body.no-md.no-rail {
+  grid-template-columns: 0 1fr 0;
+}
+
+.body.no-md .md-pane,
+.body.no-md .split {
+  display: none;
+}
+
+/* The pull-tab that brings it back. Fixed to the edge, because once the
+ * pane is gone there is nothing else to aim at. */
+.tab {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 7px;
+  background: var(--desk);
+  border: 1px solid var(--rule);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  color: var(--chrome-dim);
+  cursor: pointer;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.02em;
+}
+
+.tab:hover {
+  color: var(--blue);
+  border-color: var(--blue-deep);
+}
+
+/* While the divider is being dragged, this sits over everything -- the PDF
+ * viewer is an iframe, and an iframe swallows every pointer event that
+ * crosses it, which stopped the drag dead the moment the cursor entered the
+ * page being read. */
+.drag-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  cursor: col-resize;
+}
+
+/* --------------------------------------------------------- the contents rail */
+
+.rail {
+  border-right: 1px solid var(--rule);
+  background: var(--desk);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+}
+
+.body.no-rail .rail {
+  display: none;
+}
+
+.rail-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 11px 14px 8px;
+  background: var(--desk);
+  border-bottom: 1px solid var(--rule);
+  color: var(--chrome-dim);
+}
+
+/* Contents or Units: the same rail showing the book as its author cut it,
+   or as the partition would hand it to a model. */
+.rail-head.pick {
+  display: flex;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.rail-head.pick button {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.rail-head.pick button:hover {
+  color: var(--chrome);
+  background: var(--desk-high);
+}
+
+.rail-head.pick button.on {
+  border-color: var(--blue-deep);
+  background: var(--blue-wash);
+  color: var(--blue);
+}
+
+.rail-note {
+  padding: 9px 14px 11px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--chrome-faint);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.rail-note b {
+  color: var(--chrome-dim);
+  font-weight: 600;
+}
+
+/* A unit row carries what the row is for: how big it is, and whether it is
+   a whole chapter or one piece of one. */
+.unit .uid {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+}
+
+.unit.on .uid {
+  color: var(--blue);
+}
+
+.unit .u-sub {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+}
+
+.unit .u-w {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+  text-align: right;
+}
+
+/* Matter is in the list so it can be cited, and dimmed so it is not
+   mistaken for something to teach from. */
+.unit.front,
+.unit.back {
+  color: var(--chrome-faint);
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 7px 14px;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--chrome-dim);
+  line-height: 1.35;
+}
+
+.chapter:hover {
+  background: var(--desk-high);
+  color: var(--chrome);
+}
+
+.chapter.on {
+  border-left-color: var(--blue);
+  background: var(--blue-wash);
+  color: #e9edf2;
+}
+
+.chapter .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter .p {
+  color: var(--chrome-faint);
+  font-size: 14px;
+}
+
+.chapter.on .p {
+  color: var(--blue);
+}
+
+/* The pages no chapter covers. Named, because a reader who opens the
+ * markdown and finds it starting at the preface deserves to know the cover
+ * and the printed contents were never sent to the converter, rather than
+ * wondering what broke. */
+.gap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 8px 14px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    #ffffff08 10px
+  );
+  border: 0;
+  border-left: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  color: var(--chrome-faint);
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.gap:hover {
+  color: var(--chrome-dim);
+}
+
+/* ---------------------------------------------------------------- the panes */
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--desk-sunk);
+}
+
+.pane > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  color: var(--chrome-faint);
+  border-bottom: 1px solid var(--rule);
+  background: var(--desk);
+  flex: none;
+}
+
+.pane > header .where {
+  margin-left: auto;
+  color: var(--chrome-dim);
+}
+
+.sheet {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--page);
+}
+
+/* One page each side, turned together.
+ *
+ * The page keeps the pane's own ground rather than floating on it: the thing
+ * being judged is the prose, and a card with its own edge invites you to read
+ * the edge. Centred and width-capped, because a single page stretched across
+ * a wide pane is harder to check against a portrait scan than one the shape
+ * of the scan.
+ */
+.sheet.one {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px;
+}
+
+.onep {
+  width: 100%;
+  max-width: 58ch;
+  margin: 0;
+}
+
+.onep.wide {
+  max-width: none;
+}
+
+/* Each side is one page, so the rule saying where a page began has nothing
+ * left to tell you. */
+.sheet.one .page-edge {
+  display: none;
+}
+
+/* A page the converter wrote nothing for, and why. Quiet, because it is an
+ * ordinary answer rather than a fault. */
+.onep-note {
+  max-width: 46ch;
+  color: var(--text-3);
+  font-size: var(--t-0);
+  line-height: 1.6;
+}
+
+.onep-note p + p {
+  margin-top: 0.7em;
+}
+
+/* The toolbar's Follow has nothing to do while one page is pinned to one
+ * page, so it reads as unavailable rather than quietly doing nothing. */
+.tap:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The page is drawn to fit the pane's width, so a tall one scrolls. */
+.paper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #2b2d30;
+}
+
+.paper canvas {
+  background: #fff;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 45%);
+  opacity: 0;
+}
+
+.paper canvas.on {
+  opacity: 1;
+}
+
+/* Turning the paper by hand. */
+.pane > header .step {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pane > header .step:hover {
+  color: var(--chrome);
+}
+
+/* The boundary between the two documents, dragged. It rides the right edge
+ * of the first pane: six pixels of hit area, no pixels of width until it is
+ * wanted. */
+.split {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  z-index: 3;
+}
+
+.split::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  cursor: col-resize;
+}
+
+.split:hover::before,
+.split.live::before {
+  background: var(--blue);
+}
+
+/* ------------------------------------------------------- the book, as a book */
+
+.book {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 40px 36px 65vh;
+  color: var(--page-ink);
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+  font-size: 18.5px;
+  line-height: 1.62;
+  font-feature-settings: normal;
+}
+
+.book.wide {
+  max-width: none;
+}
+
+.book p {
+  margin: 0 0 0.95em;
+  hyphens: auto;
+}
+
+/* The chapter opening. A converted book has one `#` a chapter, so this is
+ * the mark that tells you at a glance whether the chapter was found. */
+.book h1 {
+  margin: 2.6em 0 1.1em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--page-rule);
+  font-size: 1.62em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.book > h1:first-child {
+  margin-top: 0;
+}
+
+.book h2 {
+  margin: 2em 0 0.55em;
+  font-size: 1.14em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.book h3 {
+  margin: 1.7em 0 0.45em;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.book img {
+  display: block;
+  max-width: 100%;
+  margin: 1.5em auto;
+  background: #fff;
+}
+
+.book table {
+  width: 100%;
+  margin: 1.4em 0;
+  border-collapse: collapse;
+  font-size: 0.88em;
+}
+
+.book td,
+.book th {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--page-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.book tr:first-child td {
+  border-bottom-color: #bebebe;
+  font-weight: 600;
+}
+
+.book pre {
+  overflow-x: auto;
+  padding: 11px 13px;
+  background: #f4f6f8;
+  border-left: 2px solid var(--page-rule);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82em;
+  line-height: 1.5;
+}
+
+.book code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85em;
+}
+
+.book ul,
+.book ol {
+  margin: 0 0 0.95em;
+  padding-left: 1.4em;
+}
+
+.book blockquote {
+  margin: 1.2em 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--page-rule);
+  color: var(--page-dim);
+}
+
+/* A long equation gets a scrollbar rather than widening the measure. */
+.book .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.book .katex-error {
+  background: var(--ink-2);
+  border-bottom: 2px solid var(--brass);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8em;
+}
+
+/* The pure markdown, when the rendering is the thing in question. */
+.raw {
+  margin: 0;
+  padding: 22px 26px 50vh;
+  color: var(--page-ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 15.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
+}
+
+/* Where one printed page ends and the next begins. The converter does no
+ * work across a page turn, so this line is exactly where the paper broke --
+ * which is what makes the two panes scrollable against each other. */
+.page-edge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 18px;
+  color: #b0b0b0;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.page-edge::before,
+.page-edge::after {
+  content: "";
+  height: 1px;
+  background: var(--page-rule);
+}
+
+.page-edge::before {
+  width: 18px;
+  flex: none;
+}
+
+.page-edge::after {
+  flex: 1;
+}
+
+.page-edge.on {
+  color: var(--blue-deep);
+}
+
+.page-edge.on::before {
+  background: var(--blue-deep);
+  width: 26px;
+}
+
+.book > section:first-child > .page-edge:first-child {
+  margin-top: 0;
+}
+
+/* A chapter not yet fetched holds its estimated height so the scrollbar
+ * does not lurch as the book fills in behind you. */
+.pending {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 40px;
+  color: var(--n-dim, #6b6b6b);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 15.5px;
+}
+
+/* ------------------------------------------------------------- the entrance */
+
+.hall {
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 0 24px 80px;
+}
+
+.hall-in {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.lede {
+  padding: 64px 0 30px;
+}
+
+.lede h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  color: #eef2f6;
+}
+
+.lede p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--chrome-dim);
+  line-height: 1.6;
+  font-size: 17.5px;
+}
+
+/* Which intake a PDF takes. Two buttons rather than a dropdown: there are
+ * exactly two, and the difference is worth reading rather than unrolling. */
+.kinds {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.kinds .tap.on {
+  border-color: var(--blue-deep);
+  background: var(--desk-high);
+  color: #e9edf2;
+}
+
+.kinds .hint {
+  color: var(--chrome-faint);
+  font-size: 16px;
+}
+
+.drop:hover,
+.drop.over {
+  border-color: var(--blue-deep);
+  background: var(--desk-high);
+  color: var(--chrome);
+}
+
+.drop.over {
+  border-style: solid;
+}
+
+.drop b {
+  color: #e9edf2;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+  color: var(--chrome-faint);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  background: var(--desk-sunk);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono), monospace;
+  font-size: 15.5px;
+}
+
+.field::placeholder {
+  color: var(--chrome-faint);
+}
+
+.shelf {
+  margin-top: 36px;
+  border-top: 1px solid var(--rule);
+}
+
+.shelf h2 {
+  margin: 0;
+  padding: 16px 0 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--chrome-dim);
+}
+
+/* Ported from the desktop app, with its tokens resolved against this
+ * one's. The logic in `lib/viz/` is shared by copy for now; the two
+ * apps have no package between them, and a figure that renders
+ * differently in each would be worse than the duplication.
+ */
+
+/* A lesson's figures.
+ *
+ * Built on the same surfaces as the rest of the reading view: a figure is
+ * part of the lesson, not a widget dropped into it, so it sits on the sunken
+ * ground every other block uses and carries the same rule and radius.
+ *
+ * The one place it departs is the knobs. A slider is the only control in a
+ * lesson, and it is the whole reason these figures exist rather than
+ * pictures, so it reads as something to touch.
+ */
+
+.viz {
+  margin: 0 0 var(--gap-md);
+  padding: var(--gap-sm) var(--gap-sm) 10px;
+  background: var(--ink-1);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.viz-title {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--t-1);
+  font-weight: 500;
+}
+
+.viz-caption {
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--t-0);
+  line-height: 1.5;
+}
+
+.viz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A picture the learner steps through, and a sentence held large. */
+.viz-stepped:focus-visible { outline: 2px solid var(--k-course); outline-offset: 2px; }
+.viz-stepped-body { display: grid; justify-items: center; gap: 8px; padding: 6px 0; overflow-x: auto; }
+.viz-stepped-body .fb-st-diagram { width: 100%; max-height: 360px; }
+.viz-steps { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.viz-steps button {
+  min-width: 32px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px;
+  background: transparent; color: var(--text); font: inherit; cursor: pointer;
+}
+.viz-steps button:disabled { opacity: 0.35; cursor: default; }
+.viz-steps-at { color: var(--text-2); font-family: var(--font-mono); font-size: var(--t-0); }
+.viz-statement { display: grid; justify-items: center; padding: var(--gap-sm); }
+.viz-statement .fb-st-statement { color: var(--text); font-size: var(--t-2); }
+
+/* The plane a matrix transforms. */
+.viz-plane .viz-svg { max-width: 420px; margin: 0 auto; }
+.viz-plane-before path { stroke: var(--line); stroke-width: 0.6; fill: none; }
+.viz-plane-grid path { stroke: var(--k-course); stroke-width: 0.8; opacity: 0.55; fill: none; }
+.viz-plane-grid.axis path { stroke: var(--text-2); stroke-width: 1.4; opacity: 0.9; }
+.viz-plane-square { fill: var(--d-orange); fill-opacity: 0.28; stroke: var(--d-orange); stroke-width: 1.2; }
+.viz-plane-eigen path { stroke: var(--k-playlist); stroke-width: 1.4; stroke-dasharray: 6 4; fill: none; }
+.viz-plane-i line { stroke: var(--l-model); stroke-width: 2.6; }
+.viz-plane-j line { stroke: var(--l-instance); stroke-width: 2.6; }
+.viz-plane-v line { stroke: var(--text); stroke-width: 2.2; }
+.viz-plane-ghost line { stroke: var(--text-2); stroke-width: 1.2; opacity: 0.45; }
+.viz-plane-label { fill: var(--text); font-family: var(--font-mono); font-size: 13px; }
+.viz-plane-read {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin-top: 6px;
+  color: var(--text-2); font-family: var(--font-mono); font-size: var(--t-0);
+}
+
+/* A figure that did not check. Stated plainly and in place: the lesson
+   around it is still readable, and a silent gap would leave the reader
+   thinking the explanation simply stopped. */
+.viz-bad {
+  margin: 0 0 var(--gap-md);
+  padding: var(--gap-sm);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border: 1px solid var(--warn);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--t-0);
+  line-height: 1.5;
+}
+
+/* --- the plot --------------------------------------------------------- */
+
+.viz-frame {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* Only drawn where zero is actually in view, so it never reads as a
+   boundary of the plot. */
+.viz-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.viz-tick,
+.viz-axis-label {
+  fill: var(--text-3);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.viz-axis-label {
+  font-family: inherit;
+  text-anchor: middle;
+}
+
+.viz-end {
+  text-anchor: end;
+}
+
+.viz-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: var(--t-0);
+  color: var(--text-2);
+}
+
+.viz-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viz-key-item i {
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* --- the knobs -------------------------------------------------------- */
+
+.viz-knobs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.viz-knob {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) 1fr minmax(56px, max-content);
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: var(--t-0);
+  color: var(--text-2);
+}
+
+.viz-knob-name {
+  color: var(--text);
+}
+
+.viz-knob-val {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-0);
+  color: var(--text-2);
+  text-align: right;
+  /* Tabular, so the number stops jittering the layout as it is dragged. */
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-knob input[type="range"] {
+  width: 100%;
+  accent-color: var(--bloom-b);
+  cursor: pointer;
+}
+
+.viz-knob input[type="range"]:focus-visible {
+  outline: 2px solid var(--bloom-b);
+  outline-offset: 3px;
+}
+
+/* --- the grid --------------------------------------------------------- */
+
+.viz-grids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-md);
+  align-items: flex-start;
+}
+
+.viz-grid {
+  width: auto;
+  max-width: 100%;
+  max-height: 260px;
+}
+
+.viz-kernel {
+  max-height: 140px;
+}
+
+.viz-cell {
+  fill: var(--ink-0);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.viz-cell-text {
+  fill: var(--text-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+/* The window is the thing being moved, so it is the one bright mark. */
+.viz-window {
+  fill: none;
+  stroke: var(--bloom-b);
+  stroke-width: 2;
+  rx: 2;
+}
+
+/* --- the net ---------------------------------------------------------- */
+
+.viz-node {
+  fill: var(--ink-0);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.viz-node.on {
+  fill: var(--bloom-b);
+  stroke: var(--bloom-b);
+}
+
+.viz-edge {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.viz-edge.on {
+  stroke: var(--bloom-b);
+  stroke-width: 1.4;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz-node,
+  .viz-edge {
+    transition: none;
+  }
+}
+
+/* The way into a unit's own text, from the row that names it. Underlined
+   on hover only: fifty-eight underlined ids would read as a list of links
+   rather than a table of numbers. */
+
+/* The unit as one bar.
+ *
+ * Absolute bands in a relative strip, not flex children: the bar has to be
+ * continuous for position along it to mean "how far into the unit", and flex
+ * gaps would have drawn eighty separate cells instead of one block.
+ */
+
+/* ----------------------------------------------------------- the code graph */
+
+.cg { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 32px 96px; }
+.cg-empty { max-width: 60ch; padding-top: 24px; }
+.cg-empty h1 { margin: 0 0 8px; font-size: var(--t-3); font-weight: 500; }
+.cg-empty p { margin: 0 0 16px; color: var(--text-2); }
+
+.cg-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; }
+.cg-count { margin: 0; color: var(--text-2); }
+.cg-count b { color: var(--text); font-size: var(--t-2); font-weight: 500; }
+.cg-count .cg-dim { margin-left: 12px; }
+.cg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cg-find {
+  height: 26px;
+  width: 220px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  background: var(--ink-1);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-0);
+}
+.cg-find:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.cg-note, .cg-cycles, .cg-warn { grid-column: 1 / -1; margin: 0; font-size: var(--t-0); }
+.cg-note { color: var(--text-3); }
+.cg-warn { color: var(--warn); }
+.cg-cycles { color: var(--warn); }
+.cg-cycles p { margin: 6px 0 0; color: var(--text-2); }
+.cg-dim { margin: 0; color: var(--text-3); font-size: var(--t-0); }
+
+.cg-link, .cg-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cg-link:hover, .cg-links button:hover { text-decoration: underline; }
+.cg-link:focus-visible, .cg-links button:focus-visible { outline: 2px solid var(--text); }
+
+.cg-main { margin-top: 20px; }
+.cg-legend {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.cg-scroll {
+  max-height: 62dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--ink-1);
+}
+.cg-svg { display: block; }
+
+.cg-edge { fill: none; stroke: var(--text-3); stroke-width: 1; opacity: 0.45; }
+.cg-edge.dim { opacity: 0.06; }
+.cg-edge.lit { stroke: var(--text); stroke-width: 1.5; opacity: 1; }
+.cg-edge.lit.into { stroke-dasharray: 4 3; }
+
+.cg-node { cursor: pointer; }
+.cg-node rect { fill: var(--ink-0); stroke: var(--line); }
+.cg-node text { fill: var(--text-2); font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; }
+.cg-node:hover rect { stroke: var(--text); }
+.cg-node:hover text { fill: var(--text); }
+.cg-node:focus-visible { outline: none; }
+.cg-node:focus-visible rect { stroke: var(--text); stroke-width: 2; }
+.cg-node.dim { opacity: 0.25; }
+.cg-node.on rect { fill: var(--text); stroke: var(--text); }
+.cg-node.on text { fill: var(--ink-0); }
+
+.cg-loose { margin-top: 10px; color: var(--text-3); font-size: var(--t-0); }
+.cg-loose ul { margin: 6px 0 0; padding: 0; list-style: none; columns: 2; }
+.cg-hint { margin: 16px 0 0; color: var(--text-3); font-size: var(--t-0); }
+
+.cg-detail { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--text-2); }
+.cg-detail h2 { margin: 0 0 4px; font-size: var(--t-1); font-weight: 500; overflow-wrap: anywhere; }
+.cg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+.cg-links h3, .cg-sub { margin: 0 0 6px; font-size: var(--t-0); font-weight: 600; color: var(--text); }
+.cg-links .mono { color: var(--text-3); font-weight: 400; }
+.cg-links ul { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto; }
+.cg-links li { margin: 2px 0; font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.75rem; overflow-wrap: anywhere; }
+.cg-sub { margin-top: 24px; }
+.cg-detail .cg-scroll { margin-top: 8px; max-height: 46dvh; }
+
+@media (max-width: 800px) {
+  .cg { padding: 16px 16px 64px; }
+  .cg-head, .cg-pair { grid-template-columns: minmax(0, 1fr); }
+  .cg-find { width: 100%; }
+  .cg-loose ul { columns: 1; }
+}
+
+/* ------------------------------------------------------------ the code plan */
+
+/* ------------------------------------------------- asking about the lesson */
+
+/* Stays beside the lesson as it scrolls, with its own log scrolling inside. */
+.ask {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 64px);
+  border: 1px solid var(--line);
+  background: var(--ink-0);
+}
+
+.ask-log { flex: 1; min-height: 120px; padding: 12px 14px; overflow-y: auto; }
+
+.ask-entry + .ask-entry { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ask-entry h4 { margin: 0 0 8px; color: var(--text); font-size: var(--t-0); font-weight: 600; }
+
+.ask-body { color: var(--text); font-size: var(--t-0); line-height: 1.55; overflow-x: auto; }
+.ask-body p { margin: 0 0 10px; }
+
+.ask-sel {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--text-2);
+  color: var(--text-2);
+  font-size: var(--t-0);
+  max-height: 84px;
+  overflow: auto;
+}
+
+.ask-sources { margin: 10px 0 0; padding-left: 22px; color: var(--text-2); font-size: var(--t-0); }
+.ask-sources li { margin-top: 6px; }
+.ask-sources a { color: var(--text); }
+.ask-sources li.unused a { color: var(--text-2); }
+
+.ask-q { margin: 4px 0 0; color: var(--text-2); font-size: 0.8125rem; line-height: 1.45; }
+.ask-q .mono { color: var(--text-3); font-size: 0.75rem; }
+.ask-q.bad, .ask-q.bad .mono { color: var(--warn); }
+
+.ask-dim { margin: 8px 0 0; color: var(--text-3); font-size: var(--t-0); }
+.ask-warn { margin: 0 0 8px; color: var(--warn); font-size: var(--t-0); line-height: 1.45; }
+
+.ask-form { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
+.ask-picked { display: flex; align-items: flex-start; gap: 8px; }
+.ask-picked .ask-sel { flex: 1; min-width: 0; }
+
+.ask-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--ink-1);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-0);
+  resize: vertical;
+}
+
+.ask-form textarea:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.tap.ask-go { margin-top: 8px; }
+
+@media (max-width: 900px) {
+  .plan.tutor .tcols { grid-template-columns: minmax(0, 1fr); }
+  .plan.tutor .tside { position: static; }
+}
+
+@media (max-width: 1250px) {
+  
+  .ask { position: static; max-height: none; }
+  .ask-log { max-height: 420px; }
+}
+
+/* ---------------------------------------------------------- the segments */
+
+/* The app locks scrolling on the page itself, so this has to be the scroller. */
+.sg {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-areas: "book book" "units main";
+  align-content: start;
+  column-gap: 40px;
+  padding: 0 32px 96px;
+}
+
+/* The whole book, and the one control that works on all of it. */
+.sgb {
+  grid-area: book;
+  padding: 20px 0 16px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The ribbon. Each cell is a unit, as wide as its words, and each dark line in a
+   cell is a cut. A unit with no segments is dithered, because it has not been
+   resolved into anything yet. */
+.sgr {
+  display: flex;
+  gap: 1px;
+  height: 56px;
+}
+
+.sgr-cell {
+  position: relative;
+  flex-basis: 0;
+  min-width: 3px;
+  background-color: #1b1c1d;
+  background-image: radial-gradient(var(--text-2) 0.7px, transparent 0.8px);
+  background-size: 4px 4px;
+}
+
+.sgr-cell.done {
+  background-color: var(--text-3);
+  background-image: none;
+}
+
+.sgr-cell:hover { outline: 1px solid var(--text-2); outline-offset: -1px; }
+.sgr-cell:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; z-index: 1; }
+
+.sgr-cell.on {
+  box-shadow: 0 -5px 0 var(--text), 0 5px 0 var(--text);
+}
+
+.sgr-cell.done.on { background-color: var(--text-2); }
+
+.sgr-cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ink-0);
+}
+
+/* A unit lands: the only pure white on the page, once. */
+.sgr-cell.fresh { animation: sgr-land 1.2s ease-out; }
+
+@keyframes sgr-land {
+  from { background-color: #fff; }
+}
+
+.sgb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+}
+
+.sgb-count { margin: 0; color: var(--text-2); }
+.sgb-count b { color: var(--text); font-size: var(--t-2); font-weight: 500; }
+.sgb-aside { margin-left: 12px; color: var(--text-3); font-size: var(--t-0); }
+
+.sgb-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sgb-do .sgb-aside { margin-left: 4px; }
+.sgb-model { display: inline-flex; align-items: center; gap: 8px; color: var(--text-3); font-size: var(--t-0); }
+
+.sgb-status { margin: 12px 0 0; color: var(--text-2); font-size: var(--t-0); }
+.sgb-status.bad { color: var(--warn); }
+.sgb-status a { color: inherit; }
+.sgb-status.live { color: var(--text); }
+
+.sgb-pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  background: #fff;
+  vertical-align: 1px;
+  animation: sgb-pulse 1.4s steps(2) infinite;
+}
+
+@keyframes sgb-pulse {
+  50% { opacity: 0.25; }
+}
+
+/* The list of units. */
+.sg-units {
+  grid-area: units;
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  /* The step bar above this scroller takes the rest of the height. */
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sg-ch {
+  margin: 18px 0 4px;
+  padding-left: 10px;
+  color: var(--text-3);
+  font-size: var(--t-0);
+  font-weight: 400;
+}
+
+.sg-units section:first-child .sg-ch { margin-top: 0; }
+
+.sg-unit {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 20px;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border-left: 2px solid transparent;
+  color: var(--text-3);
+  font-size: var(--t-0);
+  text-decoration: none;
+}
+
+.sg-unit:hover { color: var(--text); background: var(--ink-1); }
+.sg-unit:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.sg-unit.done { color: var(--text-2); }
+.sg-unit.on { color: var(--text); border-left-color: var(--text); background: var(--ink-1); }
+
+.sg-unit-id { white-space: nowrap; }
+.sg-unit-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-unit-n { text-align: right; }
+
+/* One unit. */
+.sg-main { grid-area: main; min-width: 0; max-width: 980px; }
+
+.sg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.sg-head h1 {
+  margin: 0;
+  font-size: var(--t-4);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.sg-turn { display: flex; gap: 6px; }
+.sg-turn .tap { text-decoration: none; white-space: nowrap; }
+.sg-turn [aria-disabled="true"] { opacity: 0.4; }
+
+/* Stays on screen, so the reader always knows which segment they are in. */
+.sg-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: 20px;
+  padding: 10px 0;
+  background: var(--ink-0);
+  border-bottom: 1px solid var(--line);
+}
+
+.sg-bar { display: flex; gap: 2px; height: 30px; }
+
+.sg-bit {
+  flex-basis: 0;
+  min-width: 20px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--ink-1);
+  color: var(--text-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-0);
+  cursor: pointer;
+}
+
+.sg-bit:hover { background: var(--text-3); color: var(--text); }
+.sg-bit:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.sg-bit.on { background: var(--text); color: var(--ink-0); }
+
+.sg-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sg-view { display: flex; gap: 4px; }
+
+/* A segment reads as part of the book, with what the machine knows in the margin. */
+.sg-seg {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 0;
+  /* Clears the sticky tools when jumped to, and leaves the cut above in view. */
+  scroll-margin-top: 112px;
+}
+
+.sg-seg-side { position: sticky; top: 104px; align-self: start; }
+.sg-seg-side h2 { margin: 0 0 6px; color: var(--text); font-size: var(--t-3); font-weight: 400; line-height: 1; }
+.sg-seg-side p { margin: 0; color: var(--text-3); font-size: 0.75rem; line-height: 1.6; }
+
+.sg-text { max-width: 70ch; min-width: 0; overflow-x: auto; }
+.sg-text img { max-width: 100%; height: auto; }
+
+/* A cut is the thing being judged, so it is the heaviest rule on the page. */
+.sg-cut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+
+.sg-cut::before { content: ""; width: 136px; height: 2px; background: var(--text-2); }
+.sg-cut::after { content: ""; flex: 1; height: 2px; background: var(--text-2); }
+
+.sg-edges { max-width: 70ch; color: var(--text-2); font-size: var(--t-0); line-height: 1.6; }
+.sg-edges p { margin: 0; }
+.sg-edges .ub-md p { margin: 0; }
+.sg-skip { padding: 4px 0; color: var(--text-3); }
+
+.sg-wait { margin: 0; color: var(--text-3); font-size: var(--t-0); }
+
+.sg-next {
+  display: block;
+  margin-top: 32px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--t-0);
+  text-decoration: none;
+}
+
+.sg-next:hover b { text-decoration: underline; }
+.sg-next b { display: block; margin-top: 4px; color: var(--text); font-size: var(--t-2); font-weight: 500; }
+
+.sg-empty { max-width: 60ch; padding: 40px 0; }
+.sg-empty h2 { margin: 0 0 8px; font-size: var(--t-2); font-weight: 500; }
+.sg-empty p { margin: 0 0 16px; color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sgr-cell.fresh, .sgb-pulse { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .sg {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "book" "units" "main";
+    padding: 0 16px 64px;
+  }
+  .sg-units { position: static; max-height: 200px; margin-bottom: 24px; border: 1px solid var(--line); }
+  .sg-seg { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sg-seg-side { position: static; }
+  .sg-cut::before { display: none; }
+  .sg-head h1 { font-size: var(--t-3); }
+}
+
+/* A section with prose and nothing drawn from it: the hole the page is for.
+   Left as bare surface, so the mapped stretches are the only coloured thing
+   and the gaps read as absence rather than as another category. */
+
+/* Mapped, tinted by the layer the concept sits in. */
+
+/* The chosen concept's own sentence, in place on the whole bar. Usually a
+   hairline, which is the honest width. */
+
+/* No quote to place, so the claim is the whole section: stated as an outline
+   rather than a line, because it is a weaker claim. */
+
+/* Picking a concept. Chips, because the point is to press them. */
+
+/* The source, once something is pressed. */
+
+/* The claim, above the words it is checked against. */
+
+/* The source rendered, held to a readable measure inside the wide page. */
+.ub-md {
+  max-width: 78ch;
+  color: var(--text-2);
+  font-size: var(--t-1);
+  line-height: 1.65;
+}
+
+.ub-md > :first-child { margin-top: 0; }
+.ub-md > :last-child { margin-bottom: 0; }
+
+.ub-md h1,
+.ub-md h2,
+.ub-md h3,
+.ub-md h4 {
+  margin: 1.1em 0 0.4em;
+  color: var(--text);
+  font-size: var(--t-1);
+  font-weight: 500;
+}
+
+.ub-md p,
+.ub-md ul,
+.ub-md ol { margin: 0 0 0.75em; }
+.ub-md li { margin-bottom: 0.25em; }
+
+.ub-md img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.8em 0;
+  border-radius: 3px;
+}
+
+.ub-md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-0);
+}
+
+.ub-md th,
+.ub-md td {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.ub-md code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--ink-0);
+  font-size: 0.92em;
+}
+
+.ub-md pre {
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: var(--ink-0);
+  overflow-x: auto;
+}
+
+.ub-md pre code { padding: 0; background: none; }
+
+/* The unmapped stretches, named and reachable. */
+
+/* A unit, beside the map drawn from it. */
+.us {
+  /* Wider than a reading column: the bar is the page, and a unit squeezed
+     into 96 characters draws eighty sections into eighty hairlines. The
+     rendered source inside it keeps its own measure. */
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Concepts nothing can place. Given their own block above the text: a
+   concept with no home is the most interesting thing on the page, and a
+   reader scrolling for it would never find it. */
+
+/* The left edge carries the section's state, so a column of them reads
+   without reading any words. */
+
+/* The text as the book has it, wrapped but not reflowed: this is the thing
+   being checked, so it should not be prettified into something else. */
+
+/* The sentence a concept was read from. */
+
+/* The coverage report. A table rather than bars: the question is which
+   unit has which problem, and that is read row by row, not compared by
+   length. */
+
+/* The dot marking a unit that stopped at the ceiling rather than choosing
+   to stop. It is the signal the whole report turns on, so it is a mark on
+   the number it qualifies rather than another column. */
+
+/* A coverage row, opened. */
+
+/* A section's own block. The left edge carries the state, so a column of
+   them can be read down without reading any of the words. */
+
+/* Quiet until the row is hovered: the list is read far more often than it
+   is corrected. */
+
+/* The layer colours the whole system already uses, so a concept here and a
+   node in the graph agree. */
+
+/* Maps that outlived the cut they were made from. Marked as a warning
+   rather than a failure: nothing is broken, but a re-map will quietly skip
+   these unless they go first. */
+
+/* Choosing where a chapter breaks, inside the chapter's own detail panel.
+ * Set apart by a rule rather than a box: it is an action on the rows above
+ * it, not a separate thing that happens to sit nearby. */
+.cut-edit {
+  margin-top: var(--gap-md);
+  padding-top: var(--gap-sm);
+  border-top: 1px solid var(--line);
+}
+
+/* The affordance on the chapter row. Quiet until the row is hovered: the
+   list is read far more often than it is edited, and a control on every
+   row would compete with the names. */
+.pcut {
+  margin-left: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text-3);
+  font-size: var(--t-0);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.prow:hover .pcut,
+.prow.shown .pcut {
+  opacity: 1;
+}
+
+.prow.shown .pcut {
+  border-color: var(--bloom-b);
+  color: var(--text-2);
+}
+
+.cut-edit-head {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--t-1);
+  font-weight: 500;
+}
+
+/* A heading with nothing under it. Still selectable -- it is a real
+   boundary in the file -- but it is furniture from a slide deck rather
+   than a place an author divided an argument, and the list should not
+   present the two as equals. */
+.cut-points li.bare .cut-point-title,
+.cut-points li.bare .cut-point-words {
+  color: var(--text-3);
+  opacity: 0.6;
+}
+
+.cut-edit-wait {
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.cut-edit-lede {
+  margin: 0 0 var(--gap-sm);
+  max-width: 62ch;
+  color: var(--text-3);
+  font-size: var(--t-0);
+  line-height: 1.5;
+}
+
+.cut-points {
+  margin: 0 0 var(--gap-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.cut-points label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+.cut-points label:hover .cut-point-title {
+  color: var(--text);
+}
+
+.cut-point-title {
+  color: var(--text-2);
+  font-size: var(--t-0);
+}
+
+.cut-point-words {
+  color: var(--text-3);
+  font-size: var(--t-0);
+  font-variant-numeric: tabular-nums;
+}
+
+.cut-warn {
+  margin: 0 0 var(--gap-sm);
+  max-width: 68ch;
+  color: var(--warn);
+  font-size: var(--t-0);
+  line-height: 1.5;
+}
+
+.cut-warn b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cut-edit-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cut-edit-note {
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+/* The cut as a tree. No border and no ground of its own: it is a drawing on
+ * the page, not a panel on it, and a frame would make it a chart. */
+.dendro {
+  width: 100%;
+  margin: 20px 0 4px;
+}
+
+.dendro canvas {
+  display: block;
+}
+
+/* Running the cut, from the page that shows it. The aside sits beside the
+ * button rather than under it: it is a reassurance about cost, and a line of
+ * its own would give it the weight of a warning. */
+.cut-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 4px;
+}
+
+.cut-aside {
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.cut-run .note {
+  flex-basis: 100%;
+}
+
+.note {
+  padding: 10px 12px;
+  margin: 14px 0;
+  background: var(--desk);
+  border-left: 2px solid var(--blue-deep);
+  border-radius: 0 3px 3px 0;
+  color: var(--chrome-dim);
+  line-height: 1.55;
+}
+
+.note.bad {
+  border-left-color: var(--brass);
+}
+
+.note b {
+  color: var(--chrome);
+}
+
+.log {
+  max-height: 240px;
+  overflow: auto;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: #121416;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--text-2);
+  font-family: var(--font-mono), monospace;
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.pad {
+  padding: 28px 30px;
+  color: var(--chrome-dim);
+  line-height: 1.6;
+}
+
+/* A comparison needs two documents beside each other, which a phone cannot
+ * give. Below this width they stack, which is still worth reading. */
+@media (max-width: 900px) {
+  .body,
+  .body.no-rail {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    overflow-y: auto;
+  }
+  .rail,
+  .split {
+    display: none;
+  }
+  .pane {
+    min-height: 70dvh;
+  }
+  .book {
+    padding: 26px 18px 40vh;
+  }
+  .hall {
+    padding: 0 16px 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Everything, including pseudo-elements.
+   *
+   * This block used to stop transitions and leave animations running,
+   * with a second block stopping animations under `.ar-page` -- which
+   * is the hub's root and nothing else. So the five per-source pages
+   * kept a blinking cursor and a looping sprite going for a reader who
+   * had asked the operating system for no motion. A guard scoped to one
+   * page is not a guard. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  
+}
+
+/* ------------------------------------------------------- the partition */
+
+/* Step two: the book as structure, and the cut made over it.
+ *
+ * Every class here is prefixed and every rule is scoped under `.plan`. The
+ * first version was not: a chapter row carried its role as a class, one of
+ * the roles is `body`, and `.body` is the comparison's three-column grid --
+ * so every body chapter silently became a page layout, its title squeezed
+ * into the contents rail's width. Generic names in a shared stylesheet
+ * collide eventually, and this one collided immediately.
+ */
+.plan {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--desk-sunk);
+}
+
+.plan-in {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* `clip` rather than `hidden`: it contains the overflow without making
+     this a scroll container on the x axis, so a sticky child still sticks.
+     Needed because `.rhead` reaches the scrollport edges with a negative
+     margin, which pushed 36px past this box and put a horizontal scrollbar
+     on the whole document -- on a page that has nothing to scroll sideways
+     to. Anything genuinely wider than the pane scrolls in its own box. */
+  overflow-x: clip;
+  padding: 32px 36px 90px;
+}
+
+.plan .lede {
+  max-width: 64ch;
+  margin-bottom: 26px;
+}
+
+.plan .lede h1 {
+  margin: 0 0 9px;
+  color: var(--chrome);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.plan .lede p {
+  margin: 0;
+  color: var(--chrome-dim);
+  font-size: 17.5px;
+  line-height: 1.62;
+}
+
+.plan .lede b {
+  color: var(--chrome);
+  font-weight: 600;
+}
+
+/* The four numbers that say whether the cut came out even. */
+.plan .tally {
+  display: flex;
+  gap: 0 46px;
+  margin: 20px 0 0;
+}
+
+.plan .tally dt {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.plan .tally dd {
+  margin: 2px 0 0;
+  color: var(--chrome);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.plan .tally .from {
+  color: var(--chrome-faint);
+  font-size: 14px;
+}
+
+/* One grid, every row to the same template, so the strips line up and the
+   threshold gridlines behind them mean the same thing on every row. */
+.plan .prow {
+  display: grid;
+  grid-template-columns: 24px minmax(130px, 210px) 1fr auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid #ffffff0a;
+}
+
+.plan .prow.shown {
+  background: #ffffff06;
+}
+
+.plan .pn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--chrome-faint);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.plan .pname {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--chrome);
+  font: inherit;
+  font-size: 16.5px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plan .prow:hover .pname {
+  color: #fff;
+}
+
+.plan .is-front .pname,
+.plan .is-back .pname {
+  color: var(--chrome-dim);
+  font-style: italic;
+}
+
+.plan .pmeta {
+  color: var(--chrome-faint);
+  white-space: nowrap;
+  font-size: 13.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The threshold, drawn rather than asserted: a chapter crossing a gridline
+   is a chapter the rule has to cut. */
+.plan .ptrack {
+  height: 24px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(var(--rule) - 1px),
+    #ffffff12 var(--rule)
+  );
+}
+
+.plan .pscale {
+  position: relative;
+  height: 13px;
+}
+
+.plan .pscale span {
+  position: absolute;
+  transform: translateX(-100%);
+  padding-right: 4px;
+  color: var(--chrome-faint);
+  font-size: 12px;
+}
+
+.plan .pstrip {
+  display: flex;
+  height: 100%;
+  min-width: 2px;
+}
+
+/* A unit. Its edges are where the partition cut. */
+.plan .pbox {
+  position: relative;
+  display: flex;
+  min-width: 3px;
+  /* The cut has to be unmistakable against the hairlines, since telling
+     the two apart is the only thing this drawing is for. */
+  border: 1px solid #616159;
+  background: #d4d1ca14;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.plan .pbox + .pbox {
+  margin-left: 2px;
+}
+
+.plan .pbox:hover,
+.plan .pbox.lit {
+  background: #d4d1ca3d;
+  border-color: var(--blue);
+  z-index: 1;
+}
+
+.plan .is-front .pbox,
+.plan .is-back .pbox {
+  border-color: #505050;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    #ffffff0d 8px
+  );
+}
+
+/* Over the threshold with nothing authored to cut it on. */
+.plan .pbox.over {
+  border-color: var(--brass);
+  background: #d8a93a26;
+}
+
+/* A sub-chapter the unit kept: a hairline, not a cut. */
+.plan .psec {
+  min-width: 0;
+  border-right: 1px solid #ffffff10;
+}
+
+.plan .psec:last-child {
+  border-right: 0;
+}
+
+/* The chapter opened: its sub-chapters, and which unit each fell in. */
+.plan .pdetail {
+  grid-column: 2 / -1;
+  margin: 9px 0 3px;
+  border-left: 1px solid var(--rule);
+}
+
+.plan .pdhead,
+.plan .psrow {
+  display: grid;
+  grid-template-columns: 1fr 66px 92px 58px;
+  gap: 14px;
+  padding: 3px 10px;
+}
+
+.plan .pdhead {
+  color: var(--chrome-faint);
+  font-size: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.plan .psrow {
+  color: var(--chrome-dim);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan .psrow.lit {
+  background: #d4d1ca14;
+  color: var(--chrome);
+}
+
+.plan .psrow .pt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: normal;
+}
+
+.plan .psrow em {
+  color: var(--chrome-faint);
+}
+
+.plan .psrow .pu {
+  color: var(--chrome-faint);
+}
+
+.plan .psrow.lit .pu {
+  color: var(--blue);
+}
+
+.plan .foot {
+  max-width: 70ch;
+  margin: 24px 0 0;
+  color: var(--chrome-faint);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------ the atlas */
+
+.atlas .asub {
+  max-width: 72ch;
+  margin: 0 0 16px;
+  color: var(--chrome-faint);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+/* Four layer colours, used by every drawing here so a colour means one
+   thing on the page. */
+.atlas {
+
+}
+
+/* The ladder: layer across, rung down. */
+.atlas .ladder {
+  display: grid;
+  grid-template-columns: 190px repeat(4, minmax(70px, 150px));
+  gap: 2px;
+  max-width: 800px;
+}
+
+/* The spine: units in reading order, each a stack of its concepts. */
+.atlas .spine {
+  border-top: 1px solid #ffffff0a;
+}
+
+/* A concept that comes back later wears a ring. */
+
+.atlas .an {
+  color: var(--chrome-faint);
+  font-size: 13px;
+  text-align: right;
+}
+
+/* One unit's own argument. */
+.atlas .graph {
+  overflow-x: auto;
+  padding: 6px 0 14px;
+}
+
+/* A special case reads differently from a prerequisite. */
+
+/* A unit that has been through stage three. The partition is where you
+   look to see how far the mapping has got. */
+.plan .pbox.mapped::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--l-mapped, #a6a49e);
+}
+
+/* ------------------------------------------- the roadmap: the whole book */
+
+/* The colour contract holds here too: a colour means a layer and nothing
+   the way `specialises` already is in the detail graph, rather than by
+   spending two more hues. */
+
+/* The figure is taller than the window. What tells you what you are
+   pointing at rides along with it, and lets go again at the end of the
+   section rather than following you down the rest of the page. */
+
+/* White, and no layer colour: the key for "returns later" is showing
+   the ring, and a filled hue underneath would be claiming a layer. */
+
+/* The caption keeps its height whether or not anything is lit, so the
+   figure does not jump a line every time the pointer enters a cell. */
+
+/* A chapter: the box that keeps its units together. */
+
+/* A unit: one local map, small. */
+
+/* Lighting one cell dims the rest, which is what makes 20 arcs among 58
+   cells readable at all. */
+
+/* The same ring the spine uses for a concept that comes back. */
+/* Brighter than it was. The ring used to sit on grey dots and only had
+   to be seen at all; it now has to be read against four saturated fills
+   without being mistaken for one of them. */
+
+/* The only lines that leave a unit. */
+
+.atlas .rwarn {
+  max-width: 78ch;
+  margin: 10px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--brass);
+  color: var(--chrome-faint);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Clear of the bar, when the roadmap scrolls a picked unit into view. */
+
+/* ------------------------------------------------- the pipeline, in the bar */
+
+/* Four stages that feed each other, shown as a sequence. They were three
+   unrelated pages with links between them once, which made an order look
+   like a menu.
+   The accent rule holds: non-photo blue says where you are, and nothing
+   else on this strip is allowed to use it. */
+
+/* The connector. On the element rather than between them, so a step that
+   is a link and one that is not look identical. */
+
+/* A stage whose own input does not exist. Not a link: offering one that
+   can only say "not cut yet" is a worse answer than saying so here. */
+
+/* ------------------------------------------------------------- the tutor */
+
+.tutor .tcols {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.tutor .tside {
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - var(--bar) - 48px);
+  overflow-y: auto;
+}
+
+.tutor .tunits {
+  border-top: 1px solid #ffffff0a;
+}
+
+.tutor .tch {
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff0a;
+}
+
+.tutor .tchh {
+  padding: 2px 6px 4px;
+  color: var(--chrome-faint);
+  font-size: 13px;
+}
+
+.tutor .tu {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tutor .tu:hover {
+  background: #ffffff06;
+  color: var(--chrome);
+}
+
+.tutor .tu.sel {
+  border-left-color: var(--blue);
+  background: var(--blue-wash);
+  color: var(--chrome);
+}
+
+.tutor .tuid {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+}
+
+.tutor .tu.sel .tuid {
+  color: var(--blue);
+}
+
+.tutor .tut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The knobs. Seven, and the prompt is rebuilt whenever one moves. */
+.tutor .tknobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px 24px;
+  /* Three across at most. Seven knobs spread over a wide window put the
+     effect text so far from its control that they stop reading as a pair. */
+  max-width: 960px;
+  margin-bottom: 18px;
+}
+
+.tutor .tknob {
+  display: grid;
+  grid-template-columns: 132px 128px;
+  grid-template-rows: auto auto;
+  gap: 2px 10px;
+  align-items: center;
+}
+
+.tutor .tkn {
+  color: var(--chrome);
+  font-size: 14px;
+}
+
+.tutor .tknob select {
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--desk);
+  color: var(--chrome);
+  font: inherit;
+  font-size: 14.5px;
+}
+
+.tutor .tke {
+  grid-column: 1 / -1;
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.tutor .treset {
+  justify-self: start;
+  align-self: center;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tutor .ttabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tutor .ttabs button {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+
+.tutor .ttabs button:hover {
+  color: var(--chrome);
+}
+
+.tutor .ttabs button.on {
+  background: var(--blue-wash);
+  border-color: var(--blue-deep);
+  color: var(--blue);
+}
+
+.tutor .tcopy {
+  margin-left: auto;
+}
+
+/* The prompt, as text. No syntax colour: it is prose, and colouring it
+   would suggest a structure the model does not see either. */
+.tutor .tprompt {
+  max-width: 96ch;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #16181b;
+  color: #c0c0c0;
+  font-family: var(--font-mono), monospace;
+  font-size: 14.5px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The plan behind it: the beats, and where each concept sits. */
+.tutor .tbeats {
+  max-width: 92ch;
+}
+
+.tutor .tbeat {
+  margin-bottom: 14px;
+  border: 1px solid #ffffff0d;
+  border-radius: 4px;
+}
+
+.tutor .tbeat.later {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.tutor .tbh {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 30px;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-bottom: 1px solid #ffffff0a;
+  background: #ffffff05;
+}
+
+.tutor .tbn {
+  color: var(--chrome);
+  font-size: 13.5px;
+}
+
+.tutor .tbs {
+  overflow: hidden;
+  color: var(--chrome-faint);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tutor .tbc {
+  color: var(--chrome-faint);
+  font-size: 13.5px;
+  text-align: right;
+}
+
+/* ------------------------------------------------------- the sitting
+
+   The transcript is the evidence, so it gets the page's only reading
+   and the monospace used for the prompt makes 900 words of it a wall.
+   The turn text stays `pre-wrap` rather than rendered -- when you are
+   judging a tutor, the markdown it wrote is what you are judging, and a
+   renderer that quietly dropped a table would be editing the exhibit. */
+.tutor .tsit {
+  max-width: 88ch;
+}
+
+.tutor .sstart {
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--desk-sunk);
+}
+
+.tutor .sstart p {
+  max-width: 72ch;
+  margin: 0 0 14px;
+  color: var(--chrome-dim);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.tutor .sgo {
+  padding: 6px 14px;
+  border: 1px solid var(--blue-deep);
+  border-radius: 3px;
+  background: var(--blue-wash);
+  color: var(--blue);
+  font: inherit;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.tutor .sgo:hover:not(:disabled) {
+  background: #d4d1ca33;
+}
+
+.tutor .sgo:disabled {
+  border-color: var(--rule);
+  background: none;
+  color: var(--chrome-faint);
+  cursor: default;
+}
+
+.tutor .shead {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--chrome-dim);
+  font-size: 14px;
+}
+
+.tutor .sreset {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tutor .sreset:hover:not(:disabled) {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* Which sitting of the unit is on screen. A unit has exactly one until
+   the round-trip cap stops it unfinished, so these appear only once
+   there is a choice to make. */
+.tutor .sseqs {
+  display: flex;
+  gap: 4px;
+}
+
+.tutor .sseq {
+  min-width: 20px;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tutor .sseq:hover:not(:disabled) {
+  border-color: var(--blue-deep);
+  color: var(--blue);
+}
+
+.tutor .sseq.on {
+  border-color: var(--brass);
+  color: var(--brass);
+  cursor: default;
+}
+
+/* Moves between sittings. A button and not an anchor because it changes
+   what the panel shows rather than navigating anywhere. */
+.tutor .slink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tutor .slink:hover {
+  color: var(--chrome);
+}
+
+/* The cap reached: this sitting is finished and the unit is not. Brass
+   rather than red, because the cap firing is the design working — it
+   stops a long session saying what is left instead of compressing it —
+   and the panel's one job is to offer the way on. */
+.tutor .sfull {
+  margin: 20px 0 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--text-3);
+  border-radius: 4px;
+  background: var(--desk-sunk);
+}
+
+.tutor .sfull p {
+  max-width: 74ch;
+  margin: 0 0 12px;
+  color: var(--chrome-dim);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.tutor .sfull .asub {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+}
+
+.tutor .sturn {
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 2px solid var(--rule);
+}
+
+.tutor .sturn.learner {
+  border-left-color: var(--blue-deep);
+}
+
+.tutor .sth {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--chrome);
+}
+
+.tutor .sth .dim {
+  color: var(--chrome-faint);
+}
+
+.tutor .stext {
+  color: var(--chrome);
+  font-size: 16.5px;
+  line-height: 1.68;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tutor .sturn.learner .stext {
+  color: var(--chrome-dim);
+}
+
+/* What was measured about the turn. One row, because it is read as a
+   row -- the point is comparing it to the row above. */
+.tutor .smeas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+  color: var(--chrome-faint);
+}
+
+.tutor .sok {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--text);
+}
+
+/* A failed check is named, never scored. There is no overall number
+   anywhere here: one for teaching quality would be invented. */
+.tutor .sbad {
+  padding: 1px 6px;
+  border: 1px solid var(--warn);
+  border-radius: 2px;
+  color: var(--warn);
+  cursor: help;
+}
+
+.tutor .swarn,
+.tutor .snote {
+  max-width: 74ch;
+  margin: 0 0 10px;
+  padding-left: 9px;
+  border-left: 2px solid var(--text-3);
+  color: var(--chrome-dim);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.tutor .swarn {
+  border-left-color: var(--warn);
+}
+
+.tutor .sunchecked {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--chrome-faint);
+}
+
+.tutor .sunchecked summary {
+  cursor: pointer;
+}
+
+.tutor .sunchecked ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.tutor .sreply {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  margin: 18px 0 8px;
+}
+
+.tutor .sreply textarea {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--desk-sunk);
+  color: var(--chrome);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.tutor .sreply textarea:focus {
+  border-color: var(--blue-deep);
+  outline: none;
+}
+
+/* ------------------------------------------------------- the bench */
+
+.tutor .tbench {
+  max-width: 104ch;
+}
+
+.tutor .bctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tutor .bctl label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tutor .bctl select {
+  padding: 3px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--desk-sunk);
+  color: var(--chrome);
+  font: inherit;
+  font-size: 14.5px;
+}
+
+.tutor .btab {
+  width: 100%;
+  margin: 10px 0 8px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.tutor .btab th {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--chrome-faint);
+  font-weight: 400;
+  text-align: right;
+}
+
+.tutor .btab th:first-child {
+  text-align: left;
+}
+
+.tutor .btab td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #2b2f34;
+  color: var(--chrome-dim);
+  text-align: right;
+}
+
+.tutor .btab tbody tr {
+  cursor: pointer;
+}
+
+.tutor .btab tbody tr:hover td {
+  color: var(--chrome);
+}
+
+.tutor .btab tr.on td {
+  background: var(--blue-wash);
+}
+
+.tutor .btab .blabel {
+  color: var(--chrome);
+  text-align: left;
+}
+
+.tutor .btab td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.tutor .btab .berr td {
+  color: var(--warn);
+  text-align: left;
+}
+
+.tutor .bshow {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--desk-sunk);
+}
+
+/* A rendered turn.
+
+   The tutor writes real markdown -- headings, pipe tables, inline and
+   display LaTeX -- so this is a small document, not a chat bubble. The
+   scale stays close to the surrounding page: a turn's `##` is a beat, not
+   a section of the desk, and sizing it like one makes a 900-word turn read
+   as a stack of banners. */
+.tutor .stext.md {
+  white-space: normal;
+}
+
+.tutor .stext.md > :first-child {
+  margin-top: 0;
+}
+
+.tutor .stext.md > :last-child {
+  margin-bottom: 0;
+}
+
+.tutor .stext.md p {
+  margin: 0 0 11px;
+}
+
+.tutor .stext.md h1,
+.tutor .stext.md h2,
+.tutor .stext.md h3,
+.tutor .stext.md h4 {
+  margin: 18px 0 8px;
+  color: var(--chrome);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tutor .stext.md h3,
+.tutor .stext.md h4 {
+  font-size: 16px;
+  color: var(--chrome-dim);
+}
+
+.tutor .stext.md strong {
+  color: #e4e9ef;
+  font-weight: 600;
+}
+
+.tutor .stext.md em {
+  color: var(--chrome-dim);
+}
+
+.tutor .stext.md ul,
+.tutor .stext.md ol {
+  margin: 0 0 11px;
+  padding-left: 20px;
+}
+
+.tutor .stext.md li {
+  margin-bottom: 3px;
+}
+
+/* The rule the tutor puts between beats. Quiet: it is a breath, and a
+   full-width line across a reading column reads as the end of the turn. */
+.tutor .stext.md hr {
+  max-width: 120px;
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* A figure the tutor embedded. These are scans on a white page, so they
+   need the white behind them in dark mode or the strokes sit on nothing.
+   Capped in height because a full-page plate would push the rest of the
+   turn below the fold, and the turn is the thing being read. */
+.tutor .stext.md img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  margin: 14px auto;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.tutor .stext.md code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: #16181b;
+  font-family: var(--font-mono), monospace;
+  font-size: 14.5px;
+}
+
+.tutor .stext.md pre {
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #16181b;
+  overflow-x: auto;
+}
+
+.tutor .stext.md pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Tables are why GFM is on for a turn and off for the book. */
+.tutor .stext.md table {
+  margin: 0 0 12px;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+
+.tutor .stext.md th,
+.tutor .stext.md td {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  text-align: left;
+}
+
+.tutor .stext.md th {
+  background: var(--desk-sunk);
+  color: var(--chrome-dim);
+  font-weight: 500;
+}
+
+.tutor .stext.md blockquote {
+  margin: 0 0 11px;
+  padding-left: 10px;
+  border-left: 2px solid var(--rule);
+  color: var(--chrome-dim);
+}
+
+.tutor .stext.md .katex {
+  font-size: 1.04em;
+}
+
+.tutor .stext.md .katex-display {
+  margin: 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* An expression KaTeX refused. Visible on purpose: a tutor writing broken
+   LaTeX is a finding about the tutor, not something to hide behind a
+   fallback that looks fine. */
+.tutor .stext.md .katex-error {
+  color: var(--warn);
+  font-family: var(--font-mono), monospace;
+  font-size: 14.5px;
+}
+
+.tutor .sraw {
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: none;
+  color: var(--chrome-faint);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.tutor .sraw:hover {
+  color: var(--chrome);
+}
+
+.tutor .shead .sraw {
+  margin-left: auto;
+}
+
+.tutor .shead .sreset {
+  margin-left: 8px;
+}
+
+.tutor .bshow .sraw {
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------- the front door */
+
+/* A press: sources in at the left, five gates, a sheet at the right.
+ * Appended rather than woven in -- every selector is under `.hub` or
+ * `.press`, so this page can be restyled or deleted without touching a
+ * pixel of the proofing desk above.
+ *
+ * The thicknesses are the data; geometry lives in `lib/press.ts` and this
+ * file only colours it. Two rules the colouring keeps:
+ *
+ * **The kind hues are a validated set, not a taste.** Five categorical
+ * slots checked against this page's surface for lightness band, chroma
+ * floor, colour-vision separation and contrast. An earlier hand-picked
+ * set failed hard: three sat below the chroma floor (reading as grey) and
+ * two were 10.0 dE apart under *normal* vision, which full-colour readers
+ * cannot separate. Do not hand-pick a sixth.
+ *
+ * **Colour follows the entity.** A kind keeps its hue when filtered, and
+ * a selection greys the rest rather than repainting them. */
+
+.hub {
+  --hub-ground: var(--ink-0);
+
+  /* Categorical slots, in kind order. Validated as a 5-slot dark palette
+   * worst adjacent CVD dE 8.4, worst normal-vision dE 19.3, all >= 3:1. */
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--hub-ground);
+}
+
+/* --------------------------------------------------------------- layout */
+
+.press {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Carried by everything a kind owns, so one rule sets a ribbon, a thread,
+ * a swatch, a dropped mark and a legend key together. */
+.k-book {
+  --k: var(--k-book);
+}
+.k-playlist {
+  --k: var(--k-playlist);
+}
+.k-codebase {
+  --k: var(--k-codebase);
+}
+.k-site {
+  --k: var(--k-site);
+}
+.k-paper {
+  --k: var(--k-paper);
+}
+.k-course {
+  --k: var(--k-course);
+}
+.k-custom {
+  --k: var(--k-custom);
+}
+
+/* ------------------------------------------- the legend, and the filter */
+
+/* The width channel, said once, where the reader starts. */
+
+/* ------------------------------------------------------------- the band */
+
+/* ------------------------------------------------------------ the gates */
+
+/* How many came through, read where the band changes thickness. */
+
+/* ----------------------------------------------------------- the spills */
+
+/* ---------------------------------------------------------- the threads */
+
+/* A source with no `book.md`: it reaches the intake and no further.
+ * Dashed as a second channel, so the distinction is not colour alone. */
+
+/* The direction. A dashed overlay riding the thread, its offset animating
+ * along it; the path runs left-first, so the motion is toward the sheet. */
+
+@keyframes feed {
+  to {
+    /* One full dash period, so the loop has no seam. */
+    stroke-dashoffset: -32;
+  }
+}
+
+/* ------------------------------------------------------------ the sheet */
+
+/* Where notes land. Empty on purpose, and the one place on the page that
+ * is a field rather than a flow: a real graph view goes here. */
+
+/* ------------------------------------------------------- gates as targets */
+
+/* ------------------------------------------------------------- the rail */
+
+/* The table view at scale: hundreds of rows stay reachable without the
+ * page growing. */
+
+/* Two lines, not one. On one line the reading is `nowrap` and the name is
+ * the flexible column, so a long reading squeezed the name to nothing. */
+
+/* In the press, but not through this gate. */
+
+/* Its own line, indented past the lamp so the two read as one row. */
+
+/* ---------------------------------------------------------------- chrome */
+
+/* The first of the pair carries the gap, so both sit together on the
+ * right rather than one being pushed away from the other. */
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The butterflies. Over everything, and never in the way of a click. */
+.hub-air {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------- the sheet, and what it opens */
+
+/* The sheet carries a glyph, not a chart. Four clusters of note-dots was
+ * a picture of a graph that could not show the one thing a graph is for
+ * -- what links to what -- so the mark says "there is a graph here" and
+ * pressing it shows the real hierarchy in the same place. */
+
+/* Lit only once there is something in it. */
+
+/* The whole sheet is the target, not the 10px squares inside it. */
+
+/* ------------------------------------------------------------ the graph */
+
+.k-layer-instance {
+  --l: var(--l-instance);
+}
+.k-layer-model {
+  --l: var(--l-model);
+}
+.k-layer-structure {
+  --l: var(--l-structure);
+}
+.k-layer-meta {
+  --l: var(--l-meta);
+}
+
+/* --------------------------------------------------------------- /ember */
+
+/* A second front door, in the language of mistral.ai: a near-black ground
+ * ruled into cells by 0.8px hairlines, warm off-white ink, 6px corners,
+ * pixel marks for illustration, and a flame ramp used as accent.
+ *
+ * two share one reader, so they cannot disagree about the shelf.
+ *
+ * Two places this deliberately departs from the site it is modelled on:
+ *
+ * **The muted ink is lighter than theirs.** Mistral set secondary text in
+ * #6D6D78, which measures 3.6:1 on their ground -- under the 4.5:1 floor
+ * for body text. #8C8C97 measures 5.7:1 on the same ground and reads the
+ * same way.
+ *
+ * **The flame never encodes anything on its own.** Run through the
+ * ordinal validator it fails as a ramp -- 50 degrees of hue spread, which
+ * is an analogous multi-hue sequential rather than one hue. It is legal
+ * as semantic heat with a scale legend, which is what the gates use it
+ * for and why the legend is in the hero; everywhere else it is accent. */
+
+.em {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.em .mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* ------------------------------------------------------------- the nav */
+
+/* Cells, not a toolbar: the hairline between items is the structure. */
+/* Full-bleed: the rule under it is the top of the page's grid, and a
+ * nav that stopped at the text column would read as a card. */
+
+/* Five bars, deep water to ice: the mark, and the key to the gates. */
+
+/* ------------------------------------------------------------ the hero */
+
+/* --------------------------------------------------------- the tracks */
+
+/* The kind marks, on the same pixel grid as the butterflies. */
+
+/* The kind classes are defined once, further up, against the ramp. A
+   second copy used to live here with raw hues and -- being later in the
+   file at equal specificity -- quietly won. */
+
+/* ------------------------------------------------------------- chips */
+
+/* Lit: this source has something the pipeline can take. */
+
+/* -------------------------------------------------------- the band */
+
+/* Gates run deep to bright as material advances. The ramp is one hue and
+ * monotone in lightness, so unlike a warm yellow-to-red it carries an
+ * ordered reading without needing a key beside every use -- the one in
+ * the hero is there to name the direction, not to rescue the encoding. */
+
+/* Off-white rather than the kind's hue: a thread runs *inside* a band of
+ * that hue, and the same colour on the same colour is not a thread. */
+
+/* ------------------------------------------------- opened detail */
+
+/* ------------------------------------------------------------ the sheet */
+
+/* --------------------------------------------------------------- motion */
+
+/* ------------------------------------------------------------- the key */
+
+/* ================================================== /architecture ========= */
+
+/* ------------------------------------------------------------ the head */
+
+/* A blinking block, stepped, like a console waiting for the next word.
+ * One of these on the page; two would be a costume. */
+
+/* ----------------------------------------------------------- one flow */
+
+/*
+ * Three of these, with nothing joining them. The kinds do share their
+ * last five stages, and saying so in a sentence beats drawing a
+ * junction: a reader who came for one kind reads one chain.
+ */
+.ar-flow {
+  padding: 30px 0 4px;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+}
+
+/* ----------------------------------------------------------- the rail */
+
+/* The join between two stages: one flat arrow, drawn in the flow's own
+ * colour. It carries the direction and nothing else -- there is no
+ * branch anywhere in a flow, so a line is all a join can mean. */
+.ar-arrow {
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+}
+
+/* A shaft and a chevron, both built out of 3px blocks so the head has
+ * stepped edges rather than an anti-aliased diagonal. The first version
+ * drew the head with `box-shadow` and then applied a `clip-path` to the
+ * shaft -- which clips an element's shadows too, so the head was never
+ * on screen and the join was a bare dash. */
+.ar-arrow span {
+  position: relative;
+  display: block;
+  width: 15px;
+  height: 3px;
+  background: var(--k, var(--g3));
+}
+
+.ar-arrow span::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  background: var(--k, var(--g3));
+  box-shadow:
+    -3px -3px 0 var(--k, var(--g3)),
+    -3px 3px 0 var(--k, var(--g3)),
+    -6px 6px 0 var(--k, var(--g3));
+}
+
+/* ---------------------------------------------------------- one stage */
+
+.ar-io {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.ar-io-k {
+  display: inline-block;
+  min-width: 58px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------- the panel */
+
+.ar-side-k {
+  margin: 0 0 7px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.8;
+  letter-spacing: 0;
+  color: var(--g4);
+}
+
+.ar-cost {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------- the router */
+
+/* The whole cell is the link: the anchor alone was a line of text inside
+ * a much bigger box, so the target was a fraction of the thing that
+ * looks like a button. */
+
+/* ------------------------------------------- frame-by-frame sprites */
+
+@keyframes ar-sprite {
+  0%,
+  33.32% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
+  }
+}.dec {
+  display: block;
+  max-width: none;
+}.tap.quiet {
+  opacity: 0.6;
+}
+
+.tap.on {
+  border-color: var(--g4);
+  color: var(--g4);
+}
+.der {
+  margin: 10px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 72ch;
+}/* ── one unit's map, retried ─────────────────────────────────────────────
+ *
+ * Folded under a disclosure: the bulk control is the normal path and this
+ * is the recovery one, needed on the day a single model call fails.
+ */
+
+/* A mapped unit is the quiet case; one without a map is what the reader
+   came here for, so it keeps the accent. */
+
+/* ── a course of lecture PDFs ────────────────────────────────────────────
+ *
+ * The order is the content here, so the list is the interface: one row
+ * per lecture, its parts indented under it, and the controls that change
+ * the sequence sitting on the row they affect.
+ */
+
+.cintake { margin-top: 10px; }
+
+.cintake-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.cintake-row .field { flex: 1 1 28ch; min-width: 0; }
+
+.cintake-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  counter-reset: lec;
+}
+
+.cintake-list > li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 7px 0 7px 9px;
+  border-left: 2px solid var(--line);
+  margin-bottom: 7px;
+}
+
+.cintake-n { opacity: 0.65; }
+.cintake-label { min-width: 0; }
+
+.cintake-acts {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* The parts sit under their lecture and span the row, so a two-part
+   lecture reads as one thing with two files rather than as two rows. */
+.cintake-parts {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 2px 0 0;
+  padding-left: 2.2em;
+}
+
+.cintake-parts li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-size: 15.5px;
+  opacity: 0.8;
+}
+
+.cintake-file {
+  opacity: 0.62;
+  overflow-wrap: anywhere;
+}
+
+.cintake-unplaced {
+  border-left: 2px solid var(--bad, #a33);
+  padding: 8px 0 8px 10px;
+  margin: 12px 0;
+}
+
+.cintake-unplaced ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.cintake-unplaced li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+/* The drop zone. Big enough to be an obvious target for nine files, and
+   it says how many have landed so far, because dropping in batches only
+   makes sense if you can see the pile growing. */
+.cintake-drop {
+  border: 1px dashed var(--line);
+  border-radius: 3px;
+  padding: 18px 14px;
+  text-align: center;
+  transition: border-color 120ms, background 120ms;
+}
+
+.cintake-drop.over {
+  border-color: var(--live);
+  background: var(--ink-1);
+}
+
+.cintake-drop label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.cintake-drop input[type="file"] {
+  margin-top: 8px;
+}
+
+.cintake-path {
+  margin: 10px 0;
+}
+
+.cintake-path > summary {
+  cursor: pointer;
+  font-size: 15.5px;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cintake-drop { transition: none; }
+}
+
+/* ── a crawled site's link graph ─────────────────────────────────────────
+ *
+ * Nodes on a ring because a site's links have no root to hang a tree
+ * from: the entry page is rarely the most linked-to one, and a tree drawn
+ * from the crawl order would be a picture of the crawl.
+ */
+.smap { max-width: 100%; }
+
+.smap-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.smap-controls label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.smap-fig {
+  display: block;
+  width: 100%;
+  max-width: 820px;
+  height: auto;
+  margin: 8px auto 16px;
+}
+
+.smap-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* A menu link is drawn so faintly that thirty of them do not read as a
+   dense site. A real reference is the one worth seeing. */
+.smap-edge.nav { opacity: 0.16; }
+.smap-edge.body { stroke: var(--g4); opacity: 0.75; stroke-width: 1.4; }
+.smap-edge.lit { stroke: var(--g4); opacity: 1; stroke-width: 2; }
+
+.smap-node { cursor: pointer; }
+.smap-node circle { fill: var(--g4); opacity: 0.85; }
+.smap-node.on circle { fill: var(--g4); opacity: 1; }
+
+/* A page nothing links to, once menu links are hidden, is the common case
+   on a site whose only structure is its nav. Hollow rather than hidden:
+   the page exists and was saved. */
+.smap-node.alone circle { fill: none; stroke: var(--line); stroke-width: 1.2; }
+
+.smap-node text {
+  font-size: 14px;
+  fill: var(--text-2);
+  dominant-baseline: middle;
+}
+
+.smap-node.on text { fill: var(--g4); }
+
+.smap-detail {
+  border-left: 2px solid var(--g4);
+  padding: 8px 0 8px 12px;
+  margin: 14px 0;
+  max-width: 72ch;
+}
+
+.smap-detail h3 { margin: 0 0 4px; }
+.smap-url { overflow-wrap: anywhere; margin: 0 0 6px; }
+
+.smap-table {
+  width: 100%;
+  max-width: 920px;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 16.5px;
+}
+
+.smap-table th,
+.smap-table td {
+  text-align: left;
+  padding: 5px 10px 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.smap-table th { font-weight: 500; opacity: 0.7; font-size: 14px; }
+.smap-table tbody tr { cursor: pointer; }
+.smap-table tbody tr.on { color: var(--g4); }
+.smap-table td:nth-child(n + 3) { text-align: right; }
+.smap-table th:nth-child(n + 3) { text-align: right; }
+
+/* A number field sized to its number, so "at most 200 pages" reads as a
+   sentence rather than as a form. */
+.field.smin {
+  width: 6.5em;
+  text-align: right;
+}
+
+.cintake-row label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── a crawled page, then and now ────────────────────────────────────────
+ *
+ * Two sandboxed documents side by side. Both are somebody else's HTML, so
+ * both are iframes with their own origin — the frame is the isolation, not
+ * just a layout choice.
+ */
+.sprev {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px 14px;
+}
+
+.sprev-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sprev-bar select {
+  max-width: 44ch;
+  flex: 0 1 auto;
+}
+
+.sprev-modes {
+  display: flex;
+  gap: 4px;
+}
+
+.sprev-bar .right { margin-left: auto; }
+
+.sprev-note {
+  max-width: 76ch;
+  margin: 8px 0 10px;
+}
+
+.sprev-panes {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* One pane gets the width when only one is shown. */
+.sprev-panes.saved,
+.sprev-panes.live {
+  grid-template-columns: 1fr;
+}
+
+/* A phone cannot read two documents side by side; stacking is the only
+   honest option, and the panes keep their height so each is still a page
+   rather than a letterbox. */
+@media (max-width: 900px) {
+  .sprev-panes { grid-template-columns: 1fr; }
+}
+
+.sprev-pane {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sprev-pane figcaption {
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: var(--text-2);
+  padding: 0 0 4px;
+}
+
+.sprev-pane iframe {
+  width: 100%;
+  height: 62vh;
+  min-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  /* A white backdrop regardless of the desk's theme: these documents bring
+     their own colours and a dark surface behind a page that assumes white
+     shows through every transparent gap. */
+  background: #fff;
+}
+
+/* ══ the hub ═══════════════════════════════════════════════════════════
+ *
+ * Organic computational minimalism: the chrome is quiet and square, and
+ * the only thing that moves is the system itself. Three rules hold it
+ * together.
+ *
+ * **Nothing here is rounded.** The rest of the desk uses `--r` because a
+ * document pane is a sheet of paper; this page is a grid of cells, and a
+ * cell with a 6px corner is a card. Squareness is the structure showing.
+ *
+ * **The accent stays spent.** `--brass` is the one warm tone and it means
+ * "not the identity" everywhere else, so it is not borrowed here to make
+ * the field look lively. The field is the glacier ramp at both ends: deep
+ * water standing still, ice alive on top of it.
+ *
+ * **Asymmetric, left-anchored.** Nothing is centred. The measure is held
+ * under 72ch against a page that is wider than that, so the right margin
+ * is uneven on purpose and the eye has one place to start every line.
+ */
+
+/* The field is the page's one picture, so it gets the full width and a
+   hard edge. `pixelated` is the whole point: the grid is 132 cells and
+   scaling it smoothly would turn a cellular automaton into a gradient. */
+
+/* The flock's band. Its own ground and a rule top and bottom: it is a
+   window onto somewhere with depth, and a window wants an edge. */
+
+/* The flow, laid exactly over the field it reads.
+ *
+ * Same box, same mask, same aspect: the two canvases are one picture, and a
+ * particle that drifted off the field's own fade would be the only thing on
+ * the hero with a hard bottom edge. `pixelated` too, because a trail drawn
+ * on the field's grid and then smoothed is a trail on a different grid.
+ */
+
+/* The field and its flow share one stacking box. */
+
+/* The headline wraps on purpose. On a wide display it fitted on one
+   line, which turned the page's one piece of display type into a
+   caption running the width of the screen. Three short lines read as a
+   statement; one long one reads as a row. */
+
+/* ── already in ──────────────────────────────────────────────────────── */
+
+/* A bare rule, not a box: the input is a place to type, and a border on
+   four sides would make it the loudest object on a quiet page. */
+
+/* The rule under the field brightens as you type into it: the input is
+   the only control on the page that changes what is below it, so it is
+   the only one that lights while idle. */
+/* A row is a way in, so it brightens rather than tinting: the hover
+   state is more light, which is the only accent this page has. */
+
+/* Stations are square chips in a row — the pipeline, in miniature, in
+ * the order it runs. */
+
+/* "Nothing here yet" is a border, not a fade. A link that can be
+   reached by keyboard has to meet contrast like any other, and opacity
+   is the one way of saying "not yet" that takes the text down with it. */
+
+/* ── a lane and its door ─────────────────────────────────────────────── */
+
+.drop {
+  display: grid;
+  gap: var(--gap-md);
+  /* Stretch, not centre. The intake is a band across the lane, and a
+     grid that centres its items collapses it to the width of the button
+     inside it. */
+  justify-items: stretch;
+  padding: 0 var(--pad-x) var(--gap-lg);
+  margin-top: 0;
+}
+
+/* ── the vault ───────────────────────────────────────────────────────── */
+
+/* ── the seams ───────────────────────────────────────────────────────────
+ *
+ * Windows onto the field at the depth they sit, in the phase that
+ * belongs there. Full bleed and short: they are a transition between
+ * sections, not a section.
+ */
+
+/* Quantizing: the tallest of the three, because it is the part of the
+   change that is worth watching happen. */
+
+/* The end state. No mask: structure does not fade out, it just stops. */
+
+/* The wave seam, now the one under the hero. Masked at both edges like the
+   dither band it replaced, so it reads as a window onto the field rather
+   than as a panel with a top and a bottom -- and taller, because eighteen
+   rows of interference needs the room that twelve rows of checkerboard did
+   not. */
+
+/* ── the headline condensing ─────────────────────────────────────────────
+ *
+ * The letters are made of dots that resolve into solid type, once, on
+ * load. It is the only non-user-triggered motion outside the field, and
+ * it earns its place by being the page's thesis in one gesture: scattered
+ * material becoming structure.
+ *
+ * The solid state is the *base*, and the animation only departs from it.
+ * With `background-clip: text` the type is painted by the background, so
+ * a default of "not yet arrived" would mean an invisible headline for
+ * anyone whose animation never runs. This way the worst case is type
+ * that simply does not animate.
+ */
+
+/* A fallback for anything that cannot clip a background to text: the
+   type goes back to being ordinary ink rather than disappearing. */
+/* ── depth as texture ────────────────────────────────────────────────────
+ *
+ * A stage badge says how far along its pipeline it sits, in density
+ * rather than shade. Five greys at twenty pixels collapse into about
+ * three — the eye reads lightness poorly at that size against a dark
+ * ground — where five dot densities stay distinct, because the signal is
+ * spacing and spacing survives being small.
+ *
+ * It is also the pixel language doing structural work instead of sitting
+ * on top as decoration, which is the whole argument for the aesthetic.
+ */
+
+/* ── the intakes ─────────────────────────────────────────────────────────
+ *
+ * A drop target that is a patch of the running field. Dragging a file
+ * over it stops that patch; the affordance is the reaction, not a
+ * border that changes colour.
+ */
+
+/* Held: the patch stops moving and comes forward. Brightening is the
+   second cue, for anyone who cannot see that it stopped — stillness
+   alone is invisible in a still screenshot, and to anyone who has
+   motion reduced. */
+
+/* The button sits over a moving background, so it carries its own
+   ground rather than relying on the field being dark under it. */
+
+/* With motion reduced the field never animates, so "it stopped" is not
+   available as a signal and the border does the whole job. */
+
+/* ── the reading column ──────────────────────────────────────────────────
+ *
+ * The hub had no width limit, so on a wide display every row ran the
+ * full 2000-odd pixels: a title at the far left and its counts at the
+ * far right, with a metre of nothing between them that the eye has to
+ * cross to pair them up. Long measures are the commonest way a spacious
+ * layout stops being readable.
+ *
+ * The shell caps the text; the field and the seams stay full bleed,
+ * because the organism running behind the page is the one thing that
+ * should not be boxed.
+ */
+
+/* Full bleed, and square cells. A canvas of 160 by 34 stretched into a
+   fixed 300px height made cells 12.7 wide by 8.8 tall, so a glider --
+   the one shape whose whole point is that it is recognisable as it
+   moves -- rendered as a smear. Aspect ratio over fixed height keeps a
+   cell a square at every width. */
+
+/* The intake is a band, and its canvas samples 160 cells, so it needs
+   width to render them. Capped so the cells stay legible squares rather
+   than growing into slabs on a wide display. */
+
+/* ── the gauge ───────────────────────────────────────────────────────────
+ *
+ * A column of the field, pinned to the right edge, read at the depth you
+ * have scrolled to. It is the same simulation as the hero and the seams,
+ * which is why it changes character as you descend rather than being a
+ * bar that happens to sit beside a page.
+ *
+ * It is `fixed`, and that is load-bearing rather than cosmetic: this
+ * block was lost once to an edit that replaced from a selector to the
+ * end of the file, and an unstyled gauge is not invisible -- it becomes
+ * a 93px band of flow at the top of the page that pushes the field down
+ * and shows its own canvas inline. The symptom reads as a rendering
+ * offset in the hero, which is nowhere near the cause.
+ */
+
+/* The page keeps its own scrolling and loses its drawn scrollbar: the
+   gauge is that bar now, so two of them side by side was the bug.
+   Wheel, keys and touch are untouched -- only the painted track goes. */
+/* Whatever box the gauge took over, marked by the gauge itself. Naming
+   `.ar-page` here is what left the map, partition and tutor pages with two
+   scrollbars side by side: those pages scroll `.plan-in`, which this rule
+   never covered. A page where the gauge never ran keeps its native bar,
+   which is the right failure -- one scrollbar beats none. */
+[data-gauged] {
+  scrollbar-width: none;
+}
+
+[data-gauged]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* The thumb, over the field rather than replacing it, so the instrument
+   and the material stay the same object. Inset by a pixel each side so
+   the column's own rule still reads as the track. */
+
+/* Not worth ten pixels of a phone's width. The `aria-valuenow` still
+   reports progress for anything reading the page rather than looking. */
+
+/* ── a source's stations ─────────────────────────────────────────────────
+ *
+ * The frame shared by partition, map, tutor, decisions and pages. Its
+ * job is to keep the gauge out of the content's way and give the five
+ * roots -- `.pane`, `.plan`, `.bar` -- the same gutter, without
+ * reaching into layouts that each have their own reasons for the way
+ * they are built.
+ */
+.station {
+  position: relative;
+  min-height: 100vh;
+  background: var(--ink-0);
+  /* Room for the fixed gauge, so a line of text never runs under it. */
+  padding-right: 10px;
+}
+
+@media (max-width: 720px) {
+  .station { padding-right: 0; }
+}
+
+/* ── a source you paste ──────────────────────────────────────────────────
+ *
+ * The intake for a repository and a playlist. Same shape as the site
+ * intake beside it, because they are the same gesture: one field, one
+ * sentence about what pressing it costs, one button.
+ */
+.urlin {
+  display: grid;
+  gap: var(--gap-md);
+  max-width: 72ch;
+}
+
+.urlin-row {
+  display: grid;
+  gap: calc(var(--u) * 1.5);
+}
+
+.urlin-opts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gap-md);
+  align-items: end;
+}
+
+.urlin-narrow .field {
+  width: 14ch;
+}
+
+.urlin-said {
+  margin: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
+  border-left: 2px solid var(--line);
+  background: var(--ink-1);
+  color: var(--text-2);
+  font-size: var(--t-0);
+}
+
+/* A failure is the one thing here that wants you. */
+.urlin-said.bad {
+  border-left-color: var(--warn);
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .urlin-opts { grid-template-columns: minmax(0, 1fr); }
+  .urlin-narrow .field { width: 100%; }
+}
+
+/* Two ways into one lane, side by side on a wide screen and stacked on
+   a narrow one. They are alternatives, not steps, so neither is first. */
+
+/* ── the bloom, in the interface ─────────────────────────────────────────
+ *
+ * The canvases fringe their white marks by sampling the channels a cell
+ * either side. Here the same thing is a one-pixel shadow to each side:
+ * red leading, blue trailing, the same way round as the field splits.
+ *
+ * It is laid on the things that are already white -- focus rings, the
+ * live label, the scrollbar thumb -- so the colour never appears on
+ * anything that was not pure white to begin with. The core stays white;
+ * what is new is that it bleeds.
+ */
+:root {
+  --bloom-r: #ff5a4a;
+  --bloom-b: #5aa0ff;
+}
+
+/* Focus is the one state that must stay unmistakable, so it blooms
+   widest. The ring itself is untouched: this is only what spills. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  box-shadow:
+    -2px 0 0 -1px var(--bloom-r),
+    2px 0 0 -1px var(--bloom-b);
+}
+
+/* The headline already resolves out of a dot pattern; the bloom rides
+   the same gesture rather than adding a second one. */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here animates, so nothing here changes. Stated because a
+     reader checking what motion does should not have to diff the file. */
+}
+
+/* The kind glyphs carry colour now, so the rows they sit in can stop
+   trying to carry it with weight. */
+
+/* ── a station's accents ─────────────────────────────────────────────────
+ *
+ * Every station page carries its source's kind colour, so a book's
+ * pages are the book's colour and you know what you are looking at
+ * before reading a word. It lands on structure -- rules, bars, the
+ * figures' own marks -- and never on running text, which keeps the ink
+ * hierarchy exactly as it was.
+ */
+
+/* The cut: a unit's bar is the source's colour, so the figure belongs
+   to the thing it measures rather than being a generic chart. */
+.station .plan .pbox {
+  border-color: color-mix(in srgb, var(--k, var(--line)) 55%, transparent);
+  background: color-mix(in srgb, var(--k, var(--g1)) 12%, transparent);
+}
+
+.station .plan .prow.shown .pbox,
+.station .plan .prow:hover .pbox {
+  border-color: var(--k, var(--g4));
+  background: color-mix(in srgb, var(--k, var(--g2)) 24%, transparent);
+}
+
+/* Front and back matter keep their hatching and lose the colour: they
+   are not units, and colouring them would say they were. */
+.station .plan .is-front .pbox,
+.station .plan .is-back .pbox {
+  border-color: #505050;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    #ffffff0d 8px
+  );
+}
+
+/* The rule under a section heading, on every station. */
+.station .lede h1,
+.station .lede h2 {
+  border-bottom: 1px solid color-mix(in srgb, var(--k, var(--line)) 40%, transparent);
+  padding-bottom: calc(var(--u) * 1.5);
+}
+
+/* The numbers a station leads with: the figure in the source's colour,
+   its name left in ink. */
+.station .tally b,
+.station .plan .pu {
+  color: var(--k, var(--text));
+}
+
+/* ------------------------------------------------------------------- shell */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink-0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  gap: 16px;
+  padding: 0 20px;
+  border-bottom-color: var(--line);
+}
+
+.bar .name {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.bar .sep {
+  display: none;
+}
+
+/* The way home. */
+.home-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.home-link:hover {
+  color: var(--text);
+}
+
+.home-mark {
+  display: grid;
+  grid-template-columns: repeat(5, 3px);
+  grid-auto-rows: 3px;
+  gap: 1px;
+}
+
+.home-mark i {
+  background: var(--ink-3);
+}
+
+.home-mark i.on {
+  background: var(--text);
+}
+
+.home-link:hover .home-mark i.on:nth-child(5n + 1) { background: var(--d-orange); }
+.home-link:hover .home-mark i.on:nth-child(5n + 2) { background: var(--d-rose); }
+.home-link:hover .home-mark i.on:nth-child(5n + 3) { background: var(--d-violet); }
+.home-link:hover .home-mark i.on:nth-child(5n + 4) { background: var(--d-blue); }
+.home-link:hover .home-mark i.on:nth-child(5n) { background: var(--d-cyan); }
+
+/* A button at rest is quiet. The one action a page is for is solid. */
+.tap {
+  height: 30px;
+  padding: 0 11px;
+  border-color: var(--line-strong);
+  border-radius: var(--r);
+  color: var(--text);
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.tap:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--text-3);
+  background: var(--ink-2);
+}
+
+.tap[aria-pressed="true"],
+.tap[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--ink-3);
+}
+
+.tap[aria-pressed="false"],
+.bar .right .tap:not([aria-pressed="true"]) {
+  color: var(--text-3);
+}
+
+.bar .right .tap {
+  border-color: transparent;
+}
+
+.tap.sgb-go {
+  height: 34px;
+  padding: 0 14px;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--ink-0);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tap.sgb-go:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink-0);
+}
+
+.tap.sgb-go:disabled {
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--text-2);
+  opacity: 1;
+}
+
+/* The steps of a source: a sequence, so they are numbered. */
+.steps {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.bar .right + .steps,
+.steps:has(+ .right) {
+  margin-left: 0;
+}
+
+.steps .step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.steps .sn {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.steps a.step:hover {
+  color: var(--text);
+  background: var(--ink-2);
+}
+
+.steps .step.here {
+  color: var(--text);
+  background: var(--chunks) bottom / 100% 3px no-repeat;
+}
+
+.steps .step.here .snm {
+  text-shadow: -0.6px 0 #ff3d7fb3, 0.6px 0 #2fdce0b3;
+}
+
+/* Each step has its own place on the spectrum. */
+.steps .step:nth-child(1).here .sn { color: var(--d-orange); }
+.steps .step:nth-child(2).here .sn { color: var(--d-rose); }
+.steps .step:nth-child(3).here .sn { color: var(--d-blue); }
+.steps .step:nth-child(4).here .sn { color: var(--d-cyan); }
+
+.steps .step.locked {
+  color: var(--text-3);
+  opacity: 0.6;
+}
+
+/* -------------------------------------------------------------------- home */
+
+.hero {
+  position: relative;
+}
+
+.find,
+.add,
+.how {
+  margin-inline: var(--shell-pad);
+}
+
+/* Your sources. */
+.find {
+  margin-top: 56px;
+}
+
+/* Add a source. */
+.add {
+  margin-top: 24px;
+}
+
+/* How each source is processed. */
+.how {
+  margin-top: 88px;
+}
+
+.how .ar-flow {
+  margin: 0;
+  padding: 24px 0 0;
+  border: 0;
+}
+
+.ar-arrow {
+  --k: var(--c);
+}
+
+.ar-io-k {
+  color: var(--text-2);
+}
+
+/* The scroll column: nearly nothing until you reach for it. */
+.gauge {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 10px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gauge[hidden] {
+  display: none;
+}
+
+.gauge:active {
+  cursor: grabbing;
+}
+
+.gauge:focus-visible {
+  outline-offset: -2px;
+}
+
+[data-gauged] {
+  scrollbar-width: none;
+}
+
+[data-gauged]::-webkit-scrollbar {
+  display: none;
+}
+
+/* -------------------------------------------------------------------- plan */
+
+.cp {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 64px;
+  max-width: 1240px;
+}
+
+.cp-side {
+  position: sticky;
+  top: 0;
+}
+
+.cp-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.cp-start h1 {
+  margin: 4px 0 8px;
+  font-size: var(--t-3);
+  overflow-wrap: anywhere;
+}
+
+.cp-start p {
+  margin: 0;
+}
+
+.cp-start p:last-child {
+  color: var(--text-2);
+}
+
+.cp-next {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 20px 0 24px;
+}
+
+.cp-units {
+  counter-reset: unit;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.cp-units > li {
+  counter-increment: unit;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cp-units > li::before {
+  content: counter(unit);
+  grid-row: span 4;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--c);
+  color: var(--ink-0);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.cp-meter {
+  display: block;
+  max-width: 100%;
+  height: 5px;
+  margin-top: 8px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 7px);
+}
+
+.cp-start .cg-dim::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  background: var(--d-orange);
+}
+
+.cp-start .cg-dim {
+  margin-bottom: 8px;
+}
+
+.cp-units h2 {
+  margin: 0 0 2px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.cp-units h2 a {
+  color: var(--text);
+}
+
+.cp-units h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.cp-units p {
+  margin: 0 0 6px;
+  color: var(--text-2);
+  font-size: var(--t-0);
+}
+
+.cp-units .cp-files {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+.cp-more {
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: var(--t-0);
+}
+
+.cp-more summary {
+  cursor: pointer;
+}
+
+.cp-more ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cp-more li {
+  margin: 3px 0;
+}
+
+.cp-again {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.cp-again .tap.sgb-go {
+  height: 30px;
+  background: none;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 400;
+}
+
+.cp-again .tap.sgb-go:hover:not(:disabled) {
+  background: var(--ink-2);
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.cp-again h3 {
+  margin: 0 0 4px;
+  font-size: var(--t-0);
+  font-weight: 500;
+}
+
+.cp-again .cg-dim {
+  margin-bottom: 10px;
+}
+
+/* ------------------------------------------------------------------- tutor */
+
+.tutor .thead h1 {
+  margin: 0 0 4px;
+  font-size: var(--t-4);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tutor .thead .asub {
+  margin: 0 0 20px;
+}
+
+.tutor .ttabs {
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.tutor .ttabs button,
+.tutor .ttabs button:hover {
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.tutor .ttabs button.on {
+  background: var(--chunks) bottom / 100% 3px no-repeat;
+  border: 0;
+  color: var(--text);
+}
+
+/* A chapter keeps its colour wherever it is listed. */
+.tutor .tchh::before,
+.sg-ch::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  vertical-align: 1px;
+  background: var(--c);
+}
+
+.tutor .tu.sel {
+  box-shadow: inset 3px 0 0 var(--c);
+}
+
+/* The sitting. */
+.sit-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex-basis: 100%;
+  margin-bottom: 8px;
+}
+
+.sit-cells i {
+  width: 14px;
+  height: 6px;
+  background: var(--ink-3);
+}
+
+.tutor .shead {
+  flex-wrap: wrap;
+}
+
+.tutor .sturn {
+  --c: var(--d-orange);
+  padding-left: 16px;
+  border-left: 0;
+  background: repeating-linear-gradient(180deg, var(--c) 0 6px, transparent 6px 10px) left / 3px 100% no-repeat;
+}
+
+.tutor .sturn:nth-child(6n + 1) { --c: var(--d-rose); }
+.tutor .sturn:nth-child(6n + 2) { --c: var(--d-violet); }
+.tutor .sturn:nth-child(6n + 3) { --c: var(--d-blue); }
+.tutor .sturn:nth-child(6n + 4) { --c: var(--d-cyan); }
+.tutor .sturn:nth-child(6n + 5) { --c: var(--d-green); }
+
+.tutor .sturn.learner {
+  --c: var(--line-strong);
+}
+
+.tutor .stext.md h2::before,
+.tutor .stext.md h3::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  vertical-align: 1px;
+  background: var(--c);
+}
+
+.tutor .stext.md hr {
+  height: 3px;
+  border: 0;
+  background: var(--chunks);
+}
+
+.tutor .stext.md blockquote {
+  border-left-color: var(--c);
+}
+
+.tutor .sok::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  background: var(--d-green);
+}
+
+.tutor .sgo {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--text);
+  border-radius: var(--r);
+  background: var(--text);
+  color: var(--ink-0);
+  font-weight: 500;
+}
+
+.tutor .sgo:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink-0);
+}
+
+.tutor .sgo:disabled {
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--text-2);
+}
+
+.tutor .tbeat:nth-child(6n + 1) .tbn { color: var(--d-orange); }
+.tutor .tbeat:nth-child(6n + 2) .tbn { color: var(--d-rose); }
+.tutor .tbeat:nth-child(6n + 3) .tbn { color: var(--d-violet); }
+.tutor .tbeat:nth-child(6n + 4) .tbn { color: var(--d-blue); }
+.tutor .tbeat:nth-child(6n + 5) .tbn { color: var(--d-cyan); }
+.tutor .tbeat:nth-child(6n) .tbn { color: var(--d-green); }
+
+/* The assistant: each source is a colour, and a quote it holds is marked. */
+.ask-sel {
+  border-left: 3px solid var(--d-violet);
+  max-height: 9.5em;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.ask-in {
+  margin: 0 0 4px;
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.ask-chats {
+  max-width: 150px;
+  height: 26px;
+  font-size: 0.8125rem;
+}
+
+.ask-sources li:nth-child(6n + 1)::marker { color: var(--d-orange); }
+.ask-sources li:nth-child(6n + 2)::marker { color: var(--d-rose); }
+.ask-sources li:nth-child(6n + 3)::marker { color: var(--d-violet); }
+.ask-sources li:nth-child(6n + 4)::marker { color: var(--d-blue); }
+.ask-sources li:nth-child(6n + 5)::marker { color: var(--d-cyan); }
+.ask-sources li:nth-child(6n)::marker { color: var(--d-green); }
+
+.ask-site {
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.ask-q:not(.bad) .mono {
+  color: var(--d-green);
+}
+
+/* Something is running: pixels walk along the bottom of the button you pressed. */
+[aria-busy="true"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--chunks);
+  animation: chunks-walk 0.9s steps(6) infinite;
+}
+
+@keyframes chunks-walk {
+  to {
+    background-position-x: 48px;
+  }
+}
+
+.sgb-pulse {
+  background: var(--d-cyan);
+}
+
+.tset {
+  margin-top: 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.tset summary {
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.tset summary:hover {
+  color: var(--text);
+}
+
+.tset summary .mono {
+  color: var(--signal);
+  font-size: 0.8125rem;
+}
+
+.tset .asub {
+  max-width: 76ch;
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------- segments */
+
+/* The book as a barcode: each chapter a colour, each cut a pixel of black. */
+.sgr-cell.done {
+  background-color: var(--c);
+}
+
+.sgr-cell.done.on {
+  background-color: var(--c);
+  box-shadow: 0 -5px 0 var(--c), 0 5px 0 var(--c);
+}
+
+.sgr-cell:not(.done) {
+  background-image: radial-gradient(var(--c) 0.7px, transparent 1px);
+}
+
+.sgr-cut {
+  width: 2px;
+}
+
+/* A unit: each segment its own colour, in the bar, by its number and at its cut. */
+.sg-bit {
+  background: color-mix(in srgb, var(--c) 20%, var(--ink-1));
+}
+
+.sg-bit:hover {
+  background: color-mix(in srgb, var(--c) 45%, var(--ink-1));
+  color: var(--text);
+}
+
+.sg-bit.on,
+.sg-bit.on:hover {
+  background: var(--c);
+  color: var(--ink-0);
+  font-weight: 500;
+}
+
+.sg-seg-side h2 {
+  color: var(--c);
+}
+
+.sg-seg-side::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 7px;
+  margin-bottom: 10px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 7px, transparent 7px 10.5px);
+}
+
+.sg-cut::before,
+.sg-cut::after {
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px);
+}
+
+.sg-unit.on {
+  border-left-color: var(--c);
+}
+
+/* Partition: a chapter's units in its own colour. */
+.station .plan .pbox {
+  border-color: color-mix(in srgb, var(--c) 65%, transparent);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+
+.station .plan .prow.shown .pbox,
+.station .plan .prow:hover .pbox,
+.station .plan .pbox.lit {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.plan .prow:not(.is-front):not(.is-back) .pn {
+  color: var(--c);
+}
+
+.station .plan .is-front .pbox,
+.station .plan .is-back .pbox {
+  border-color: var(--line-strong);
+  background: none;
+}
+
+.plan .psrow.lit .pu {
+  color: var(--c);
+}
+
+/* Reader: the contents make one column of the spectrum down the edge. */
+.chapter {
+  border-left: 3px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.chapter:hover {
+  border-left-color: var(--c);
+}
+
+.chapter.on {
+  border-left-color: var(--c);
+  background: var(--ink-3);
+}
+
+.chapter.on .p {
+  color: var(--c);
+}
+
+/* ------------------------------------------------------------------- graph */
+
+/* Foundations at one end of the spectrum, what depends on them at the other. */
+.cg-node .cg-tag {
+  fill: var(--c);
+  stroke: none;
+}
+
+.cg-node:hover rect:first-of-type {
+  stroke: var(--c);
+}
+
+.cg-node.on rect {
+  fill: var(--c);
+  stroke: var(--c);
+}
+
+.cg-edge.lit {
+  stroke: var(--c);
+}
+
+.cg-legend {
+  position: relative;
+}
+
+.cg-legend::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 94px;
+  height: 6px;
+  margin: -3px 0 0 -47px;
+  background: var(--chunks);
+}
+
+/* ----------------------------------------------------------------- desk bar */
+
+.desk .bar .name {
+  min-width: 10ch;
+  flex: 0 1 auto;
+}
+
+.desk .bar .right {
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------------ narrow */
+
+@media (max-width: 760px) {
+  .bar {
+    gap: 8px;
+    padding: 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bar .name {
+    display: none;
+  }
+
+  .steps {
+    margin-left: 0;
+  }
+
+  .steps .step {
+    padding: 0 6px;
+  }
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cp-side {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap {
+    transition: none;
+  }
+
+  [aria-busy="true"]::after {
+    animation: none;
+  }
+
+  
+}
+
+.meta,
+.sg-unit-n,
+.tutor .tbc {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------- panels beside a sitting */
+
+.mv {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--ink-0);
+}
+
+.mv.floating {
+  position: fixed;
+  z-index: 30;
+  max-height: 100dvh;
+  box-shadow: 8px 8px 0 #000;
+}
+
+.mv-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.mv-head:active {
+  cursor: grabbing;
+}
+
+.mv-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--t-0);
+  font-weight: 500;
+}
+
+.mv-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.mv-actions .tap {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+}
+
+/* Six pixels in the spectrum's colours: this can be picked up. */
+.mv-grip {
+  flex: none;
+  width: 11px;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  cursor: grab;
+  background:
+    linear-gradient(var(--d-orange) 0 0) 0 0 / 3px 3px no-repeat,
+    linear-gradient(var(--d-rose) 0 0) 8px 0 / 3px 3px no-repeat,
+    linear-gradient(var(--d-violet) 0 0) 0 7px / 3px 3px no-repeat,
+    linear-gradient(var(--d-blue) 0 0) 8px 7px / 3px 3px no-repeat,
+    linear-gradient(var(--d-cyan) 0 0) 0 14px / 3px 3px no-repeat,
+    linear-gradient(var(--d-green) 0 0) 8px 14px / 3px 3px no-repeat;
+}
+
+.mv-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mv-grow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(var(--d-cyan) 0 0) 11px 11px / 3px 3px no-repeat,
+    linear-gradient(var(--d-cyan) 0 0) 6px 11px / 3px 3px no-repeat,
+    linear-gradient(var(--d-cyan) 0 0) 11px 6px / 3px 3px no-repeat;
+}
+
+/* The assistant, in its panel. */
+.mv.ask {
+  position: static;
+  flex: 1 1 auto;
+  max-height: none;
+  border-color: var(--line-strong);
+}
+
+.mv.ask.floating {
+  position: fixed;
+  max-height: 100dvh;
+}
+
+.ask-note {
+  flex: none;
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: 0.8125rem;
+}
+
+/* --------------------------------------------------------- code colours */
+
+/* Drawn from the spectrum, softened toward the text's own colour, so they read
+   on the dark pages and the white one alike and never outshine the code. */
+.tk-kw { color: color-mix(in srgb, var(--d-violet) 80%, currentColor); }
+.tk-const { color: color-mix(in srgb, var(--d-orange) 80%, currentColor); }
+.tk-num { color: color-mix(in srgb, var(--d-orange) 80%, currentColor); }
+.tk-str { color: color-mix(in srgb, var(--d-green) 70%, currentColor); }
+.tk-fn { color: color-mix(in srgb, var(--d-blue) 80%, currentColor); font-weight: 500; }
+.tk-cls { color: color-mix(in srgb, var(--d-cyan) 80%, currentColor); font-weight: 500; }
+.tk-dec { color: color-mix(in srgb, var(--d-rose) 80%, currentColor); }
+.tk-bi { color: color-mix(in srgb, var(--d-cyan) 60%, currentColor); }
+.tk-self { color: color-mix(in srgb, var(--d-rose) 55%, currentColor); }
+.tk-com { color: var(--text-3); font-style: italic; }
+
+/* ------------------------------------------------------------------ today */
+
+.td {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.td-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 20px;
+}
+
+.td-head h1 {
+  margin: 0;
+  font-size: var(--t-5);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.td-dim {
+  margin: 6px 0 0;
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.td-score {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+
+.td-score dt {
+  color: var(--text-3);
+  font-size: 0.8125rem;
+}
+
+.td-score dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.td-score dd span {
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.td-garden {
+  display: block;
+  width: 100%;
+  aspect-ratio: 64 / 18;
+  image-rendering: pixelated;
+  border: 1px solid var(--line);
+}
+
+.td.cleared .td-garden {
+  border-image: var(--chunks) 3;
+  border-width: 3px;
+  border-style: solid;
+}
+
+.td-legend {
+  margin-bottom: 24px;
+}
+
+.td-carry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+  color: var(--text-2);
+}
+
+.td-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.td-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--text);
+  font-size: 1.0625rem;
+}
+
+.td-input::placeholder {
+  color: var(--text-3);
+}
+
+.td-input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--signal);
+}
+
+.td-sizes {
+  display: flex;
+  gap: 2px;
+}
+
+.td-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-3);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.td-size:hover {
+  color: var(--text);
+}
+
+.td-size[aria-checked="true"] {
+  border-color: var(--line-strong);
+  background: var(--ink-3);
+  color: var(--text);
+}
+
+.td-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.td-pips i {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+
+.td-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.td-check {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid var(--c);
+  background: none;
+  cursor: pointer;
+}
+
+.td-check:hover {
+  background: color-mix(in srgb, var(--c) 25%, transparent);
+}
+
+.td-list li.done .td-check {
+  background: var(--c);
+}
+
+/* Finishing one throws its colour out in pixels, once. */
+.td-list li.burst .td-check::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  box-shadow:
+    -9px 0 0 -4px var(--d-orange), 9px 0 0 -4px var(--d-cyan),
+    0 -9px 0 -4px var(--d-rose), 0 9px 0 -4px var(--d-green),
+    -7px -7px 0 -5px var(--d-violet), 7px 7px 0 -5px var(--d-blue);
+  animation: td-burst 0.6s steps(4) forwards;
+}
+
+@keyframes td-burst {
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.td-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.td-list li.done .td-text {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.td-list .td-pips {
+  color: var(--c);
+}
+
+.td-list li.done .td-pips {
+  color: var(--text-3);
+}
+
+.td-from {
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.td-x {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: 1.125rem;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.td-list li:hover .td-x,
+.td-x:focus-visible {
+  opacity: 1;
+}
+
+.td-x:hover {
+  color: var(--text);
+}
+
+.td-empty {
+  margin: 24px 0;
+  color: var(--text-2);
+}
+
+.td-history {
+  margin-top: 48px;
+}
+
+.td-history h2 {
+  margin: 0 0 12px;
+  font-size: var(--t-1);
+  font-weight: 500;
+}
+
+.td-weeks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-columns: 12px;
+  gap: 3px;
+}
+
+.td-weeks i {
+  background: var(--ink-3);
+}
+
+.td-weeks i.now {
+  outline: 1px solid var(--text-2);
+  outline-offset: 1px;
+}
+
+/* The home page's line for today. */
+.td-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 48px var(--shell-pad) 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.td-card:hover {
+  background: var(--ink-1);
+}
+
+.td-card-t {
+  font-weight: 500;
+}
+
+.td-card-m {
+  color: var(--text-3);
+  font-size: var(--t-0);
+}
+
+.td-card-cells {
+  display: flex;
+  gap: 2px;
+}
+
+.td-card-cells i {
+  width: 8px;
+  height: 8px;
+  background: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .td-score {
+    gap: 18px;
+  }
+
+  .td-list .td-x {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .td-list li.burst .td-check::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Deleting a chat is asked about in the panel, not in a browser dialog. */
+.ask-confirm {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--warn) 10%, var(--ink-0));
+  font-size: 0.8125rem;
+}
+
+.ask-confirm span {
+  flex: 1 1 100%;
+}
+
+.tap.ask-del-yes {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* Choosing a model beside the button that runs it. */
+.tap.ask-model {
+  height: 30px;
+  margin: 8px 8px 0 0;
+  font-size: 0.8125rem;
+}
+
+.tap.sit-model {
+  height: 34px;
+  margin-right: 8px;
+}
+
+/* ---------------------------------------------- a turn being written */
+
+/* The rail walks down in the spectrum while the turn is written. */
+.tutor .sturn.wr {
+  background: var(--chunks-v) left / 3px 100% repeat-y;
+  animation: wr-rail 0.8s steps(6) infinite;
+}
+
+@keyframes wr-rail {
+  to {
+    background-position-y: 48px;
+  }
+}
+
+.wr-text {
+  min-height: 1.6em;
+}
+
+/* New text dissolves in through a dither, in pixel steps. */
+.wr-fresh {
+  animation: wr-dissolve 0.5s steps(4) both;
+}
+
+@keyframes wr-dissolve {
+  0% { opacity: 0; color: var(--d-cyan); }
+  50% { opacity: 0.6; color: var(--d-violet); }
+  100% { opacity: 1; color: inherit; }
+}
+
+/* A pixel cursor at the end of the text, cycling the spectrum. */
+.wr-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  animation: wr-caret 1.2s steps(6) infinite;
+}
+
+@keyframes wr-caret {
+  0% { background: var(--d-orange); }
+  16.6% { background: var(--d-rose); }
+  33.3% { background: var(--d-violet); }
+  50% { background: var(--d-blue); }
+  66.6% { background: var(--d-cyan); }
+  83.3% { background: var(--d-green); }
+  100% { background: var(--d-orange); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor .sturn.wr,
+    .wr-caret {
+    background: var(--signal);
+  }
+}
+
+/* Headings and code in a draft, close to how the finished turn shows them. */
+
+/* A draft, a line at a time, close to how the finished turn shows it. */
+.wr-text > span:not(.wr-caret) { display: block; white-space: pre-wrap; }
+.wr-text .wr-line { min-height: 1.5em; }
+.wr-text .wr-h { margin: 10px 0 4px; color: var(--text); font-weight: 600; }
+
+.wr-text code, .wr-text .wr-code { font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.86em; }
+.wr-text code { background: var(--ink-3); padding: 0 4px; }
+.wr-text .wr-code { background: var(--ink-2); padding: 0 12px; border-left: 2px solid var(--line-strong); }
+.wr-text .wr-fence { margin-top: 6px; color: var(--text-3); font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.75rem; }
+.wr-text .wr-fence:empty { display: none; }
+.wr-text .wr-caret { display: inline-block; }
+
+/* Waiting for the first words: the rail holds still, and one row of pixels sweeps. */
+.tutor .sturn.wr.wr-waiting {
+  animation: none;
+  background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 10px) left / 3px 100% no-repeat;
+}
+
+/* Each pixel lights in its colour for a moment as the sweep passes, then rests. */
+@keyframes wr-sweep {
+  0% { background: var(--c); }
+  8% { background: color-mix(in srgb, var(--c) 45%, var(--ink-3)); }
+  16% { background: var(--ink-3); }
+  100% { background: var(--ink-3); }
+}
+
+/* The wait for a turn, in the room's stationery: a paper card with a hard shadow, what the tutor is
+ * doing step by step, the time it has taken, and a bar that moves without promising an end. */
+.tutor .sturn.wr.wr-waiting.swait {
+  animation: none;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: var(--n-b, 3px solid #000);
+  background: var(--n-paper, #fffdf5);
+  box-shadow: var(--n-s2, 5px 5px 0 0 #000);
+  color: var(--n-text, inherit);
+}
+.swait-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.swait-head b { font-size: 1rem; }
+.swait-clock { padding: 2px 8px; border: var(--n-b2, 2px solid #000); background: var(--n-yellow, #ffd23f); font-weight: 700; font-variant-numeric: tabular-nums; }
+.swait-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.swait-steps li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: var(--n-b2, 2px solid #000); background: var(--n-shade, #f3eedf); opacity: 0.55; font-size: 0.85rem; }
+.swait-steps li i { display: grid; place-items: center; width: 20px; height: 20px; border: var(--n-b2, 2px solid #000); background: var(--n-white, #fff); font-style: normal; font-weight: 700; font-size: 0.75rem; }
+.swait-steps li.now { opacity: 1; background: var(--n-yellow, #ffd23f); font-weight: 700; }
+.swait-steps li.done { opacity: 1; }
+.swait-steps li.done i { background: var(--n-green, #88d498); }
+.swait-bar { height: 12px; overflow: hidden; border: var(--n-b2, 2px solid #000); background: var(--n-white, #fff); }
+.swait-bar i { display: block; width: 30%; height: 100%; background: var(--n-text, #000); animation: swait-run 1.6s steps(10) infinite; }
+@keyframes swait-run { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.swait-note { margin: 0; font-size: 0.85rem; color: var(--n-dim, inherit); }
+@media (prefers-reduced-motion: reduce) {
+  .swait-bar i { animation: none; width: 100%; opacity: 0.35; }
+}
+
+/* Explorable figures (components/viz/Explorable.tsx), after wigglystuff (MIT, Vincent D. Warmerdam):
+ * a number you drag in place is coloured and dotted beneath; a note is a label with an arrow to its
+ * part, and a tint behind the part. */
+.vx-stage { position: relative; display: grid; place-items: center; min-height: 96px; padding: 20px 12px; border: 1px solid var(--line); border-radius: 6px; overflow: visible; touch-action: none; }
+.vx-tex { position: relative; z-index: 1; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.35em 0.2em; font-size: clamp(1.05rem, 2.2vw, 1.35rem); }
+.vx-tex .katex-display { margin: 0; }
+.vx-tex [data-tangle-param], .vx-dag-tex [data-tangle-param], .vx-num {
+  --vx-ink: color-mix(in srgb, var(--vx-c) 58%, #000);
+  color: var(--vx-ink); cursor: ew-resize; border-bottom: 1.5px dotted var(--vx-c); border-radius: 3px;
+  padding: 0 1px; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.vx-tex [data-tangle-param]:hover, .vx-dag-tex [data-tangle-param]:hover, .vx-num:hover,
+.vx-tex [data-tangle-param].active, .vx-dag-tex [data-tangle-param].active, .vx-num.active {
+  background: color-mix(in srgb, var(--vx-c) 18%, transparent); border-bottom-style: solid;
+}
+.vx-tex [data-tangle-param]:focus-visible, .vx-dag-tex [data-tangle-param]:focus-visible, .vx-num:focus-visible { outline: 2px solid var(--vx-c); outline-offset: 2px; }
+.vx-stage.dragging, .vx-stage.dragging * { cursor: ew-resize !important; }
+.vx-tints, .vx-arrows, .vx-dag-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.vx-tints { z-index: 0; }
+.vx-tints rect { opacity: 0.12; transition: opacity 120ms; }
+.vx-tints rect.lit { opacity: 0.3; }
+.vx-arrows { z-index: 2; }
+.vx-arrows g { stroke-width: 1.4; opacity: 0.75; transition: opacity 120ms; }
+.vx-stage.has-lit .vx-arrows g:not(.lit), .vx-stage.has-lit .vx-label:not(.lit) { opacity: 0.25; }
+.vx-arrows g.lit { opacity: 1; stroke-width: 2; }
+.vx-label {
+  position: absolute; z-index: 3; max-width: 220px; padding: 3px 8px; border: 1px solid; border-radius: 6px;
+  background: var(--ink-1); color: var(--text); font-size: var(--t-0); line-height: 1.35; transition: opacity 120ms;
+}
+.vx-label.lit { box-shadow: 0 0 0 1px currentColor; }
+.vx-editor {
+  position: absolute; z-index: 5; width: 7ch; transform: translateX(-50%); padding: 2px 6px; border: 2px solid;
+  border-radius: 4px; background: var(--ink-0); color: var(--text); font: 14px var(--font-mono), monospace; text-align: center;
+}
+.vx-editor.bad { border-color: var(--d-red, #ff5a5a) !important; }
+.vx-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
+.vx-hint { color: var(--text-2); font-size: var(--t-0); }
+.vx-reset { padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.vx-reset:disabled { opacity: 0.35; cursor: default; }
+.vx-plot { margin-top: 10px; }
+
+/* A sentence with numbers in it. */
+.vx-sentence, .vx-distribution { position: relative; }
+.vx-words { margin: 0; font-size: var(--t-1); line-height: 1.9; }
+.vx-choice { padding: 0 4px; border: 0; border-bottom: 1.5px dashed var(--text-2); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.vx-out { padding: 0 2px; color: var(--text); font-weight: 600; border-bottom: 1.5px solid var(--line); }
+.vx-read { margin: 6px 0 0; color: var(--text-2); font-family: var(--font-mono); font-size: var(--t-0); }
+
+/* A derivation stepped through. */
+.vx-derivation:focus-visible { outline: 2px solid var(--k-course); outline-offset: 2px; }
+.vx-deriv-stage { position: relative; height: 280px; overflow: hidden; }
+.vx-deriv-slot { position: absolute; left: 50%; top: 50%; width: 100%; text-align: center; transition: transform 380ms ease, opacity 380ms ease; }
+.vx-deriv-tex { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.35em 8px; font-size: 1.15rem; scrollbar-width: thin; }
+.vx-deriv-tex .katex-display { margin: 0; }
+.vx-deriv-tex.framed { padding: 8px 18px; border: 1.5px solid var(--text); border-radius: 8px; }
+.vx-deriv-note { margin: 4px auto 0; max-width: 46ch; color: var(--text-2); font-size: var(--t-0); transition: opacity 280ms; }
+@media (prefers-reduced-motion: reduce) { .vx-deriv-slot, .vx-deriv-note { transition: none; } }
+
+/* A network of formulas. */
+.vx-dag-stage { position: relative; display: grid; gap: 34px; padding: 6px 0; touch-action: none; }
+.vx-dag-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.vx-dag-box { position: relative; z-index: 1; min-width: 0; max-width: 100%; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink-1); transition: opacity 140ms; }
+.vx-dag-box.faded { opacity: 0.3; }
+.vx-dag-tex { overflow-x: auto; overflow-y: hidden; padding: 0.35em 0.2em; font-size: 1rem; scrollbar-width: thin; }
+.vx-dag-tex .katex-display { margin: 0.2em 0; }
+.vx-dag-tex [data-use] { color: var(--vx-c); font-weight: 600; }
+.vx-dag-label { color: var(--text-2); font-family: var(--font-mono); font-size: 12px; text-align: center; }
+.vx-dag-label b { color: var(--text); font-weight: 600; }
+.vx-dag-arrows g { stroke-width: 1.4; opacity: 0.8; transition: opacity 140ms; }
+.vx-dag-arrows g.faded { opacity: 0.12; }
+.vx-dag-notes { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: var(--t-0); }
+
+/* The plane, driven by a formula: where it was before the drag. */
+.viz-plane-was { fill: none; stroke: var(--text-2); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: 0.6; }
+.viz-plane-was line { stroke: var(--text-2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+
+/* Figures drawn by standard tools (components/viz/Tools.tsx). */
+.vx-ggb-host { position: relative; overflow: hidden; border-radius: 6px; }
+.vx-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+.vx-mermaid-svg { display: grid; justify-items: center; overflow-x: auto; }
+.vx-mermaid-svg svg { max-width: 100%; height: auto; }
+.vx-tikz { display: grid; justify-items: center; }
+/* TeX draws black on transparent; on a dark page, turned light without changing its colours' hues. */
+.vx-tikz-img { max-width: 100%; height: auto; min-height: 40px; filter: invert(0.92) hue-rotate(180deg); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .vx-tikz-img { filter: none; } }
+
+/* A unit ended: the tick in the unit list, and the desk's closing line. */
+.tutor .tu:has(.tu-done) { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.tu-done { color: var(--ok, #2f9e44); font-weight: 700; }
+.sended { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 8px; padding: 12px 14px; border: 2px solid var(--ok, #2f9e44); }
+.sended-tick { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ok, #2f9e44); color: #fff; font-size: 18px; font-weight: 700; }
+.sended > div { flex: 1 1 260px; }
+.sended-ask { border-style: dashed; }
+.sended-ask p { flex: 1 1 260px; margin: 0; }
+
+html[data-theme="dark"] :is(.vx-tex [data-tangle-param], .vx-dag-tex [data-tangle-param], .vx-num) { --vx-ink: var(--vx-c); }

@@ -1,0 +1,9 @@
+{
+ "about": "Each unit taught as a classroom (unit@v5, after OpenMAIC): slides narrated as their parts are revealed and lit, and quizzes between ideas, on Sonnet, taught the model's own way and checked to cover every sentence. It needs only the partition: no segments, no plan of ideas, no story. What it taught is kept in Diagrams, then correspondences and the graph.",
+ "blocks": {
+  "tutor": {"impl": "classroom", "model": "sonnet"},
+  "keep": {"impl": "form@active"},
+  "correspond": {"impl": "discover"},
+  "graph": {"impl": "build"}
+ }
+}

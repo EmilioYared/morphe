@@ -1,0 +1,1082 @@
+/*
+ * Frontend N, the stationery (neo-brutalism, after neubrutalism.com).
+ *
+ * MORPHE as paper goods with black outlines. Everything here is scoped under `.fn`, which sits on
+ * the same element as B's `.fb`: the views N shares with B, A and C are styled through their own
+ * tokens, re-pointed here from phosphor to ink on paper, and then outlined.
+ *
+ *   one stroke     3px solid black on what holds things, 2px on what sits inside
+ *   hard shadows   offset, never blurred, in three sizes (3, 5, 8px); a shadow means "this lifts":
+ *                  it is on what can be pressed or picked up, not on everything
+ *   square         no radius anywhere
+ *   flat colour    black, paper, and the colour of the area you are in (`--area`); the desk behind
+ *                  the sheet is flooded with it, so the colour says where you are
+ *   press          a pressable thing lifts when pointed at and sinks into its shadow when pressed
+ *   calm reading   what is read at length (a tutor's turn, the book) is plain paper in the reading
+ *                  face, with no shadow and no colour
+ */
+
+.fb.fn {
+  /* Ink, paper, and the eight areas. Every colour here carries black text at 7:1 or better. */
+  --n-ink: #000000;
+  /* The ink, by what it paints (after neobrutalism.dev's foreground, main-foreground and border):
+     text and fills on paper, text on a colour, and lines and shadows. One black on paper; set
+     apart in the dark, where paper turns and colours and lines do not. */
+  --n-text: var(--n-ink);
+  --n-fg: var(--n-text);
+  --n-on: #000000;
+  --n-line: #000000;
+  --n-paper: #fffdf5;
+  --n-white: #ffffff;
+  --n-shade: #f3eedf;
+  --n-shade-2: #e7e0cb;
+  --n-dim: #55504a;
+  --n-yellow: #ffd23f;
+  --n-orange: #ffa552;
+  --n-green: #88d498;
+  --n-lavender: #b8a9fa;
+  --n-blue: #74b9ff;
+  --n-pink: #ff9ec4;
+  --n-coral: #ff6b6b;
+  --n-mint: #5ce1c6;
+  --n-grey: #d9d4c7;
+  --area: var(--n-yellow);
+
+  --n-b: 3px solid var(--n-line);
+  --n-b2: 2px solid var(--n-line);
+  --n-s1: 3px 3px 0 0 var(--n-line);
+  --n-s2: 5px 5px 0 0 var(--n-line);
+  --n-s3: 8px 8px 0 0 var(--n-line);
+
+  /* B's phosphor ramp, turned over: its darkest is the paper, its white is the ink. */
+  --p-0: var(--n-paper);
+  --p-1: var(--n-white);
+  --p-2: var(--n-shade);
+  --p-3: var(--n-shade-2);
+  --p-line: #1f1d1a;
+  --p-line-strong: var(--n-ink);
+  --p-dim: var(--n-dim);
+  --p-mid: #2b2925;
+  --p-white: var(--n-text);
+  --p-hot: var(--n-text);
+  --p-hot-soft: #3a3733;
+  /* B's lights, as inks that read on paper. */
+  --p-r: #c81e1e;
+  --p-g: #1b7f3b;
+  --p-b: #1d3fd8;
+  --p-y: var(--n-text);
+  --p-c: #1d3fd8;
+  --p-m: #b0147a;
+  --p-choose: var(--n-text);
+  --p-warn: #c81e1e;
+
+  --page: var(--n-white);
+  --page-ink: var(--n-text);
+  --page-dim: var(--n-dim);
+  --page-rule: var(--n-ink);
+
+  --signal: var(--n-text);
+  --live: var(--n-text);
+  --warn: #c81e1e;
+  --brass: var(--n-text);
+  --blue: #1d3fd8;
+  --blue-deep: #1d3fd8;
+  --blue-wash: color-mix(in srgb, var(--area) 35%, transparent);
+
+  --g1: var(--n-shade);
+  --g2: var(--n-shade-2);
+  --g3: var(--n-dim);
+  --g4: var(--n-text);
+  --g5: var(--n-text);
+  --grad: linear-gradient(var(--area), var(--area));
+  --grad-soft: linear-gradient(var(--n-shade), var(--n-shade));
+  --chunks: repeating-linear-gradient(90deg, var(--n-ink) 0 6px, transparent 6px 8px);
+  --chunks-v: repeating-linear-gradient(180deg, var(--n-ink) 0 6px, transparent 6px 8px);
+
+  --l-instance: #1d3fd8;
+  --l-model: #b0147a;
+  --l-structure: var(--n-text);
+  --l-meta: var(--n-dim);
+  --k-book: var(--n-text);
+  --k-paper: var(--n-text);
+  --k-course: var(--n-text);
+  --k-site: var(--n-text);
+  --k-codebase: var(--n-text);
+  --k-playlist: var(--n-text);
+  --k-custom: var(--n-dim);
+
+  /* C's windows: white faces, ink edges, the area's colour for what is selected. */
+  --c-face: var(--n-white);
+  --c-hi: var(--n-ink);
+  --c-lo: var(--n-ink);
+  --c-line: var(--n-ink);
+  --c-paper: var(--n-paper);
+  --c-paper-2: var(--n-shade);
+  --c-ink: var(--n-text);
+  --c-sel: var(--n-text);
+  --c-sel-ink: var(--n-paper);
+  --c-title: var(--area);
+  --c-title-ink: var(--n-on);
+  --c-desk: transparent;
+  --c-jump: #1d3fd8;
+
+  /* The pixel icons' inks. */
+  --ik-w: #000000;
+  --ik-g: #55504a;
+  --ik-G: #b9b2a0;
+  --ik-n: #1d3fd8;
+  --ik-b: #1d3fd8;
+  --ik-t: #0b6e8a;
+  --ik-c: #74b9ff;
+  --ik-r: #c81e1e;
+  --ik-R: #8c1020;
+  --ik-y: #ffd23f;
+  --ik-Y: #b8860b;
+  --ik-m: #ff9ec4;
+  --ik-e: #88d498;
+
+  /* Faces, one to a job: the display face for headings and tabs, the reading face for what is
+     read, mono for what the machine says. B's tube faces point at these. */
+  --font-display: "Bricolage Grotesque", var(--face-sans, "Schibsted Grotesk"), system-ui, sans-serif;
+  --font-sans: var(--face-sans, "Schibsted Grotesk", system-ui, sans-serif);
+  --font-mono: var(--face-mono, "JetBrains Mono"), ui-monospace, Consolas, monospace;
+  --font-crt: var(--font-display);
+  --face-chrome: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-chrome: var(--face-chrome);
+  --font-pixel: var(--face-chrome);
+
+  --fb-check: linear-gradient(var(--n-shade), var(--n-shade));
+  --fb-check-hot: linear-gradient(var(--area), var(--area));
+  --fb-sparse: none;
+  --fb-zoom: 1;
+  --fb-scan: 0;
+  --fb-glass: 0;
+
+  color: var(--n-ink);
+  background: var(--area);
+  font-family: var(--font-sans);
+}
+
+/* The areas' colours. On the root it floods the desk; on a part of a page it colours that part. */
+.fn[data-area="sources"], .fn [data-area="sources"] { --area: var(--n-yellow); }
+.fn[data-area="today"], .fn [data-area="today"] { --area: var(--n-orange); }
+.fn[data-area="cards"], .fn [data-area="cards"] { --area: var(--n-green); }
+.fn[data-area="diagrams"], .fn [data-area="diagrams"] { --area: var(--n-lavender); }
+.fn[data-area="roadmap"], .fn [data-area="roadmap"] { --area: var(--n-blue); }
+.fn[data-area="how"], .fn [data-area="how"] { --area: var(--n-pink); }
+.fn[data-area="sandbox"], .fn [data-area="sandbox"] { --area: var(--n-coral); }
+.fn[data-area="discover"], .fn [data-area="discover"] { --area: var(--n-mint); }
+.fn[data-area="control"], .fn [data-area="control"] { --area: var(--n-grey); }
+
+/* Nothing glows, flickers or wakes up on paper. */
+.fn .fb-screen { text-shadow: none; }
+.fn .fb-screen > * { animation: none; zoom: 1; }
+.fn *, .fn *::before, .fn *::after { text-shadow: none !important; border-radius: 0 !important; }
+.fn .fb-screen img, .fn .fb-screen .paper canvas { filter: none; }
+
+/* --------------------------------------------------------------------------- the desk */
+
+.fn-desk {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  padding: 14px 24px 24px 0;
+  background: var(--area);
+  transition: background-color 0.15s;--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+
+.fn-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 0 0 16px;
+}
+
+.fn-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 22px 0;
+  color: var(--n-fg);
+  text-decoration: none;
+  font: 800 26px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.fn-knot { flex: none; }
+
+/* The binder's tabs. Each is a white tab with a swatch of its area; the one you are on is paper,
+   wider, and joined to the sheet by covering the sheet's own edge. */
+.fn-tabs { display: flex; flex-direction: column; }
+.fn-tabs a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 -3px 18px;
+  padding: 11px 12px;
+  border: var(--n-b);
+  border-right: 0;
+  background: var(--n-white);
+  color: var(--n-fg);
+  text-decoration: none;
+  font: 600 16px/1.1 var(--font-display);
+  transition: margin-left 0.1s ease, background-color 0.1s;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-tabs a i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: var(--n-b2);
+  background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn-tabs a:hover { margin-left: 8px; }
+.fn-tabs a[aria-current="page"] {
+  z-index: 1;
+  margin-left: 0;
+  margin-right: -3px;
+  padding-right: 15px;
+  background: var(--n-paper);
+  font-weight: 800;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-tabs a[aria-current="page"] i { width: 18px; height: 18px; }
+
+.fn-rail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  margin: auto 16px 0 0;
+  padding-top: 16px;
+}
+.fn-rail-link {
+  color: var(--n-fg);
+  font: 600 14px/1 var(--font-display);
+  text-underline-offset: 3px;
+}
+.fn-rail-link[aria-current="page"] { text-decoration-thickness: 3px; }
+
+/* Folding the rail away, for the whole width; a slim edge with the knot brings it back. */
+.fn-desk.folded { grid-template-columns: 52px minmax(0, 1fr); }
+.fn-rail[hidden] { display: none; }
+.fn-unfold { align-self: start; justify-self: center; margin-top: 4px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: var(--n-b); background: var(--n-paper); color: var(--n-fg); box-shadow: var(--n-s2); cursor: pointer;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-unfold:hover { transform: translate(-1px, -1px); }
+.fn-unfold .fn-knot { width: 24px; height: 24px; }
+.fn-rail-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.fn-rail-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: var(--n-b2, 2px solid var(--n-line)); background: var(--n-paper); color: var(--n-fg); font: 600 13px/1 var(--font-display); cursor: pointer; box-shadow: var(--n-s1, 2px 2px 0 var(--n-line));--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-rail-btn:hover { transform: translate(-1px, -1px); }
+.fn-rail-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.fn-rail-btn .key, .mc .fn-rail-btn .key { font: 400 11px var(--font-mono); color: inherit; opacity: 0.78; }
+.fn-machine { background: #3a3f44; color: #fff; }
+.fn-machine span { display: flex; gap: 2px; }
+.fn-machine i { width: 3px; height: 13px; border-radius: 1px; }
+
+/* The search hint (Keys), as a key cap on the rail. */
+.fn .k-hint {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  box-shadow: var(--n-s1);
+  color: var(--n-fg);
+  font: 500 13px/1 var(--font-mono);
+  cursor: pointer;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .k-hint kbd { border: 0; padding: 0; background: none; color: inherit; font: inherit; }
+
+.fn-sheet {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: var(--n-b);
+  background: var(--n-paper);
+  box-shadow: var(--n-s3);
+  scrollbar-color: var(--n-fg) var(--n-shade);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+
+/* Narrow: the tabs run along the top and scroll sideways. */
+@media (max-width: 860px) {
+  .fn-desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 8px 14px 14px 8px; }
+  .fn-rail { flex-direction: row; align-items: flex-end; gap: 10px; padding: 0; }
+  .fn-brand { margin: 0 0 8px; font-size: 20px; }
+  .fn-brand span { display: none; }
+  .fn-tabs { flex-direction: row; overflow-x: auto; min-width: 0; }
+  .fn-tabs a, .fn-tabs a:hover { margin: 0 -3px 0 0; border-right: var(--n-b); border-bottom: 0; white-space: nowrap; padding: 9px 10px; }
+  .fn-tabs a[aria-current="page"] { margin: 0 -3px -3px 0; padding-bottom: 12px; }
+  .fn-rail-foot { display: none; }
+  .fn-sheet { box-shadow: var(--n-s2); }
+}
+
+/* --------------------------------------------------------------------------- type */
+
+.fn-page { padding: 28px clamp(16px, 3vw, 44px) 64px; }
+
+.fn-title,
+.fn .fb-title,
+.fn .fb-room-title h1 {
+  margin: 0;
+  color: var(--n-fg);
+  font: 800 clamp(40px, 5.4vw, 76px) / 0.95 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.fn .fb-chan .fb-hero .fb-title { font-size: clamp(32px, 3.4vw, 48px); }
+
+.fn-lede {
+  max-width: 62ch;
+  margin: 14px 0 0;
+  color: var(--n-fg);
+  font: 400 18px/1.5 var(--font-sans);
+}
+
+.fn-soft,
+.fn .fb-soft { color: var(--n-dim); font: 400 15px/1.5 var(--font-sans); font-style: normal; }
+.fn .fb-dim { color: var(--n-dim); }
+
+.fn .fb-kicker {
+  color: var(--n-fg);
+  font: 600 14px/1.2 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fn .fb-h,
+.fn :is(.fb-room-body, .fb-page) :is(h1, h2) {
+  color: var(--n-fg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.fn .fb-h { font-size: 24px; line-height: 1.1; }
+.fn :is(h3, h4) { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+.fn a { text-underline-offset: 3px; }
+.fn ::selection { background: var(--n-fg); color: var(--n-paper); }
+
+.fn :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #1d3fd8;
+  outline-offset: 3px;
+}
+
+.fn code, .fn kbd, .fn samp { font-family: var(--font-mono); }
+.fn :not(pre) > code { padding: 1px 5px; border: 1px solid var(--n-line); background: var(--n-shade); color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn pre { border: var(--n-b2); background: var(--n-white); color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn kbd { border: var(--n-b2); border-bottom-width: 4px; padding: 0 5px; background: var(--n-white); color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn hr { border: 0; border-top: var(--n-b); }
+
+/* --------------------------------------------------------------------------- controls */
+
+/* What can be pressed: an outline, a hard shadow, and the press. */
+.fn :is(.fn-btn, .fb-key, .c-btn, .tap, .sgo, .fb-pager button, .taste-go, .taste-next) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: var(--n-b);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s1);
+  font: 600 15px/1.1 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn :is(.fn-btn, .fb-key, .c-btn, .tap, .sgo, .fb-pager button, .taste-go, .taste-next):hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--n-s2);
+  background: var(--n-white);
+  color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn :is(.fn-btn, .fb-key, .c-btn, .tap, .sgo, .fb-pager button, .taste-go, .taste-next):active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.fn :is(.fn-btn, .fb-key, .c-btn, .tap, .sgo, .fb-pager button):disabled {
+  opacity: 1;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--n-dim);
+  cursor: default;
+}
+/* The one thing a screen most wants pressed takes the area's colour. */
+.fn :is(.fn-btn-main, .sgo, .c-btn.c-default, .fb-key[aria-pressed="true"], .tap.sgb-go) { background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn :is(.fn-btn-main, .sgo, .c-btn.c-default, .tap.sgb-go):hover:not(:disabled) { background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn .tap.quiet { min-height: 32px; padding: 4px 10px; box-shadow: none; border-width: 2px; font-size: 14px; }
+.fn .tap.quiet:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--n-shade);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+
+.fn :is(input[type="text"], input[type="search"], input[type="url"], input[type="number"], input[type="password"], input:not([type]), textarea, select) {
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font-family: var(--font-sans);
+  font-size: 16px;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn :is(input[type="text"], input[type="search"], input[type="url"], input:not([type]), textarea):focus {
+  outline: 3px solid #1d3fd8;
+  outline-offset: 2px;
+  box-shadow: var(--n-s1);
+}
+.fn ::placeholder { color: var(--n-dim); opacity: 1; }
+.fn :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--n-fg); width: 18px; height: 18px; }
+
+.fn :is(table) { border-collapse: collapse; }
+.fn :is(th) { font-family: var(--font-display); font-weight: 800; text-transform: none; letter-spacing: 0; color: var(--n-fg); }
+.fn summary { cursor: pointer; }
+
+/* A window over the page: a sheet with the largest shadow, on a dotted veil. */
+.fn :is(.fb-over, .fn-alert, .k-veil) {
+  background: color-mix(in srgb, var(--n-fg) 55%, transparent);
+  backdrop-filter: none;
+}
+.fn .fb-over-box { border: var(--n-b); background: var(--n-paper); box-shadow: 12px 12px 0 0 var(--n-line);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-alert { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+.fn-alert-box { width: min(520px, 100%); padding: 22px 24px; border: var(--n-b); background: var(--n-paper); box-shadow: 12px 12px 0 0 var(--n-line);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-alert-box h2 { margin: 0 0 10px; font: 800 24px/1.1 var(--font-display); }
+.fn-alert-box p { margin: 0 0 8px; font: 400 16px/1.5 var(--font-sans); }
+.fn-alert-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 16px; }
+.fn-alert-buttons .fn-btn:first-child { background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+
+/* Find anything (Ctrl K). */
+.fn .k-box { border: var(--n-b); background: var(--n-paper); box-shadow: 12px 12px 0 0 var(--n-line); color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .k-q { border: 0; border-bottom: var(--n-b); background: var(--n-white); color: var(--n-fg); font: 600 20px/1.2 var(--font-display);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .k-chord { border: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+
+/* --------------------------------------------------------------------------- sources (home) */
+
+.fn-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 32px;
+  align-items: end;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: var(--n-b);
+}
+.fn-head .fn-lede { grid-column: 1; }
+.fn-tally { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 0; margin: 0; border: var(--n-b); background: var(--n-white);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-tally div { padding: 10px 18px; border-right: var(--n-b); }
+.fn-tally div:last-child { border-right: 0; background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn-tally dt { font: 500 13px/1 var(--font-mono); color: var(--n-fg); }
+.fn-tally dd { margin: 6px 0 0; font: 800 40px/0.9 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+.fn-home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 36px; align-items: start; }
+
+.fn-shelf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-bottom: 22px; }
+.fn-find { display: flex; align-items: center; flex: 1 1 260px; border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s1);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-find span { padding: 0 12px; border-right: var(--n-b); align-self: stretch; display: grid; place-items: center; background: var(--area); font: 600 15px/1 var(--font-display);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn .fn-find input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; background: transparent; }
+.fn .fn-find input:focus { box-shadow: none; outline-offset: -3px; }
+.fn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fn-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 14px/1 var(--font-display);
+  cursor: pointer;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-chip:hover { background: var(--n-shade);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-chip[aria-pressed="true"] { background: var(--n-fg); color: var(--n-paper); }
+
+.fn-empty { max-width: 56ch; padding: 22px; border: 3px dashed var(--n-line); font: 400 17px/1.5 var(--font-sans); }
+
+.fn-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.fn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 16px 16px 14px;
+  border: var(--n-b);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s2);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--n-line); }
+.fn-card:active { transform: translate(5px, 5px); box-shadow: none; }
+.fn-card-kind { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 3px 9px 3px 5px; border: var(--n-b2); background: var(--area); font: 500 13px/1 var(--font-mono);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn-card-kind .c-icon { image-rendering: pixelated; }
+.fn-card h3 { margin: 0; font: 800 22px/1.12 var(--font-display); letter-spacing: -0.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* The stages, as a strip of tickets: punched in ink when done, the area's colour when it can be run
+   now, blank while it waits. */
+.fn-tickets { display: flex; margin-top: auto; }
+.fn-tickets i {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  max-width: 38px;
+  height: 30px;
+  margin-right: -2px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-dim);
+  font: 500 12px/1 var(--font-mono);
+  font-style: normal;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn-tickets i.done { background: var(--n-fg); color: var(--n-paper); }
+.fn-tickets i.ready { background: var(--area); color: var(--n-on); font-weight: 700;--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on)}
+.fn-card-next { font: 400 15px/1.3 var(--font-sans); }
+.fn-card-next b { margin-left: 6px; font: 800 15px/1.3 var(--font-display); }
+
+.fn-side { display: grid; gap: 28px; }
+.fn-pad { padding: 18px; border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s2);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn-due {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border: var(--n-b);
+  background: var(--area);
+  color: var(--n-on);
+  box-shadow: var(--n-s2);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on)}
+.fn-due:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--n-line); }
+.fn-due:active { transform: translate(5px, 5px); box-shadow: none; }
+.fn-due-n { grid-row: 1 / span 2; font: 800 64px/0.9 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.fn-due-t { align-self: end; font: 400 16px/1.3 var(--font-sans); }
+.fn-due-go { align-self: start; font: 800 17px/1.2 var(--font-display); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+@media (max-width: 1100px) {
+  .fn-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .fn-head { grid-template-columns: minmax(0, 1fr); }
+  .fn-tally { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 14px; }
+}
+
+/* --------------------------------------------------------------------------- a source's room */
+
+.fn .fb-room-head {
+  gap: 14px 24px;
+  padding: 16px 22px 0;
+  border-bottom: var(--n-b);
+  background: var(--area);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on);color:var(--n-fg)}
+.fn .fb-room-title h1 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.05; padding-bottom: 2px; }
+.fn .fb-room-title .fb-kicker { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border: var(--n-b2); background: var(--n-white); font-size: 13px;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+/* The flow this source runs, chosen beside its title: a tag like the kind, the select inside it. */
+.fn .fn-flowpick { display: flex; align-items: center; gap: 8px; }
+.fn .fn-flowpick label { display: inline-flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; border: var(--n-b2); background: var(--n-white); font: 600 13px/1.2 var(--font-sans); --n-fg: var(--n-text); color: var(--n-fg); }
+.fn .fn-flowpick select { font: 600 13px/1.2 var(--font-sans); color: var(--n-text); background: var(--n-white); border: var(--n-b2); padding: 3px 6px; cursor: pointer; }
+.fn .fn-flowpick select:focus-visible { outline: 3px solid var(--n-text); outline-offset: 2px; }
+.fn .fn-flowpick-error { padding: 2px 8px; border: var(--n-b2); background: var(--n-white); color: #9b1c1c; font: 600 13px/1.2 var(--font-sans); }
+.fn .fb-back {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s1);
+  font: 600 14px/1 var(--font-display);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .fb-back:hover { color: var(--n-fg); transform: translate(-2px, -2px); box-shadow: var(--n-s2); }
+
+/* The stages of a source: tickets along the bottom of its head. The one you are in is paper and
+   joined to the page below; a done one carries a punched hole. */
+.fn .fb-dial { flex: 1 1 100%; flex-wrap: wrap; align-items: flex-end; gap: 0; border: 0; margin-bottom: -3px; }
+.fn .fb-dial-ch {
+  gap: 8px;
+  margin-right: -3px;
+  padding: 9px 13px;
+  border: var(--n-b);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 15px/1 var(--font-display);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .fb-dial-ch:last-child { border-right: var(--n-b); }
+.fn a.fb-dial-ch:hover { background: var(--n-shade); color: var(--n-fg);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .fb-dial-ch[aria-current="page"] { z-index: 1; padding-top: 14px; border-bottom-color: var(--n-paper); background: var(--n-paper); color: var(--n-fg); font-weight: 800;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .fb-dial-ch.off { background: transparent; border-style: dashed; color: var(--n-fg); opacity: 0.72; }
+.fn .fb-dial-n { color: inherit; font: 500 13px/1 var(--font-mono); }
+.fn .fb-dial-led { width: 12px; height: 12px; border: var(--n-b2); background: var(--n-white); box-shadow: none;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn .fb-dial-led.on,
+.fn .fb-dial-ch[aria-current="page"] .fb-dial-led.on { background: var(--n-fg); border-color: var(--n-line); box-shadow: none; }
+
+.fn .fb-room-body { background: var(--n-paper);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn *, .fn *::before, .fn *::after { transition: none !important; animation: none !important; }
+}
+
+/* --------------------------------------------------------------------------- an area's head */
+
+.fn-head-area { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 22px; padding-bottom: 18px; }
+.fn-head-area .fn-title { font-size: clamp(34px, 4vw, 56px); }
+.fn-head-area .fn-lede { margin-top: 10px; font-size: 17px; }
+.fn-head-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 12px; align-self: end; }
+.fn .fb-chan { padding-top: 24px; }
+/* The signal strip was the tube's; paper has a ruled line under the head instead. */
+.fn .fb-strip { display: none; }
+/* The room below an area's head fills what is left of the sheet. */
+.fn .fb-chan .fb-c { height: calc(100vh - 250px); min-height: 480px; }
+.fn .fb-cards .fb-c { height: calc(100vh - 250px); margin-top: 0; }
+.fn .fb-screen:has(.fb-cards) { overflow-y: auto; }
+@media (max-width: 1100px) { .fn-head-acts { grid-column: 1; grid-row: auto; } }
+
+/* --------------------------------------------------------------------------- windows (C's views) */
+
+/* A window is a sheet with a coloured title strip: one stroke round it, a hard shadow under it. */
+.fn .cw {
+  padding: 0;
+  border: var(--n-b);
+  background: var(--n-white);
+  color: var(--n-fg);
+  box-shadow: var(--n-s2);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .cw.max { inset: 0 8px 8px 0; }
+.fn .cw-title {
+  height: 34px;
+  margin: 0;
+  border-bottom: var(--n-b);
+  background: var(--area);
+  color: var(--n-on);--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on)}
+.fn .cw-name { font: 800 16px/34px var(--font-display); letter-spacing: -0.01em; text-align: left; padding-left: 12px; }
+.fn .cw-sys, .fn .cw-btn { border: 0; border-left: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: none; min-width: 32px;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .cw-sys { border-left: 0; border-right: var(--n-b2); }
+.fn :is(.cw-sys, .cw-btn):hover { background: var(--n-fg); color: var(--n-paper); }
+.fn .cw-menu { border-bottom: var(--n-b2); background: var(--n-white); font-family: var(--font-display);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn .cw-status { border-top: var(--n-b2); background: var(--n-shade); font: 500 13px/1.6 var(--font-mono);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn .cw-sysmenu { border: var(--n-b); background: var(--n-white); box-shadow: var(--n-s2);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+.fn .c-modal { background: color-mix(in srgb, var(--n-fg) 55%, transparent); }
+.fn .cw-dialog { box-shadow: 12px 12px 0 0 var(--n-line); }
+
+/* --------------------------------------------------------------------------- Morphe */
+
+/* Morphe is a line of light, so it keeps a dark tile to be seen on: a black stamp in the corner. */
+.fn .fb-sing {
+  right: 38px;
+  bottom: 38px;
+  gap: 0;
+  border: var(--n-b);
+  background: var(--n-line);
+  color: #ffffff;
+  box-shadow: var(--n-s2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.fn .fb-sing:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--n-line); }
+.fn .fb-sing:active { transform: translate(5px, 5px); box-shadow: none; }
+.fn .fb-morphe-pic { filter: none; transform: none !important; }
+.fn .fb-sing-name {
+  justify-self: stretch;
+  padding: 4px 8px;
+  border-top: var(--n-b2);
+  background: var(--area);
+  color: var(--n-on);
+  font: 800 13px/1 var(--font-display);
+  letter-spacing: 0;
+  text-align: center;--n-fg:var(--n-on);--c-ink:var(--n-on);--p-white:var(--n-on);--page-ink:var(--n-on)}
+.fn .fb-sing:focus-visible { outline: 3px solid #1d3fd8; outline-offset: 3px; }
+.fn .fb-sing:focus-visible .fb-sing-name { outline: 0; }
+.fn .fb-c.fb-sing-panel { right: 38px; bottom: 148px; }
+
+/* --------------------------------------------------------------------------- the tutor's page */
+
+.fn .tside-fold {
+  padding: 6px 10px;
+  border: var(--n-b2);
+  background: var(--n-white);
+  color: var(--n-fg);
+  font: 600 14px/1 var(--font-display);
+  cursor: pointer;--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+.fn .tside-fold:hover { background: var(--n-shade);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text);color:var(--n-fg)}
+
+/* --------------------------------------------------------------------------- Today */
+
+.fn .td-garden { border: var(--n-b); }
+
+/* --------------------------------------------------------------------------- settings */
+
+/* How much of the tube is drawn was B's choice to offer; paper has no tube. */
+.fn .fbs-sec:has(.fbs-screens) { display: none; }
+
+/* --------------------------------------------------------------------------- the blackboard */
+
+/*
+ * How it works is a circuit drawn in light, so it keeps a dark board to be drawn on: inside it B's
+ * phosphor tokens are in force again. These declarations are B's own (`b.css`, every `.fb { }`
+ * block, faces left out), restated under the board because a token built from another is settled
+ * where it is declared.
+ */
+.fb.fn .fbw-main {
+  --p-line: #242a3c;
+  --p-line-strong: #3a4466;
+  --p-dim: #8d94aa;
+  --p-mid: #c6cde0;
+  --line: var(--p-line);
+  --line-strong: var(--p-line-strong);
+  --text: var(--p-white);
+  --desk: var(--p-0);
+  --desk-sunk: var(--p-0);
+  --desk-high: var(--p-2);
+  --rule: var(--p-line);
+  --chrome: var(--p-white);
+  --chrome-dim: var(--p-mid);
+  --chrome-faint: var(--p-dim);
+  --r: 0;
+  --page: #090b10;
+  --page-ink: var(--p-white);
+  --page-dim: var(--p-dim);
+  --page-rule: var(--p-line);
+  --d-orange: var(--p-b);
+  --d-rose: var(--p-m);
+  --d-violet: var(--p-r);
+  --d-blue: var(--p-hot);
+  --d-cyan: var(--p-hot-soft);
+  --d-green: var(--p-white);
+  --signal: var(--p-hot);
+  --live: var(--p-hot);
+  --warn: var(--p-m);
+  --brass: var(--p-m);
+  --blue: var(--p-mid);
+  --blue-deep: var(--p-line-strong);
+  --blue-wash: color-mix(in srgb, var(--p-hot) 8%, transparent);
+  --l-instance: var(--p-hot-soft);
+  --l-model: var(--p-r);
+  --l-structure: var(--p-hot);
+  --l-meta: var(--p-white);
+  --k-book: var(--p-hot);
+  --k-paper: var(--p-hot);
+  --k-course: var(--p-mid);
+  --k-site: var(--p-mid);
+  --k-codebase: var(--d-cyan);
+  --k-playlist: var(--d-violet);
+  --k-custom: var(--p-dim);
+  --chunks: repeating-linear-gradient(90deg, var(--p-hot) 0 6px, transparent 6px 8px, var(--p-line-strong) 8px 14px, transparent 14px 16px);
+  --chunks-v: repeating-linear-gradient(180deg, var(--p-hot) 0 6px, transparent 6px 8px, var(--p-line-strong) 8px 14px, transparent 14px 16px);
+  --grad: linear-gradient(100deg, var(--g1), var(--g3) 46%, var(--g5));
+  --grad-soft: linear-gradient(100deg, #1a1f3026, color-mix(in srgb, var(--p-b) 15%, transparent) 46%, color-mix(in srgb, var(--p-hot-soft) 15%, transparent));
+  --fb-check: repeating-conic-gradient(var(--p-line-strong) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  --fb-check-hot: repeating-conic-gradient(var(--p-hot) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  --fb-sparse: radial-gradient(var(--p-line-strong) 0.8px, transparent 1px) 0 0 / 4px 4px;
+  color: var(--text);
+  background: var(--p-0);
+  --c-face: var(--p-2);
+  --c-hi: var(--p-line-strong);
+  --c-lo: #000000;
+  --c-line: var(--p-line);
+  --c-paper: var(--p-1);
+  --c-ink: var(--p-white);
+  --c-dim: var(--p-dim);
+  --c-sel: var(--p-hot);
+  --c-sel-ink: var(--p-0);
+  --c-title: var(--p-3);
+  --c-title-ink: var(--p-hot);
+  --c-title-off: var(--p-2);
+  --c-title-off-ink: var(--p-mid);
+  --c-desk: var(--p-0);
+  --c-code: var(--p-2);
+  --c-jump: var(--p-mid);
+  --c-boot: var(--p-0);
+  --p-r: #ff1e34;
+  --p-g: #1eff50;
+  --p-b: #2848ff;
+  --p-y: #ffe83c;
+  --p-c: #32f0ff;
+  --p-m: #ff38e6;
+  --p-white: #f3f5ff;
+  --p-mid: #c8cde0;
+  --p-hot: var(--p-y);
+  --p-hot-soft: #fff3a6;
+  --p-choose: var(--p-c);
+  --p-warn: var(--p-m);
+  --signal: var(--p-y);
+  --live: var(--p-y);
+  --warn: var(--p-m);
+  --brass: var(--p-y);
+  --blue: var(--p-c);
+  --blue-deep: var(--p-b);
+  --blue-wash: color-mix(in srgb, var(--p-c) 8%, transparent);
+  --d-orange: var(--p-r);
+  --d-rose: var(--p-m);
+  --d-violet: var(--p-b);
+  --d-blue: var(--p-c);
+  --d-cyan: var(--p-g);
+  --d-green: var(--p-y);
+  --grad: linear-gradient(100deg, var(--p-b), var(--p-m) 30%, var(--p-r) 50%, var(--p-y) 72%, var(--p-g) 86%, var(--p-c));
+  --l-instance: var(--p-c);
+  --l-model: var(--p-m);
+  --l-structure: var(--p-y);
+  --l-meta: var(--p-white);
+  --k-book: var(--p-y);
+  --k-paper: var(--p-y);
+  --k-course: var(--p-c);
+  --k-site: var(--p-c);
+  --k-codebase: var(--p-g);
+  --k-playlist: var(--p-m);
+  --c-sel: var(--p-c);
+  --c-title-ink: var(--p-c);
+  --c-jump: var(--p-y);
+  --ik-w: #f3f5ff;
+  --ik-g: #9aa3c0;
+  --ik-n: #1a2a9a;
+  --ik-b: #2848ff;
+  --ik-t: #109aa6;
+  --ik-c: #32f0ff;
+  --ik-r: #ff1e34;
+  --ik-y: #ffe83c;
+  --ik-m: #ff38e6;
+  --ik-e: #1eff50;
+  --c-sel: var(--p-c);
+  --c-title-ink: var(--p-c);
+}
+
+/* B's headings are written in lower case; on paper a heading starts with a capital. */
+.fn :is(.fb-h, .fb-title)::first-letter { text-transform: uppercase; }
+
+/* --------------------------------------------------------------------------- second pass */
+
+/* A source's head on one line: back, what kind it is, its name; the tickets under it. */
+.fn .fb-room-head { padding-top: 12px; gap: 10px 14px; align-items: center; }
+.fn .fb-room-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.fn .fb-room-title .fb-kicker { margin-bottom: 0; }
+.fn .fb-back { align-self: center; }
+
+/* Morphe's tile, small enough to sit clear of what is being read. */
+.fn .fb-sing { right: 34px; bottom: 34px; }
+.fn .fb-morphe-pic { width: 72px; height: 45px; }
+.fn .fb-sing-name { font-size: 12px; padding: 3px 6px; }
+.fn .fb-c.fb-sing-panel { right: 34px; bottom: 124px; border: 0; }
+/* The last lines of a page clear the tile. */
+.fn-page, .fn .fb-page, .fn .fb-room-pad { padding-bottom: 96px; }
+
+/* The original, a tab on the sheet's right edge. */
+.fn .fb-orig-tab { border: var(--n-b); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); font-family: var(--font-display);--n-fg:var(--n-text);--c-ink:var(--n-text);--p-white:var(--n-text);--page-ink:var(--n-text)}
+
+/* Find anything: a row is ink on paper; the one chosen is the reverse. */
+.fb.fn { --p-ink: var(--n-fg); }
+.fn .k-list li { color: var(--n-fg); font: 600 16px/1.2 var(--font-display); }
+.fn .k-list li.on { background: var(--n-fg); color: var(--n-paper); }
+.fn .k-list li.on .k-kind { color: var(--n-paper); }
+.fn .k-list li.on kbd { border-color: var(--n-paper); background: var(--n-fg); color: var(--n-paper); }
+.fn .k-kind { color: var(--n-dim); font: 500 13px/1 var(--font-mono); }
+.fn .k-foot { border-top: var(--n-b2); color: var(--n-fg); }
+.fn .k-title, .fn .k-keys td { color: var(--n-fg); }
+.fn .k-title { font-family: var(--font-display); font-weight: 800; }
+
+/* --------------------------------------------------------------------------- dark */
+
+/*
+ * The stationery at night, after neobrutalism.dev's dark mode: surfaces turn dark and their text
+ * light (`--n-text`); a colour fill stays bright with black text on it (`--n-on`); lines and hard
+ * shadows stay black (`--n-line`). The desk, a flood of the area's colour by day, is a dark tint of
+ * it by night, so the colour still says where you are without glaring around the sheet. Set on
+ * <html> (`data-theme`: the rail's choice, else the browser's) before the page paints.
+ */
+html[data-theme="dark"] .fb.fn {
+  color-scheme: dark;
+  --n-text: #e6e6e6;
+  --n-paper: #26262b;
+  --n-white: #2e2e34;
+  --n-shade: #34343a;
+  --n-shade-2: #404047;
+  --n-dim: #b0b0b6;
+
+  --p-line: #0c0c0e;
+  --p-mid: #cfcfd4;
+  --p-hot-soft: #c4c4ca;
+  --p-r: #ff8a80;
+  --p-g: #6fdc8c;
+  --p-b: #9ab4ff;
+  --p-c: #9ab4ff;
+  --p-m: #ff9ad8;
+  --p-warn: #ff8a80;
+  --warn: #ff8a80;
+  --blue: #9ab4ff;
+  --blue-deep: #9ab4ff;
+  --l-instance: #9ab4ff;
+  --l-model: #ff9ad8;
+  --c-jump: #9ab4ff;
+
+  --ik-w: #e6e6e6;
+  --ik-g: #b0b0b6;
+  --ik-G: #6b6b72;
+  --ik-n: #9ab4ff;
+  --ik-b: #9ab4ff;
+  --ik-t: #5fc7d9;
+  --ik-r: #ff8a80;
+  --ik-R: #ff5a5a;
+
+  background: color-mix(in srgb, var(--area) 18%, #141416);
+}
+/* The desk by night: a dark tint of its colour, so what sits on it (the name, the rail's links) is
+   light again. */
+html[data-theme="dark"] .fn .fn-desk {
+  background: color-mix(in srgb, var(--area) 18%, #141416);
+  --n-fg: var(--n-text);
+  --c-ink: var(--n-text);
+  --p-white: var(--n-text);
+  --page-ink: var(--n-text);
+}
+html[data-theme="dark"] .fb.fn :focus-visible { outline-color: #9ab4ff; }
+html[data-theme="dark"] { background: #141416; }
+
+/* The rail's theme button. */
+.fn-theme { min-width: 0; }
+
+/* A tutor's code, inline and in blocks, on the stationery's paper in either mode (frontend A's
+   dark tiles, #16181b, carried black text on black here). */
+.fn .tutor .stext.md :not(pre) > code { background: var(--n-shade); color: var(--n-fg); border: 1px solid var(--n-line); }
+.fn .tutor .stext.md pre { background: var(--n-white); color: var(--n-fg); border: var(--n-b2); }
+.fn .tutor .stext.md pre code { background: none; border: 0; color: inherit; }
+
+/* --------------------------------------------------------------------------- the sheet's own width */
+
+/* The sheet answers to its own width, not only the window's: with the machine open it is narrower
+   than the window says, and a page laid out for the window overflows (the audit, C6). */
+.fn-sheet { container: sheet / inline-size; }
+@container sheet (max-width: 1040px) {
+  .fn-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .fn-head { grid-template-columns: minmax(0, 1fr); }
+  .fn-tally { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 14px; }
+  .fn-head-acts { grid-column: 1; grid-row: auto; }
+}
+
+/* --------------------------------------------------------------------------- the badge */
+
+/* Morphe, a small chip in the desk's corner, not a tile over the sheet's text (the audit, C4): its
+   name shows when pointed at or open. */
+.fn .fb-sing { right: 6px; bottom: 6px; }
+.fn .fb-morphe-pic { width: 36px; height: 24px; }
+.fn .fb-sing .fb-sing-name { display: none; }
+.fn .fb-sing:is(:hover, :focus-visible, .open) .fb-sing-name { display: block; }
+.fn .fb-c.fb-sing-panel { right: 6px; bottom: 70px; }
+/* Its picture is a canvas sized in code, so the chip is the whole button drawn at under half size,
+   anchored in the desk's corner margin, clear of the sheet's text and scrollbar. */
+.fn-desk .fb-sing { right: 0 !important; bottom: 0 !important; transform: scale(0.28); transform-origin: 100% 100%; }
+.fn-desk .fb-sing:is(:hover, :focus-visible) { transform: scale(0.6); }
+
+/* A stage tab not open yet sits on the title band's colour: its text is the text on a colour. */
+.fn .fb-dial-ch.off { color: var(--n-on); }
+
+/* --------------------------------------------------------------------------- radios and checkboxes */
+
+/* Drawn the neobrutalism.dev way, everywhere (the audit, C2): off is an empty box with a black
+   stroke and a small hard shadow; on is filled with the area's colour, a checkbox with a black tick
+   and a radio with a black dot. They read the right way round in both modes. A page that draws its
+   own (the Tutor's, the Sandbox's) is more specific and wins. */
+.fn input:is([type="checkbox"], [type="radio"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
+  border: 2px solid var(--n-line);
+  background: var(--n-white);
+  box-shadow: 2px 2px 0 0 var(--n-line);
+  cursor: pointer;
+}
+.fn input[type="radio"] { border-radius: 50% !important; }
+.fn input:is([type="checkbox"], [type="radio"]):checked { background: var(--area); }
+.fn input[type="checkbox"]:checked::before { content: ""; width: 9px; height: 5px; margin-top: -3px; border: solid var(--n-on); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.fn input[type="radio"]:checked::before { content: ""; width: 6px; height: 6px; border-radius: 50% !important; background: var(--n-on); }
+.fn input:is([type="checkbox"], [type="radio"]):disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.fn input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 3px solid var(--ring, #1d3fd8); outline-offset: 2px; }
+html[data-theme="dark"] .fn input:is([type="checkbox"], [type="radio"]) { border-color: var(--n-dim); }
+
+/* Discover's Lean grows with what it shows instead of a 160px peephole (the audit, 7). */
+.fn .fb-cr-page .fb-cr-lean.is-peek { max-height: 60vh; }
+
+/* Settings (the audit, 8): the font rows in three fixed columns (job, face, sample), so the choices
+   line up; its buttons in the stationery's language; its choices as pressed cards. */
+.fn .fbs-fonts { border: var(--n-b); background: var(--n-white); }
+.fn .fbs-fonts .cf-row { display: grid !important; grid-template-columns: minmax(200px, 300px) 260px minmax(0, 1fr); align-items: start; gap: 18px; border-top: var(--n-b2); }
+.fn .fbs-fonts .cf-row:first-child { border-top: 0; }
+.fn .fbs-fonts .cf-role b { font: 700 15px var(--font-display); color: var(--n-fg); }
+.fn .fbs-fonts .cf-role small, .fn .fbs-fonts .cf-pick small { color: var(--n-dim); }
+.fn .fbs-acts { display: flex; gap: 10px; margin-top: 12px; }
+.fn .fbs-acts button { padding: 8px 14px; border: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); font: 700 14px var(--font-display); cursor: pointer; }
+.fn .fbs-acts button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 0 var(--n-line); }
+.fn .fbs-acts button:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+.fn .fbs-screen { border: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); }
+.fn .fbs-screen b { font: 700 16px var(--font-display); color: var(--n-fg); }
+.fn .fbs-screen.on { background: var(--area); color: var(--n-on); box-shadow: none; transform: translate(2px, 2px); }
+.fn .fbs-screen.on b, .fn .fbs-screen.on span { color: var(--n-on); }
+.fn .fbs-screen.on b::before { content: none; }
+
+/* The classroom's player (components/n/ClassroomPlayer.tsx): the scenes beside the slide, the slide a light
+   page in both themes (its drawings are ink on white), the narration under it, the controls under that. */
+.fn .fn-cp { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; outline: none; }
+.fn .fn-cp-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 72vh; overflow: auto; }
+.fn .fn-cp-list button { width: 100%; display: flex; gap: 8px; text-align: left; padding: 6px 8px; border: 2px solid transparent; background: none; color: var(--n-fg); font: 500 13px/1.3 var(--font-sans); cursor: pointer; }
+.fn .fn-cp-list button small { color: var(--n-dim); min-width: 1.6em; font-family: var(--font-mono); }
+.fn .fn-cp-list button:hover { background: var(--n-shade); }
+.fn .fn-cp-list button[aria-current="true"] { border: var(--n-b2); background: var(--n-yellow); color: #000; box-shadow: var(--n-s1); }
+.fn .fn-cp-list button[aria-current="true"] small { color: #000; }
+.fn .fn-cp-stage { display: grid; gap: 12px; min-width: 0; }
+/* The slide is a light page in both themes: the theme's colours are its light ones inside it, so
+   nothing the app styles from them (code, tables, captions) turns pale on it in dark mode. */
+.fn .fn-cp-slide { --n-text: #111111; --n-fg: #111111; --n-on: #000000; --n-line: #000000; --n-paper: #fffdf5;
+  --n-white: #ffffff; --n-shade: #f3eedf; --n-shade-2: #e7e0cb; --n-dim: #55504a; color-scheme: light; }
+.fn .fn-cp-slide :is(pre, code, kbd, samp) { color: #111; background-color: #f3eedf; }
+.fn .fn-cp-slide { container-type: inline-size; aspect-ratio: 16 / 9; background: #fffdf5; color: #111; border: var(--n-b); box-shadow: var(--n-s2); padding: 3% 4%; display: flex; flex-direction: column; gap: 2cqw; overflow: hidden; }
+.fn .fn-cp-slide h3 { margin: 0; font: 700 3.4cqw/1.15 var(--font-sans); }
+.fn .fn-cp-parts { flex: 1; min-height: 0; display: grid; gap: calc(1.6cqw * var(--fit, 1)); align-content: start; overflow: hidden; }
+.fn .fn-cp-parts.cols { grid-template-columns: 1fr 1fr; }
+.fn .fn-cp-part { font: 400 calc(2cqw * var(--fit, 1))/1.45 var(--font-sans); padding: .5cqw .8cqw; border: 2px solid transparent; transition: opacity .35s, background .25s, box-shadow .25s; }
+.fn .fn-cp-part.hidden { opacity: 0; }
+.fn .fn-cp-part.lit { background: #fff4c2; border-color: #000; box-shadow: 4px 4px 0 0 var(--n-yellow); }
+.fn .fn-cp-part.side-left { grid-column: 1; } .fn .fn-cp-part.side-right { grid-column: 2; }
+.fn .fn-cp-part ul { margin: 0; padding-left: 1.3em; } .fn .fn-cp-part li { margin: .2em 0; }
+.fn .fn-cp-part table { border-collapse: collapse; font-size: calc(1.8cqw * var(--fit, 1)); }
+.fn .fn-cp-part th, .fn .fn-cp-part td { border: 1.5px solid #000; padding: .25em .6em; text-align: center; }
+.fn .fn-cp-part th { background: #f3eedf; color: #111; font-weight: 700; }
+.fn .fn-cp-part td { color: #111; background: #fff; }
+.fn .fn-cp-part svg { display: block; width: 100%; height: auto; max-height: calc(25cqw * var(--fit, 1)); }
+.fn .fn-cp-part img { display: block; max-width: 100%; max-height: calc(25cqw * var(--fit, 1)); margin: 0 auto; }
+.fn .fn-cp-part figcaption { font-size: calc(1.5cqw * var(--fit, 1)); color: #55504a; text-align: center; }
+.fn .fn-cp-part pre { margin: 0; padding: .6em; font: calc(1.6cqw * var(--fit, 1))/1.4 var(--font-mono); background: #f3eedf; border: 1.5px solid #000; overflow: auto; }
+.fn .fn-cp-part.t-math { text-align: center; font-size: calc(2.4cqw * var(--fit, 1)); }
+.fn .fn-cp-quiz { display: grid; gap: 1.4cqw; overflow: auto; }
+.fn .fn-cp-q p { margin: 0 0 .4em; font: 600 1.9cqw/1.35 var(--font-sans); }
+.fn .fn-cp-opts { display: grid; gap: .5cqw; }
+.fn .fn-cp-opts button { text-align: left; padding: .45em .8em; border: 2px solid #000; background: #fff; color: #111; font: 400 1.75cqw/1.35 var(--font-sans); cursor: pointer; }
+.fn .fn-cp-opts button:hover:not(:disabled) { background: #fff4c2; }
+.fn .fn-cp-opts button.right { background: #c9f0d3; } .fn .fn-cp-opts button.wrong { background: #ffd0d0; }
+.fn .fn-cp-q .fn-cp-why { font: 400 1.6cqw/1.4 var(--font-sans); color: #55504a; margin-top: .4em; }
+.fn .fn-cp-caption { margin: 0; width: 100%; max-width: none; box-sizing: border-box; min-height: 64px; padding: 10px 14px; border: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); font: 400 17px/1.5 var(--font-sans); }
+.fn .fn-cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 14px var(--font-sans); color: var(--n-fg); }
+.fn .fn-cp-bar button, .fn .fn-cp-bar select { padding: 7px 13px; border: var(--n-b2); background: var(--n-white); color: var(--n-fg); box-shadow: var(--n-s1); font: 600 14px var(--font-sans); cursor: pointer; }
+.fn .fn-cp-bar button.primary { background: var(--n-yellow); color: #000; }
+.fn .fn-cp-bar button:disabled { opacity: .45; cursor: default; }
+.fn .fn-cp-bar button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.fn .fn-cp-where { margin-left: auto; color: var(--n-dim); }
+.fn .fn-cp :focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+@media (max-width: 860px) { .fn .fn-cp { grid-template-columns: 1fr; } .fn .fn-cp-list ol { max-height: 180px; } }
+@media (prefers-reduced-motion: reduce) { .fn .fn-cp-part { transition: none; } }
+/* The player in full screen: the slide as large as the screen allows at 16:9, the narration and the
+   controls under it at the same width. */
+.fn .fn-cp-stage.is-full { background: var(--n-paper); padding: 2vh 2vw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; overflow: auto; }
+.fn .fn-cp-stage.is-full > * { width: min(96vw, calc((100vh - 190px) * 16 / 9)); }
+.fn .fn-cp-stage.is-full .fn-cp-caption { font-size: 21px; min-height: 72px; }
+
+/* The North Star (components/n/NorthStar.tsx): a star beside the roadmap's title, and the text it opens. */
+.fn .fn-rm-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.fn .fn-star { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border: var(--n-b2); background: var(--n-yellow);
+  color: #000; box-shadow: var(--n-s1); font: 700 14px var(--font-sans); cursor: pointer; }
+.fn .fn-star svg { width: 20px; height: 20px; fill: #000; }
+.fn .fn-star:hover svg { transform: rotate(-12deg) scale(1.1); }
+.fn .fn-star:active { transform: translate(2px, 2px); box-shadow: none; }
+.fn .fn-star:focus-visible, .fn .fn-star-close:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
+.fn-star-dialog { padding: 0; border: 0; background: none; max-width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+.fn-star-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.fn .fn-star-sheet { position: relative; padding: 34px clamp(20px, 4vw, 48px) 30px; background: var(--n-paper); color: var(--n-fg);
+  border: var(--n-b); box-shadow: var(--n-s3); overflow: auto; max-height: calc(100vh - 48px); }
+.fn .fn-star-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: var(--n-b2); background: var(--n-white);
+  color: var(--n-fg); font: 700 16px var(--font-sans); cursor: pointer; }
+.fn .fn-star-text { font: 400 17px/1.6 var(--font-sans); max-width: 68ch; }
+.fn .fn-star-text h1 { margin: 0 0 4px; font: 800 34px/1.1 var(--font-display, var(--font-sans)); }
+.fn .fn-star-text h3 { margin: 26px 0 8px; font: 700 19px/1.3 var(--font-sans); }
+.fn .fn-star-text h1 + h3 { margin-top: 0; color: var(--n-dim); }
+.fn .fn-star-text p { margin: 0 0 12px; }
+.fn .fn-star-text ul { margin: 0 0 12px; padding-left: 1.2em; }
+.fn .fn-star-text li { margin: 4px 0; }
+.fn .fn-star-text em { display: block; padding: 10px 14px; border-left: 4px solid var(--n-yellow); background: var(--n-shade); font-style: italic; }
+
+/* Adding to a document already cut (components/n/DocumentAdd.tsx), above its structure. */
+.fn .fn-docadd { margin: 16px clamp(12px, 2vw, 28px) 0; padding: 10px 14px; border: var(--n-b2); background: var(--n-white); color: var(--n-fg); }
+.fn .fn-docadd summary { cursor: pointer; font: 700 15px var(--font-sans); }
+.fn .fn-docadd[open] summary { margin-bottom: 8px; }
+.fn .fn-docadd p { margin: 6px 0; }
+.fn .fn-docadd-row { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0; }
+.fn .fn-docadd-row label, .fn .fn-docadd-title { display: grid; gap: 4px; font: 600 13px var(--font-sans); }
+.fn .fn-docadd-title input { max-width: 520px; padding: 6px 8px; border: var(--n-b2); background: var(--n-paper); color: var(--n-fg); font: 400 14px var(--font-sans); }
