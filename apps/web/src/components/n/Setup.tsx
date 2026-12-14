@@ -217,17 +217,18 @@ export function Setup({ sizes }: { sizes: Size[] }) {
           </p>
         ) : s.kaggle.login?.running ? (
           <div className="su-block">
-            <p>
-              <strong>A Kaggle page opened in your browser.</strong> Sign in there and allow access; this page notices by itself.
-            </p>
-            {s.kaggle.login.url && (
-              <p>
-                No page opened?{" "}
-                <a href={s.kaggle.login.url} target="_blank" rel="noreferrer">
+            {s.kaggle.login.url ? (
+              <>
+                <p>
+                  <strong>Sign in on Kaggle&apos;s page and allow access.</strong> It may have opened in your browser already; if not,
+                  open it here. This page notices by itself when you are done.
+                </p>
+                <a className="fn-btn fn-btn-main" href={s.kaggle.login.url} target="_blank" rel="noreferrer">
                   Open Kaggle&apos;s sign-in
                 </a>
-                .
-              </p>
+              </>
+            ) : (
+              <p>Asking Kaggle for a sign-in page…</p>
             )}
           </div>
         ) : (

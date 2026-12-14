@@ -144,13 +144,15 @@ export function startKaggleLogin(): KaggleLogin {
     s.output = "The pipeline's Python environment is missing, so the Kaggle client is too. Run the setup script first.";
     return s;
   }
-  const child = spawn(exe, ["-W", "auth", "login"], {
-    env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
+  // No `-W` here: with it, kaggle 2.2 asks for a login before it will start one, and exits.
+  // Unbuffered, so the sign-in link reaches this page while the client waits for the answer.
+  const child = spawn(exe, ["auth", "login"], {
+    env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1", PYTHONUNBUFFERED: "1" },
     windowsHide: true,
   });
   const take = (d: Buffer) => {
     s.output += d.toString();
-    s.url ??= s.output.match(/https:\/\/\S*kaggle\.com\S+/)?.[0];
+    s.url ??= s.output.match(/https:\/\/\S*kaggle\.com\/api\/v1\/oauth2\/authorize\S+/)?.[0];
     const who = s.output.match(/logged[- ]in (?:to Kaggle )?as \[([^\]]+)\]/i);
     if (who) s.user = who[1];
   };
