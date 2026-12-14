@@ -584,3 +584,13 @@ html[data-theme] .philos .mc, html[data-theme] .philos .mc-inspect {
 .philos .fn-cp-q .fn-cp-why { font-size: calc(1.6 * var(--u)); }
 .philos .fn-cp-part pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .philos .fn-cp-parts.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #3a3a40 transparent; padding-right: 6px; }
+
+/* A sitting's start-over, at the foot of the page (components/philos/views/Sitting.tsx). */
+html[data-theme] .fb.fn.philos .ph-over { margin: 28px 0 12px; padding-top: 14px; border-top: 1px solid var(--ph-hair); }
+html[data-theme] .fb.fn.philos .ph-over-ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+html[data-theme] .fb.fn.philos .ph-over-ask p { flex: 1 1 100%; margin: 0; color: var(--ph-text); max-width: 72ch; }
+
+/* The tutor's pane is a whole window tall in the stationery (`.plan { height: 100dvh }`); in Philos it
+   sits in a room under the head and above the console, so it fills that room instead, or its foot (the
+   unit's keeping, starting over) is cut off where no wheel can reach. */
+html[data-theme] .fb.fn.philos .ph-room > .fb-room-body > .plan { height: 100%; }

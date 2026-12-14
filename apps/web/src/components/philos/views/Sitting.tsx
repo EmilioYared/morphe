@@ -281,6 +281,8 @@ export function Sitting({
   /** The tutor this source's flow chose (`/api/books/<slug>/flow`): which one teaches is the flow's, not this page's. */
   const [tutor, setTutor] = useState<{ flow: string; id: string; about: string; settings?: Record<string, unknown> } | null>(null);
   const [busy, setBusy] = useState<"" | "run" | "say" | "reset" | "again" | "over" | "end">("");
+  /** The start-over at the foot of the page, asked twice: once to show what it does, once to do it. */
+  const [overAsked, setOverAsked] = useState(false);
   /** This unit has a plan of ideas (planned in the Ideas tab): a crux-first sitting with no questions teaches by it. */
   const [planned, setPlanned] = useState(false);
   /** That plan, in the idea strip's shape: shown before the first sitting when it will teach by it. */
@@ -914,6 +916,37 @@ export function Sitting({
           )}
           {/* The unit's keeping, under its latest sitting only. */}
           {!back && <TaughtFromSitting slug={slug} unit={unit} sittings={seqs.length || 1} />}
+
+          {/* Start the unit over, from the foot of the page: every sitting set aside, then taught again
+              the way this source's flow teaches (a classroom, by default). */}
+          <section className="ph-over" aria-label="Start this unit over">
+            {!overAsked ? (
+              <button type="button" className="tap" disabled={!!busy} onClick={() => setOverAsked(true)}>
+                Start this unit over
+              </button>
+            ) : (
+              <div className="ph-over-ask" role="group" aria-label="Confirm starting over">
+                <p>
+                  Set aside this unit&apos;s {seqs.length || 1} sitting{(seqs.length || 1) === 1 ? "" : "s"} and teach it again
+                  {classroom ? " as a classroom" : ""}? They are kept in <code>sittings/_reset</code>; nothing is deleted.
+                </p>
+                <button
+                  type="button"
+                  className="tap sgo"
+                  disabled={!!busy}
+                  onClick={async () => {
+                    await startOver();
+                    setOverAsked(false);
+                  }}
+                >
+                  {busy === "over" ? "Setting aside…" : "Set aside and start over"}
+                </button>
+                <button type="button" className="tap quiet" disabled={!!busy} onClick={() => setOverAsked(false)}>
+                  Keep it
+                </button>
+              </div>
+            )}
+          </section>
           <div ref={tail} />
         </>
       )}
