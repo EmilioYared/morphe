@@ -663,41 +663,41 @@ const PAPER: Flow = {
   ],
 };
 
-/* --------------------------------------------------- a lecture course */
+/* --------------------------------------------------- a hybrid source */
 
 const COURSE: Flow = {
   kind: "course",
-  title: "Several PDFs, in order",
-  from: "a set of PDFs you put in order (lecture decks, chapters, papers)",
+  title: "Hybrid: Markdown, PDFs and folders, in order",
+  from: "Markdown files, PDFs and folders of them, in the order you give (notes, a guide with its figures, lecture decks, papers)",
   to: "lessons with a tutor",
   line:
-    "Several PDFs become one source in the order you give: each converted on Kaggle as a book is, each a chapter, stitched into one book.md. No contents page is needed; the order you set is the structure. From the stitch on it is a book.",
+    "Anything in any order becomes one source: each file a chapter, in the order you give. Markdown is read as it is, the pictures it shows copied beside it; PDFs are converted on Kaggle in one job. Everything is stitched into one book.md, and from the stitch on it is taught as a book is. It replaced the paper, the several PDFs and the document.",
   stages: [
     {
       id: "course:order",
       name: "Order",
       kind: "course",
       n: 1,
-      line: "The PDFs are put in the order you give, before anything is spent.",
-      reads: "a set of PDFs you put in order (lecture decks, chapters, papers)",
-      writes: "course.json: the lectures in order, each with its parts",
+      line: "The files are put in the order you give, before anything is spent.",
+      reads: "Markdown files, PDFs and folders of them, in the order you give (notes, a guide with its figures, lecture decks, papers)",
+      writes: "course.json (kind hybrid): the chapters in order, each a Markdown file or a PDF",
       where: "person",
-      cost: "Nothing: the order is read from the file names and set by hand.",
+      cost: "Nothing.",
       steps: [
-        "Read an order from the file names where they carry one (Lecture 02, Week 4, part 1), and say how much of it was read: all, some or none.",
-        "Keep the order the files were dropped in where the names say nothing.",
-        "Show the list to put right: up and down to move a file, join to make a file a part of the lecture above it.",
-        "Record the order when conversion starts; it is never read from the names again.",
+        "Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybrid.py expand).",
+        "Files chosen in the browser are copied to this machine first, a folder with its own layout, so a Markdown file still finds the pictures beside it.",
+        "Each entry is one chapter, named by its first heading or its file name; drag it, or move it with its arrows, and rename it.",
+        "Making the source records the order; it is never re-read from the names. Its Markdown is read at once (course.prepare_md), every picture it shows on this machine copied beside its chapter; one that is not there becomes a note saying so.",
       ],
       rules: [
-        "**The order is the learner's, not a guess.** A set of files named scan_001.pdf carries no order, and the proposal says so rather than inventing one: a course in the wrong order partitions and teaches cleanly, and nothing downstream can tell.",
-        "**A part is not a chapter.** A deck split in two files is one lecture in two parts, joined inside one chapter.",
+        "**The order is the learner's.** Nothing is sorted after the list is made.",
+        "**A source of Markdown alone needs no Kaggle**: it is stitched when it is made and can be cut and taught at once.",
       ],
       detail: [
-        "A course is the one source whose order is given rather than found: a book's is its binding, a paper's its numbering, a playlist's a position per video. A folder of PDFs has only what the names happen to say, so the order is shown and put right before any GPU time is spent.",
+        "Kept under the course's name inside (library/Courses, course.json), so everything that serves a course (its PDF beside a chapter, its page index) serves a hybrid source too; a Markdown chapter simply has no PDF.",
       ],
-      doors: [{ href: "/new", label: "add several PDFs (choose: Several PDFs, in order)" }],
-      files: ["services/ingest/pipeline/course.py", "apps/web/src/components/CourseIntake.tsx", "apps/web/src/app/api/courses/route.ts"],
+      doors: [{ href: "/new?kind=course", label: "add a hybrid source" }],
+      files: ["services/ingest/pipeline/hybrid.py", "services/ingest/pipeline/course.py", "apps/web/src/components/HybridIntake.tsx", "apps/web/src/app/api/hybrid/route.ts", "apps/web/src/app/api/hybrid/upload/route.ts"],
     },
     {
       id: "course:convert",
@@ -705,7 +705,7 @@ const COURSE: Flow = {
       kind: "course",
       n: 2,
       gate: "convert",
-      line: "Each PDF is converted on Kaggle, one after another, as a book's pages are.",
+      line: "Its PDFs are converted on Kaggle in one job, as a book's pages are; its Markdown is already read.",
       reads: "course.json and the PDFs",
       writes: "one book.md a part, under the course's folder",
       where: "gpu",
@@ -1164,11 +1164,11 @@ const SITE: Flow = {
 
 const DOCUMENT: Flow = {
   kind: "custom",
-  title: "A document",
+  title: "A document (before hybrid)",
   from: "a Markdown file",
   to: "lessons with a tutor",
   line:
-    "Text that is already text: notes, a paper written in Markdown, or this system's own manual given back to it to be taught. Nothing to convert; its headings are its chapters.",
+    "Text that is already text: notes, a paper written in Markdown, or this system's own manual given back to it to be taught. Nothing to convert; its headings are its chapters. New Markdown comes in as a hybrid source; documents made before it, and the manual, still work this way.",
   stages: [
     {
       id: "custom:put-in",

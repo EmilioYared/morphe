@@ -8,7 +8,7 @@
  * a list of a hundred thousand is never sent whole.
  */
 
-export const KIND_NAMES = ["book", "paper", "course", "playlist", "document", "repository", "site"] as const;
+export const KIND_NAMES = ["book", "hybrid", "playlist", "repository", "site"] as const;
 export type Stage = "convert" | "prepare" | "tutor" | "notes";
 export const STAGES: Stage[] = ["convert", "prepare", "tutor", "notes"];
 

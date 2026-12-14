@@ -9,8 +9,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/c/Icon";
 import { useFrontend } from "@/components/FrontendContext";
-import { CourseIntake } from "@/components/CourseIntake";
-import { DocumentIntake } from "@/components/DocumentIntake";
+import { HybridIntake } from "@/components/HybridIntake";
 import { Intake } from "@/components/Intake";
 import { SiteIntake } from "@/components/SiteIntake";
 import { UrlIntake } from "@/components/UrlIntake";
@@ -60,9 +59,9 @@ const COPY: Partial<Record<SourceKind, { label: string; give: string; line: stri
     tabs: [...PDF_TABS.slice(0, 7), "References", "Correspondences"],
   },
   course: {
-    label: "Several PDFs",
-    give: "The PDFs",
-    line: "Lecture slides, chapters or papers, in the order you set. Each PDF becomes a chapter of one source, then it is taught like a book.",
+    label: "Hybrid",
+    give: "Markdown files, PDFs and folders, in your order",
+    line: "Anything in any order: Markdown files (with the pictures they show), PDFs, and folders of both. Each file becomes a chapter, in the order you set. Markdown is read at once; PDFs are converted on Kaggle in one job. Then it is taught like a book.",
     tabs: PDF_TABS,
   },
   playlist: {
@@ -98,19 +97,17 @@ function Form({ kind, prefill }: { kind: SourceKind; prefill?: Prefill }) {
     return <UrlIntake kind={kind} origin={same?.url} title={same?.title} roadmap={prefill?.roadmap} />;
   if (kind === "site") return <SiteIntake url={same?.url} roadmap={prefill?.roadmap} />;
   // Several PDFs in an order you give, each a chapter, each converted on Kaggle (course.py).
-  if (kind === "course") return <CourseIntake />;
-  if (kind === "custom") return <DocumentIntake />;
-  return <Intake only={kind === "paper" ? "paper" : "book"} roadmap={prefill?.roadmap} />;
+  if (kind === "course") return <HybridIntake />;
+  return <Intake only="book" roadmap={prefill?.roadmap} />;
 }
 
 export function NewSource({ kinds: given, prefill }: { kinds: KindChoice[]; prefill?: Prefill }) {
   const philos = useFrontend() === "philos";
-  // A paper is not a flow of its own on the architecture page, but the intake takes one (`/api/sources`,
-  // kind "paper"): offered beside the book, which it differs from only in how its end is found.
-  const kinds: SourceKind[] = given.flatMap((k) => (k.kind === "book" ? ["book", "paper"] : [k.kind]));
-  const [kind, setKind] = useState<SourceKind>(
-    prefill?.kind && kinds.includes(prefill.kind) ? prefill.kind : (kinds[0] ?? "book"),
-  );
+  // A paper, several PDFs and a document are all one kind now: hybrid (Markdown, PDFs and folders in
+  // the order given, `hybrid.py`), kept under the course's name inside. A link asking for either opens it.
+  const kinds: SourceKind[] = given.map((k) => k.kind).filter((k) => k !== "paper" && k !== "custom");
+  const asked = prefill?.kind === "paper" || prefill?.kind === "custom" ? "course" : prefill?.kind;
+  const [kind, setKind] = useState<SourceKind>(asked && kinds.includes(asked) ? asked : (kinds[0] ?? "book"));
   const copy = COPY[kind];
   const title = (k: SourceKind) => COPY[k]?.label ?? given.find((g) => g.kind === k)?.title ?? k;
   return (

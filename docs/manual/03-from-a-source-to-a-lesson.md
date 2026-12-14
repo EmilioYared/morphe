@@ -7,14 +7,21 @@ from Partition on.
 
 ## Getting the text
 
-**A book or paper (a PDF).** A PDF is pictures of pages. *Bound* finds where each chapter starts
+**A book (a PDF).** A PDF is pictures of pages. *Bound* finds where each chapter starts
 from the PDF's outline or its printed table of contents (seconds, free: run it first, it is the
 stage that fails). *Split* cuts the PDF into batches of pages. *Convert* turns the pages into text on
 Kaggle's free GPU with MinerU (hours for a book; it cannot be stopped once started). *Assemble*
 stitches the batches into one `book.md` with a page index, so every line knows its page. The reader
 shows the scan beside the text, page for page.
 
-**A course.** Several PDFs in order, each a lecture, converted the same way and stitched in order.
+**A hybrid.** Anything in any order: Markdown files, PDFs, and folders of both. Add them one after
+another (typed paths, chosen files, a chosen folder, or files dropped); a folder stands for its own
+Markdown and PDFs, by name, numbers read as numbers. Every file is a chapter, and the list is the
+order: drag an entry or move it with its arrows, and rename it. Markdown is read at once, every
+picture it shows copied beside its chapter (one that is not on this machine becomes a note saying
+so). PDFs are converted on Kaggle in one job, as a book's pages are. Then everything is stitched,
+in your order, into one `book.md`. A hybrid of Markdown alone needs no Kaggle and is ready as soon
+as it is made. It replaced the paper, the course of several PDFs and the document.
 
 **A playlist.** Each video's audio is transcribed on Kaggle (with the slides, when there are any),
 and the transcripts are stitched into one text, a lecture a chapter.
@@ -24,7 +31,7 @@ and the transcripts are stitched into one text, a lecture a chapter.
 choose where to start and the units in order, every file placed or skipped with a reason. The plan
 writes a `book.md` and a partition so every later stage works unchanged.
 
-**A document.** Markdown or plain text, given as it is: notes, a paper written in Markdown, or this
+**A document** (made before hybrid). Markdown or plain text, given as it is: notes, or this
 manual. Nothing to convert; its headings are its chapters, and its room opens at Partition. In the
 machine's How it works, **Put it on the shelf** gives the system this manual as a document, so the
 system can teach itself; offered again after the manual changes, it refreshes the document.

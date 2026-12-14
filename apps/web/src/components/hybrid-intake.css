@@ -1,0 +1,35 @@
+/* Adding a hybrid source (HybridIntake.tsx): a drop area, then the chapters as an ordered list. */
+.hyb { display: grid; gap: 12px; }
+.hyb-add { display: grid; gap: 10px; padding: 12px; border: 2px dashed var(--n-line, currentColor); }
+.hyb-add.over { border-style: solid; background: color-mix(in srgb, var(--n-yellow, #ffc83d) 18%, transparent); }
+.hyb-paths { display: grid; gap: 6px; }
+.hyb-paths span, .hyb-title span { font-size: 14px; color: var(--n-dim); }
+.hyb .hyb-paths textarea.field { width: 100%; height: auto; min-height: 5.6em; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; resize: vertical; }
+.hyb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hyb-or { font-size: 13px; color: var(--n-dim); }
+.hyb-busy, .hyb-note { margin: 0; font-size: 14px; color: var(--n-dim); }
+
+.hyb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hyb-item {
+  display: grid; grid-template-columns: auto 2.2em 3.2em minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  padding: 6px 8px; border: var(--n-b2, 2px solid currentColor); background: var(--n-white, transparent); color: var(--n-fg);
+}
+.hyb-item.dragging { opacity: 0.55; }
+.hyb-grip { cursor: grab; color: var(--n-dim); letter-spacing: -2px; user-select: none; }
+.hyb-n { font: 700 15px/1 var(--font-mono); text-align: right; }
+.hyb-type { padding: 2px 0; text-align: center; font: 700 11px/1.4 var(--font-mono); border: 2px solid var(--n-line, currentColor); }
+.hyb-type.pdf { background: var(--n-coral, #ff6b6b); color: #000; }
+.hyb-type.md { background: var(--n-mint, #5ce1c6); color: #000; }
+.hyb-what { display: grid; gap: 2px; min-width: 0; }
+.hyb-what .field { width: 100%; }
+.hyb-what small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--font-mono); color: var(--n-dim); }
+.hyb-acts { display: flex; gap: 4px; }
+.hyb-acts .tap { min-width: 30px; padding: 4px 6px; }
+.hyb-title { display: grid; gap: 6px; max-width: 60ch; }
+.hyb-sum { margin: 0; font-size: 14px; max-width: 76ch; }
+
+@media (max-width: 640px) {
+  .hyb-item { grid-template-columns: 2em 3em minmax(0, 1fr); }
+  .hyb-grip { display: none; }
+  .hyb-acts { grid-column: 1 / -1; justify-content: flex-end; }
+}

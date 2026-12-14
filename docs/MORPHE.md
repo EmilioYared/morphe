@@ -95,9 +95,9 @@ how the system works.
 
 ## Your first source
 
-1. Open **Sources** and press **Add a source**. A source can be a book or paper (a PDF), several
-   PDFs in order (a course), a YouTube playlist, a code repository, or a document (a Markdown or
-   text file, taken as it is).
+1. Open **Sources** and press **Add a source**. A source can be a book (a PDF), a hybrid
+   (Markdown files, PDFs and folders of them, in the order you give), a YouTube playlist or a code
+   repository.
 2. The source opens as a room of its own, its stages along the top as channels. Run them in order;
    each says what it costs before you press it. For a book: Convert (the PDF becomes text, on
    Kaggle), Clean (furniture the pages repeat is hidden), Partition (units of a sitting's length),
@@ -133,14 +133,21 @@ from Partition on.
 
 ## Getting the text
 
-**A book or paper (a PDF).** A PDF is pictures of pages. *Bound* finds where each chapter starts
+**A book (a PDF).** A PDF is pictures of pages. *Bound* finds where each chapter starts
 from the PDF's outline or its printed table of contents (seconds, free: run it first, it is the
 stage that fails). *Split* cuts the PDF into batches of pages. *Convert* turns the pages into text on
 Kaggle's free GPU with MinerU (hours for a book; it cannot be stopped once started). *Assemble*
 stitches the batches into one `book.md` with a page index, so every line knows its page. The reader
 shows the scan beside the text, page for page.
 
-**A course.** Several PDFs in order, each a lecture, converted the same way and stitched in order.
+**A hybrid.** Anything in any order: Markdown files, PDFs, and folders of both. Add them one after
+another (typed paths, chosen files, a chosen folder, or files dropped); a folder stands for its own
+Markdown and PDFs, by name, numbers read as numbers. Every file is a chapter, and the list is the
+order: drag an entry or move it with its arrows, and rename it. Markdown is read at once, every
+picture it shows copied beside its chapter (one that is not on this machine becomes a note saying
+so). PDFs are converted on Kaggle in one job, as a book's pages are. Then everything is stitched,
+in your order, into one `book.md`. A hybrid of Markdown alone needs no Kaggle and is ready as soon
+as it is made. It replaced the paper, the course of several PDFs and the document.
 
 **A playlist.** Each video's audio is transcribed on Kaggle (with the slides, when there are any),
 and the transcripts are stitched into one text, a lecture a chapter.
@@ -150,7 +157,7 @@ and the transcripts are stitched into one text, a lecture a chapter.
 choose where to start and the units in order, every file placed or skipped with a reason. The plan
 writes a `book.md` and a partition so every later stage works unchanged.
 
-**A document.** Markdown or plain text, given as it is: notes, a paper written in Markdown, or this
+**A document** (made before hybrid). Markdown or plain text, given as it is: notes, or this
 manual. Nothing to convert; its headings are its chapters, and its room opens at Partition. In the
 machine's How it works, **Put it on the shelf** gives the system this manual as a document, so the
 system can teach itself; offered again after the manual changes, it refreshes the document.
@@ -806,40 +813,40 @@ The stage counts the runs started from this source's nodes; the page lists only 
 
 Its files: `apps/web/src/app/books/[slug]/page.tsx`, `apps/web/src/components/b/Correspond.tsx`, `services/ingest/pipeline/discover.py`.
 
-# Reference: Several PDFs, in order
+# Reference: Hybrid: Markdown, PDFs and folders, in order
 
-A pipeline, stage by stage, as the code describes it. From a set of PDFs you put in order (lecture decks, chapters, papers) to lessons with a tutor.
+A pipeline, stage by stage, as the code describes it. From Markdown files, PDFs and folders of them, in the order you give (notes, a guide with its figures, lecture decks, papers) to lessons with a tutor.
 
-Several PDFs become one source in the order you give: each converted on Kaggle as a book is, each a chapter, stitched into one book.md. No contents page is needed; the order you set is the structure. From the stitch on it is a book.
+Anything in any order becomes one source: each file a chapter, in the order you give. Markdown is read as it is, the pictures it shows copied beside it; PDFs are converted on Kaggle in one job. Everything is stitched into one book.md, and from the stitch on it is taught as a book is. It replaced the paper, the several PDFs and the document.
 
 ## 1. Order
 
-The PDFs are put in the order you give, before anything is spent.
+The files are put in the order you give, before anything is spent.
 
-- **Reads:** a set of PDFs you put in order (lecture decks, chapters, papers)
-- **Writes:** course.json: the lectures in order, each with its parts
+- **Reads:** Markdown files, PDFs and folders of them, in the order you give (notes, a guide with its figures, lecture decks, papers)
+- **Writes:** course.json (kind hybrid): the chapters in order, each a Markdown file or a PDF
 - **Runs:** with a person
-- **Costs:** Nothing: the order is read from the file names and set by hand.
+- **Costs:** Nothing.
 
 What it does:
 
-1. Read an order from the file names where they carry one (Lecture 02, Week 4, part 1), and say how much of it was read: all, some or none.
-2. Keep the order the files were dropped in where the names say nothing.
-3. Show the list to put right: up and down to move a file, join to make a file a part of the lecture above it.
-4. Record the order when conversion starts; it is never read from the names again.
+1. Whatever is added goes at the end of the list: a typed path, chosen files, a chosen folder or dropped files. A folder stands for its own Markdown and PDF files, by their paths inside it, numbers read as numbers (hybrid.py expand).
+2. Files chosen in the browser are copied to this machine first, a folder with its own layout, so a Markdown file still finds the pictures beside it.
+3. Each entry is one chapter, named by its first heading or its file name; drag it, or move it with its arrows, and rename it.
+4. Making the source records the order; it is never re-read from the names. Its Markdown is read at once (course.prepare_md), every picture it shows on this machine copied beside its chapter; one that is not there becomes a note saying so.
 
 Its rules:
 
-- **The order is the learner's, not a guess.** A set of files named scan_001.pdf carries no order, and the proposal says so rather than inventing one: a course in the wrong order partitions and teaches cleanly, and nothing downstream can tell.
-- **A part is not a chapter.** A deck split in two files is one lecture in two parts, joined inside one chapter.
+- **The order is the learner's.** Nothing is sorted after the list is made.
+- **A source of Markdown alone needs no Kaggle**: it is stitched when it is made and can be cut and taught at once.
 
-A course is the one source whose order is given rather than found: a book's is its binding, a paper's its numbering, a playlist's a position per video. A folder of PDFs has only what the names happen to say, so the order is shown and put right before any GPU time is spent.
+Kept under the course's name inside (library/Courses, course.json), so everything that serves a course (its PDF beside a chapter, its page index) serves a hybrid source too; a Markdown chapter simply has no PDF.
 
-Its files: `services/ingest/pipeline/course.py`, `apps/web/src/components/CourseIntake.tsx`, `apps/web/src/app/api/courses/route.ts`.
+Its files: `services/ingest/pipeline/hybrid.py`, `services/ingest/pipeline/course.py`, `apps/web/src/components/HybridIntake.tsx`, `apps/web/src/app/api/hybrid/route.ts`, `apps/web/src/app/api/hybrid/upload/route.ts`.
 
 ## 2. Convert
 
-Each PDF is converted on Kaggle, one after another, as a book's pages are.
+Its PDFs are converted on Kaggle in one job, as a book's pages are; its Markdown is already read.
 
 - **Reads:** course.json and the PDFs
 - **Writes:** one book.md a part, under the course's folder
@@ -1564,11 +1571,11 @@ The stage counts the runs started from this source's nodes; the page lists only 
 
 Its files: `apps/web/src/app/books/[slug]/page.tsx`, `apps/web/src/components/b/Correspond.tsx`, `services/ingest/pipeline/discover.py`.
 
-# Reference: A document
+# Reference: A document (before hybrid)
 
 A pipeline, stage by stage, as the code describes it. From a Markdown file to lessons with a tutor.
 
-Text that is already text: notes, a paper written in Markdown, or this system's own manual given back to it to be taught. Nothing to convert; its headings are its chapters.
+Text that is already text: notes, a paper written in Markdown, or this system's own manual given back to it to be taught. Nothing to convert; its headings are its chapters. New Markdown comes in as a hybrid source; documents made before it, and the manual, still work this way.
 
 ## 1. Put in
 
@@ -2178,29 +2185,28 @@ Its files: `services/ingest/pipeline/discover.py`, `services/ingest/pipeline/exp
 
 ## 9. The frontends
 
-One app is used: the stationery, MORPHE. Earlier frontends are kept on their own branches over the same pipeline and files.
+Two frontends draw the same app, chosen in Settings: the stationery (MORPHE's neo-brutalist sheet on a desk, light or dark) and Philos (the whole window, dark, driven from a console).
 
-- **Reads:** the same files and the same pipeline scripts
-- **Writes:** nothing of their own: what a frontend writes, the others read
+- **Reads:** the same files and the same pipeline scripts; which one this browser chose, from a cookie
+- **Writes:** nothing of their own: what one frontend writes, the other reads; the choice itself in the cookie `morphe.frontend`
 - **Runs:** on this machine
 - **Costs:** Nothing.
 
 What it does:
 
-1. The app is the notebook (branch `frontend-notebook`, worktree KW-notebook, port 3141): the stationery in neo-brutalism, black ink on paper, one stroke, hard shadows and square corners, light and dark. The areas are a binder's tabs along the left; the desk behind the sheet takes the colour of the area you are in.
-2. It reads the main checkout's data through `KE_ROOT`: the library, the tutor's state, what was taught, the graph.
-3. A source is one room at `/books/<slug>`, its stages channels chosen with `?ch=`.
-4. The pipeline and the tutor's config are made on the `backend` branch first and copied into the app's checkout, never merged.
-5. Earlier frontends (A's plain views, B's night channel, C's Dreamware desktop, D in Rust, E to K) stay on their branches as they were; the notebook still mounts some of A's, B's and C's working components, restyled.
+1. The root layout reads the choice (`lib/frontend.ts`) and mounts that frontend's shell, the stationery's binder rail (`NShell`) or Philos's frame and console (`PhilosShell`), with its stylesheet scoped to it.
+2. Pages Philos draws differently choose by it too: the home page, a source's room (`components/philos/views/`, with Philos's own Tutor and sitting) and Settings; every other page is shared and simply recoloured.
+3. Settings > Frontend shows both, each as a small drawing of itself; choosing one sets the cookie (`/api/frontend`) and redraws the app. Philos's console has `stationery` to switch back.
+4. A source is one room at `/books/<slug>` in both; in Philos it opens on an overview and its stages are four: Convert, Prepare, Tutor, Notes.
 
 Its rules:
 
-- One app takes the backend's changes; the others are not updated.
-- A new look is tried on a branch of its own, never in the app first.
+- Switching never moves data: sources, sittings, notes and settings are the same in both.
+- A control one frontend draws in its own way (Philos's console for the original, start over, raw) is still reachable in the other.
 
-Frontends were explored side by side to find how the system should feel; the stationery was kept.
+Frontends were explored side by side to find how the system should feel; the stationery and Philos were kept.
 
-Its files: `apps/web/src/components/n/NShell.tsx`, `apps/web/src/app/n.css`, `apps/web/src/components/c/`.
+Its files: `apps/web/src/lib/frontend.ts`, `apps/web/src/lib/frontends.ts`, `apps/web/src/components/FrontendSwitch.tsx`, `apps/web/src/components/n/NShell.tsx`, `apps/web/src/components/philos/PhilosShell.tsx`, `apps/web/src/app/n.css`, `apps/web/src/app/philos.css`.
 
 ## 10. Cards
 

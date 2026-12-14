@@ -1,9 +1,9 @@
 # MORPHE
 
-A learning system that runs on your own machine. Give it a book, a paper, a course, a playlist, a
-code repository or a folder of notes. It converts the source to text and cuts it into units. Then
-it teaches each unit as a classroom: narrated slides, with quizzes between the ideas, checked to
-cover every sentence of the unit. What you learn is kept as notes, cards and, for mathematics,
+A learning system that runs on your own machine. Give it a book, a playlist, a code repository, or
+a hybrid: Markdown files, PDFs and folders of them, in whatever order you give. It converts the
+source to text and cuts it into units. Then it teaches each unit as a classroom: narrated slides,
+with quizzes between the ideas, checked to cover every sentence of the unit. What you learn is kept as notes, cards and, for mathematics,
 statements checked in Lean or Agda.
 
 Everything runs on a local model (Qwen 3.5 through Ollama). **No API key is needed anywhere.**
@@ -94,8 +94,8 @@ Your sources, sittings and settings are the same in both.
 
 | To | You need |
 |---|---|
-| add Markdown, text, a website or a code repository, and be taught it | Qwen |
-| add a PDF (book, paper, several as a course) | Qwen and Kaggle |
+| add a hybrid of Markdown only, a website or a code repository, and be taught it | Qwen |
+| add a book, or a hybrid with PDFs in it | Qwen and Kaggle |
 | add a YouTube playlist | Qwen (captions), or Kaggle (transcription when there are none) |
 | check what was taught in Lean | Lean 4 via [elan](https://github.com/leanprover/elan), then `lake build` in `services/formal` (see its README); `KE_ELAN_HOME` if elan is not on PATH |
 | check it in Cubical Agda | Agda 2.8 with the cubical library; `KE_AGDA`, `KE_AGDA_DIR` |

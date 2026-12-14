@@ -43,9 +43,9 @@ how the system works.
 
 ## Your first source
 
-1. Open **Sources** and press **Add a source**. A source can be a book or paper (a PDF), several
-   PDFs in order (a course), a YouTube playlist, a code repository, or a document (a Markdown or
-   text file, taken as it is).
+1. Open **Sources** and press **Add a source**. A source can be a book (a PDF), a hybrid
+   (Markdown files, PDFs and folders of them, in the order you give), a YouTube playlist or a code
+   repository.
 2. The source opens as a room of its own, its stages along the top as channels. Run them in order;
    each says what it costs before you press it. For a book: Convert (the PDF becomes text, on
    Kaggle), Clean (furniture the pages repeat is hidden), Partition (units of a sitting's length),

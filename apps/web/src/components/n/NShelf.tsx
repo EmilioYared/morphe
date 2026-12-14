@@ -20,7 +20,9 @@ import type { KindChoice } from "@/components/c/NewSource";
 import type { ShelfSource } from "@/lib/shelf";
 
 /** A kind's name on the shelf, where its name in the code is not the word for it. */
-const SAY: Record<string, string> = { custom: "document" };
+// A paper, several PDFs and a document are one kind to the learner now: hybrid (`hybrid.py`).
+const SAY: Record<string, string> = { custom: "hybrid", course: "hybrid", paper: "hybrid" };
+const group = (k: string) => SAY[k] ?? k;
 
 const NewSource = dynamic(() => import("@/components/c/NewSource").then((m) => m.NewSource), {
   ssr: false,
@@ -30,12 +32,12 @@ const NewSource = dynamic(() => import("@/components/c/NewSource").then((m) => m
 /** A source's kind, as the icon that stands for it. */
 const ICON: Record<string, string> = {
   book: "book",
-  paper: "notepad",
+  paper: "course",
   course: "course",
   playlist: "playlist",
   codebase: "codebase",
   site: "files",
-  custom: "group",
+  custom: "course",
 };
 
 /** What a card says to do next: the first stage not done, and whether it can be run. */
@@ -260,14 +262,14 @@ export function NShelf({
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const s of sources) m.set(s.kind, (m.get(s.kind) ?? 0) + 1);
+    for (const s of sources) m.set(group(s.kind), (m.get(group(s.kind)) ?? 0) + 1);
     return [...m.entries()];
   }, [sources]);
 
   const found = useMemo(() => {
     const k = q.trim().toLowerCase();
     return sources.filter(
-      (s) => (!kind || s.kind === kind) && (!k || `${s.title} ${s.slug} ${s.kind} ${SAY[s.kind] ?? ""}`.toLowerCase().includes(k)),
+      (s) => (!kind || group(s.kind) === kind) && (!k || `${s.title} ${s.slug} ${s.kind} ${SAY[s.kind] ?? ""}`.toLowerCase().includes(k)),
     );
   }, [q, kind, sources]);
 

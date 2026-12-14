@@ -763,16 +763,16 @@ const src = (slug: string, title: string, kind: string, stages: [boolean, boolea
   indexed({ slug, title, kind, stages, last });
 const shelf = prepareIndex([
   src("a", "Intro to homotopy type theory", "book", [true, true, true, false], 3),
-  src("b", "Homotopy groups of spheres", "paper", [true, false, false, false]),
+  src("b", "Homotopy groups of spheres", "hybrid", [true, false, false, false]),
   src("c", "Deep learning", "book", [true, true, true, true], 9),
   src("d", "Essence of linear algebra", "playlist", [true, true, false, false]),
-  src("e", "The homotopy hypothesis", "paper", [true, true, true, false], 1),
+  src("e", "The homotopy hypothesis", "hybrid", [true, true, true, false], 1),
 ]);
 
 test("a query is words and filters: a kind on its own or as kind:, a stage as stage:", () => {
-  assert.deepEqual(parseQuery("paper homotopy"), { words: ["homotopy"], kind: "paper", stage: "" });
+  assert.deepEqual(parseQuery("hybrid homotopy"), { words: ["homotopy"], kind: "hybrid", stage: "" });
   assert.deepEqual(parseQuery("kind:book stage:notes deep"), { words: ["deep"], kind: "book", stage: "notes" });
-  assert.deepEqual(parseQuery("book paper"), { words: ["paper"], kind: "book", stage: "" }, "only the first kind filters");
+  assert.deepEqual(parseQuery("book hybrid"), { words: ["hybrid"], kind: "book", stage: "" }, "only the first kind filters");
 });
 
 test("every word must be in the title, and a word at the start ranks first", () => {
@@ -784,9 +784,9 @@ test("every word must be in the title, and a word at the start ranks first", () 
 });
 
 test("kind counts are over the matches before the kind filter, so each chip shows what it would give", () => {
-  const r = searchSources(shelf, { q: "homotopy", kind: "paper" });
+  const r = searchSources(shelf, { q: "homotopy", kind: "hybrid" });
   assert.equal(r.total, 2);
-  assert.deepEqual(r.kinds, { book: 1, paper: 2 });
+  assert.deepEqual(r.kinds, { book: 1, hybrid: 2 });
 });
 
 test("stages filter: new is never sat, started is sat, a stage name is reached", () => {

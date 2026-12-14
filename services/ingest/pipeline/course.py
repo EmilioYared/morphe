@@ -396,6 +396,7 @@ def stitch(course_dir, slug: str = "") -> dict:
     following its chapter.
     """
     root = Path(course_dir)
+    prepare_md(root)
     rec = load(root)
     name = slug or root.name
     prefix = "%s/parts/" % root.name
@@ -414,7 +415,7 @@ def stitch(course_dir, slug: str = "") -> dict:
             md_path = d / "book.md"
             if not md_path.exists():
                 missing.append("%s part %s (%s)"
-                               % (lec["label"], p["part"], Path(p["pdf"]).name))
+                               % (lec["label"], p["part"], _source_name(p)))
                 continue
             raw = md_path.read_text(encoding="utf-8")
             n_pages = _pages(raw)
@@ -448,7 +449,7 @@ def stitch(course_dir, slug: str = "") -> dict:
         for k, (body, amap, d, _n, p) in enumerate(bodies):
             out.append("<!-- ke:part %s -->" % json.dumps(
                 {"lecture": lec["n"], "part": p.get("part", k + 1),
-                 "title": p.get("title", ""), "pdf": Path(p.get("pdf", "")).name},
+                 "title": p.get("title", ""), **({"md": Path(p["md"]).name} if p.get("md") else {"pdf": Path(p.get("pdf", "")).name})},
                 ensure_ascii=False))
             out.append("")
             at = len(out)          # lines already written before this body
@@ -474,7 +475,7 @@ def stitch(course_dir, slug: str = "") -> dict:
         "---",
         'book: "%s"' % name,
         'title: "%s"' % rec["title"],
-        'kind: "course"',
+        'kind: "%s"' % rec.get("kind", "course"),
         "lectures: %d" % len(chapters),
         "pages: %d" % pages,
         "chapters: %d" % len(chapters),
@@ -512,6 +513,111 @@ def stitch(course_dir, slug: str = "") -> dict:
             "words": words, "pages": pages, "index": str(index_path),
             "indexed": len(index), "unindexed": unindexed,
             "lectures": len(chapters), "expected": len(rec["lectures"])}
+
+
+
+# ------------------------------------------------------------------ Markdown parts (a hybrid source)
+
+#: Markdown a part may be, read as it is rather than converted.
+MD_SUFFIXES = (".md", ".markdown", ".txt")
+IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")
+#: `![alt](target)` and `<img src="target">`, the two ways Markdown shows a picture.
+MD_IMAGE = re.compile(r'(!\[([^\]]*)\]\()(<?)([^)>]+?)(>?)((?:\s+"[^"]*")?\))')
+HTML_IMAGE = re.compile(r'<img\b[^>]*?\bsrc="([^"]+)"[^>]*>', re.I)
+HTML_ALT = re.compile(r'\balt="([^"]*)"', re.I)
+FIRST_H1 = re.compile(r"\s*#\s+(.+?)\s*\n")
+
+
+def _source_name(p: dict) -> str:
+    return Path(p.get("md") or p.get("pdf") or "?").name
+
+
+def _md_part(md_path: Path, d: Path, title: str) -> dict:
+    """One Markdown file as a part: its text in `d/book.md`, and every picture it shows that is on this
+    machine copied into `d/images/`, linked the way a converted PDF links its figures (`<part>/images/x`),
+    so `stitch` re-roots both alike. An HTML `<img>` becomes a Markdown image, the one form the reader
+    draws and `stitch` re-roots. A picture on the web is left as written; one that is not on this machine
+    becomes a note saying so (a link left pointing nowhere would be re-rooted into nonsense), and is
+    named in `missing_images`."""
+    import shutil
+    from urllib.parse import unquote
+
+    text = md_path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    text = FRONT.sub("", text, count=1)
+    # The chapter heading is the part's title; the file's own first `# Title` saying the same is dropped.
+    first = FIRST_H1.match(text)
+    if first and first.group(1).strip().lower() == title.strip().lower():
+        text = text[first.end():]
+    images = d / "images"
+    names: dict = {}
+    missing: list = []
+
+    def keep(target: str):
+        """The picture's new link; None for one on the web; "" for one that is not here."""
+        target = target.strip()
+        if re.match(r"^(https?:|data:|mailto:|#)", target):
+            return None
+        src = (md_path.parent / unquote(target)).resolve()
+        if not src.is_file() or src.suffix.lower() not in IMAGE_SUFFIXES:
+            missing.append(target)
+            return ""
+        if src not in names:
+            name = re.sub(r"[^\w.-]+", "_", src.name)
+            while name in names.values():
+                name = "%d_%s" % (len(names), name)
+            images.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, images / name)
+            names[src] = name
+        return "%s/images/%s" % (d.name, names[src])
+
+    def gone(target: str) -> str:
+        return "*(image not found: %s)*" % target.strip()
+
+    def md_one(m: "re.Match") -> str:
+        head, _alt, _lt, target, _gt, tail = m.groups()
+        new = keep(target)
+        if new is None:
+            return m.group(0)
+        return gone(target) if not new else "%s<%s>%s" % (head, new, tail)
+
+    def html_one(m: "re.Match") -> str:
+        new = keep(m.group(1))
+        if new is None:
+            return m.group(0)
+        alt = HTML_ALT.search(m.group(0))
+        return gone(m.group(1)) if not new else "![%s](<%s>)" % (alt.group(1) if alt else "", new)
+
+    text = HTML_IMAGE.sub(html_one, MD_IMAGE.sub(md_one, text))
+    d.mkdir(parents=True, exist_ok=True)
+    head = ["---", 'book: "%s"' % d.name, "title: %s" % json.dumps(title, ensure_ascii=False),
+            "pages: 0", "from: %s" % json.dumps(str(md_path), ensure_ascii=False), "---", ""]
+    (d / "book.md").write_text("\n".join(head) + text.strip() + "\n", encoding="utf-8", newline="")
+    return {"images": len(names), "missing_images": missing}
+
+
+def prepare_md(course_dir) -> dict:
+    """Read every Markdown part not yet read. Nothing leaves the machine and nothing waits on a GPU:
+    a hybrid source made only of Markdown is ready as soon as this and `stitch` have run. A part whose
+    file is gone is named in `missing` and its chapter waits, as an unconverted PDF's does."""
+    root = Path(course_dir)
+    rec = load(root)
+    done, missing, images = 0, [], {}
+    for lec in rec["lectures"]:
+        for p in lec["parts"]:
+            if not p.get("md"):
+                continue
+            d = part_dir(root, lec["n"], p["part"])
+            if (d / "book.md").exists():
+                continue
+            src = Path(p["md"])
+            if not src.is_file():
+                missing.append(str(src))
+                continue
+            got = _md_part(src, d, lec.get("label") or src.stem)
+            done += 1
+            if got["missing_images"]:
+                images[src.name] = got["missing_images"]
+    return {"read": done, "missing": missing, "missing_images": images}
 
 
 # ------------------------------------------------------------------ one job for many PDFs
@@ -583,7 +689,7 @@ def convert_merged(course_dir, backend: str = "vlm-engine") -> dict:
     root = Path(course_dir)
     rec = load(root)
     todo = [(lec, p) for lec in rec["lectures"] for p in lec["parts"]
-            if not (part_dir(root, lec["n"], p["part"]) / "book.md").exists() and Path(p["pdf"]).exists()]
+            if p.get("pdf") and not (part_dir(root, lec["n"], p["part"]) / "book.md").exists() and Path(p["pdf"]).exists()]
     if len(todo) < 2:
         return {"merged": 0, "parts": []}
     work = root / "parts" / MERGED_DIR
@@ -621,6 +727,7 @@ def convert(course_dir, backend: str = "vlm-engine", merged: bool = True) -> dic
     import sys as _sys
 
     root = Path(course_dir)
+    prepare_md(root)
     if merged:
         # One job for everything left; what it did not deliver falls through to a job a part below.
         convert_merged(root, backend)
@@ -634,6 +741,11 @@ def convert(course_dir, backend: str = "vlm-engine", merged: bool = True) -> dic
             d = part_dir(root, lec["n"], p["part"])
             if (d / "book.md").exists():
                 skipped += 1
+                continue
+            if p.get("md"):
+                # Markdown is read here, not converted: `prepare_md` above wrote it if it could.
+                failed += 1
+                errors.append("%s: could not be read" % _source_name(p))
                 continue
             pdf = Path(p["pdf"])
             if not pdf.exists():

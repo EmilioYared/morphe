@@ -19,7 +19,7 @@ export default async function BNew({ searchParams }: { searchParams: Promise<Rec
   const from = map?.tracks.flatMap((t) => t.phases.flatMap((p) => p.items)).find((r) => r.id === prefill.roadmap);
   return (
     <main className="fb-page fb-chan">
-      <NHead title="Add a source" line={"A book, a paper, several PDFs in order, a YouTube playlist, a code repository or a document."} />
+      <NHead title="Add a source" line={"A book, a hybrid of Markdown, PDFs and folders in your order, a YouTube playlist or a code repository."} />
       <div className="fb-c">
         {from && (
           <div className="fb-from-roadmap nsrc-card">

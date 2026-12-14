@@ -3,7 +3,7 @@
  * them (a guide written as chapters). A folder's `.md`/`.txt` files are joined in the order of their names,
  * numbers read as numbers, and the images they show are brought along: each link that points inside the
  * folder becomes `<FIGS>/<name>`, which the server turns into the source's own `figs/` folder.
- * Used by the intake (components/DocumentIntake.tsx) and by adding to a document (DocumentAdd.tsx).
+ * Used by adding to a document (components/n/DocumentAdd.tsx); a new source of Markdown is a hybrid one (HybridIntake.tsx).
  */
 
 const TEXT = /\.(md|markdown|txt)$/i;

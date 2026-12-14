@@ -11,7 +11,7 @@ import { listSources, type Source } from "@/lib/sources";
 import { prepareIndex, indexed, searchSources, STAGES, type IndexedSource, type SourceIndex } from "@/lib/sourcesearch";
 import { bookSlug, stateDir } from "@/lib/state";
 
-const KIND: Record<string, string> = { custom: "document", codebase: "repository" };
+const KIND: Record<string, string> = { custom: "hybrid", course: "hybrid", paper: "hybrid", codebase: "repository" };
 export const kindName = (k: string) => KIND[k] ?? k;
 
 /**

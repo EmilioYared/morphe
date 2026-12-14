@@ -413,7 +413,7 @@ async function Room({
           Sources
         </Link>
         <div className="fb-room-title">
-          <span className="fb-kicker">{book.kind === "custom" ? "document" : book.kind}</span>
+          <span className="fb-kicker">{book.kind === "custom" || book.kind === "course" || book.kind === "paper" ? "hybrid" : book.kind}</span>
           <h1>{book.title}</h1>
         </div>
         {flow && <FlowPick slug={slug} flow={flow.flow} own={flow.own} flows={flow.flows} />}

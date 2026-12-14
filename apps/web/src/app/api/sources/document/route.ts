@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     title?: string;
     text?: string;
     manual?: boolean;
-    /** A folder put in (components/DocumentIntake.tsx): the images its chapters show, base64, each linked
+    /** A folder added to a document (components/n/DocumentAdd.tsx): the images its chapters show, base64, each linked
      *  in the text as `<FIGS>/<name>`, which becomes this source's own `figs/` folder. */
     figures?: { name?: string; data?: string }[];
   } | null;

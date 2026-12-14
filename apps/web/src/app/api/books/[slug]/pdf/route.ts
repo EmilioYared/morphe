@@ -41,6 +41,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   }
 
   const size = (await stat(file)).size;
+  // Asked only whether there is one (the reader, before it opens a hybrid source's chapter): no bytes.
+  if (req.method === "HEAD") {
+    return new NextResponse(null, { headers: { "content-type": "application/pdf", "content-length": String(size) } });
+  }
   const stream = createReadStream(file) as unknown as ReadableStream;
   return new NextResponse(stream, {
     headers: {
@@ -53,4 +57,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       "cache-control": "private, max-age=3600",
     },
   });
+}
+
+/** Whether this chapter has a PDF, without sending it. */
+export async function HEAD(req: Request, ctx: { params: Promise<{ slug: string }> }) {
+  return GET(req, ctx);
 }

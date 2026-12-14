@@ -1179,7 +1179,7 @@ function Paper({
   const open = useRef<PDFDocumentLoadingTask | null>(null);
   const job = useRef<RenderTask | null>(null);
   const [room, setRoom] = useState({ w: 0, h: 0 });
-  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "failed" | "none">("loading");
   const [why, setWhy] = useState("");
   // Bumped by "Try again", and once on its own after a first failure.
   const [attempt, setAttempt] = useState(0);
@@ -1199,6 +1199,13 @@ function Paper({
     setDrawn(null);
     void (async () => {
       try {
+        // A hybrid source's Markdown chapter has no PDF: the route says so, and there is no scan to wait for.
+        const has = await fetch(`/api/books/${slug}/pdf?chapter=${chapter}`, { method: "HEAD" }).catch(() => null);
+        if (dead) return;
+        if (has?.status === 404) {
+          setState("none");
+          return;
+        }
         const pdfjs = await import("pdfjs-dist");
         if (attempt > 0 && typeof Worker !== "undefined") {
           // pdf.js remembers a worker that failed to start for the life of
@@ -1325,7 +1332,7 @@ function Paper({
         <canvas
           ref={canvas}
           className={`${state === "ready" && drawn !== null ? "on" : ""} ${busy ? "stale" : ""}`}
-          hidden={state === "failed"}
+          hidden={state === "failed" || state === "none"}
         />
       </div>
       {busy && (
@@ -1334,6 +1341,12 @@ function Paper({
             {state === "loading" ? "Opening the scan" : `Drawing page ${want}`}
             <i aria-hidden="true" />
           </span>
+        </div>
+      )}
+      {state === "none" && (
+        <div className="cv-alert">
+          <strong>No scan for this chapter.</strong>
+          <p>It came from a Markdown file, so its text is the original: there are no pages to show beside it.</p>
         </div>
       )}
       {state === "failed" && (
