@@ -56,10 +56,17 @@ import "./stage-cards.css";
 import "./stage-segments.css";
 import "./stage-home.css";
 import "./stage-roadmap.css";
+import "./stage-notes.css";
+// Philos, the other frontend: every rule scoped to `.fn.philos`, so it draws only when chosen.
+import "./philos.css";
+import "./philos-overview.css";
 
+import { FrontendProvider } from "@/components/FrontendContext";
 import { NDream } from "@/components/n/NDream";
 import { NShell } from "@/components/n/NShell";
 import { Machine } from "@/components/machine/Machine";
+import { PhilosShell } from "@/components/philos/PhilosShell";
+import { frontend } from "@/lib/frontend";
 
 export const metadata: Metadata = {
   title: { default: "MORPHE", template: "%s · MORPHE" },
@@ -71,22 +78,27 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The stationery or Philos, as this browser chose (Settings > Frontend).
+  const look = await frontend();
+  const philos = look === "philos";
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-frontend={look} data-theme={philos ? "dark" : undefined} suppressHydrationWarning>
       <body>
-        {/* The theme, before the page paints: the rail's choice if one was made, else the browser's. */}
+        {/* The theme, before the page paints. Philos is dark only; the stationery takes the rail's choice, else the browser's. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("n.theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: philos
+              ? `document.documentElement.dataset.theme="dark"`
+              : `try{var t=localStorage.getItem("n.theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
-        <div className="fb fn">
-          <NDream>
-            <Machine>
-              <NShell>{children}</NShell>
-            </Machine>
-          </NDream>
+        <div className={philos ? "fb fn philos" : "fb fn"}>
+          <FrontendProvider value={look}>
+            <NDream>
+              <Machine>{philos ? <PhilosShell>{children}</PhilosShell> : <NShell>{children}</NShell>}</Machine>
+            </NDream>
+          </FrontendProvider>
         </div>
       </body>
     </html>

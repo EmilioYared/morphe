@@ -7,6 +7,8 @@ import { Today } from "@/components/Today";
 import { FLOWS } from "@/lib/architecture";
 import { readDeck } from "@/lib/cards";
 import { readMachine } from "@/lib/machine";
+import { frontend } from "@/lib/frontend";
+import { PhilosHome } from "@/components/philos/views/Home";
 import { readShelf } from "@/lib/shelf";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,11 @@ export default async function NHome({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = Number((await searchParams).p);
+  // Philos draws its own home; a new machine starts at Setup in either.
+  if ((await frontend()) === "philos") {
+    if (!readMachine().setupDone && !(await readShelf()).sources.length) redirect("/setup");
+    return <PhilosHome />;
+  }
   const [shelf, deck] = await Promise.all([readShelf(), readDeck().catch(() => [])]);
   // A new machine (nothing on the shelf, Setup never finished) starts at Setup.
   if (!shelf.sources.length && !readMachine().setupDone) redirect("/setup");

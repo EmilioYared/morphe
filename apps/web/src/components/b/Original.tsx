@@ -9,6 +9,9 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
+import { useFrontend } from "@/components/FrontendContext";
+import { onCmd } from "@/components/philos/bus";
+
 import type { Original as Orig } from "@/lib/original";
 
 type View = "video" | "pages" | "text";
@@ -104,14 +107,20 @@ export function Original({ slug, unit: first }: { slug: string; unit: string | n
     return () => window.removeEventListener("keydown", onKey);
   }, [open, toggle]);
 
+  // Philos opens it from its console ("original"), and draws no tab for it.
+  useEffect(() => onCmd(({ name }) => name === "original" && toggle()), [toggle]);
+  const philos = useFrontend() === "philos";
+
   const v = orig?.videos[video];
   const page = orig?.pdf?.pages?.[0];
   return (
     <>
-      <button type="button" className={`fb-orig-tab${open ? " on" : ""}`} onClick={toggle} aria-expanded={open} aria-controls="fb-orig"
-        title="The original: what the source itself says (o)">
-        original <kbd>o</kbd>
-      </button>
+      {!philos && (
+        <button type="button" className={`fb-orig-tab${open ? " on" : ""}`} onClick={toggle} aria-expanded={open} aria-controls="fb-orig"
+          title="The original: what the source itself says (o)">
+          original <kbd>o</kbd>
+        </button>
+      )}
       {open && (
         <aside id="fb-orig" className="fb-orig" aria-label="The original source">
           <header className="fb-orig-head">

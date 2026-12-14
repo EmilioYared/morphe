@@ -8,6 +8,7 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/c/Icon";
+import { useFrontend } from "@/components/FrontendContext";
 import { CourseIntake } from "@/components/CourseIntake";
 import { DocumentIntake } from "@/components/DocumentIntake";
 import { Intake } from "@/components/Intake";
@@ -36,6 +37,13 @@ export interface Prefill {
 /** The pipeline tabs a source's page shows, story included (`readStages` and `sideChannels` in
  *  lib/stages.ts, in the order `app/books/[slug]/page.tsx` draws them). */
 const PDF_TABS = ["Convert", "Clean", "Partition", "Segments", "Story", "Tutor", "Diagram", "Correspondences"];
+
+/** Philos draws a source as four stages, each with its steps (`components/philos/views/BookRoom.tsx`). */
+function philosStages(tabs: string[]): string[] {
+  if (tabs[0] === "Graph") return ["Convert: its graph", "Prepare: plan, ideas", "Tutor", "Notes"];
+  if (tabs[0] === "Partition") return ["Convert: nothing to do", "Prepare: cut", "Tutor", "Notes"];
+  return ["Convert", "Prepare: clean, cut", "Tutor", "Notes"];
+}
 
 /** Plain words for each kind: its button, what to give, and what becomes of it. */
 const COPY: Partial<Record<SourceKind, { label: string; give: string; line: string; tabs: string[] }>> = {
@@ -96,6 +104,7 @@ function Form({ kind, prefill }: { kind: SourceKind; prefill?: Prefill }) {
 }
 
 export function NewSource({ kinds: given, prefill }: { kinds: KindChoice[]; prefill?: Prefill }) {
+  const philos = useFrontend() === "philos";
   // A paper is not a flow of its own on the architecture page, but the intake takes one (`/api/sources`,
   // kind "paper"): offered beside the book, which it differs from only in how its end is found.
   const kinds: SourceKind[] = given.flatMap((k) => (k.kind === "book" ? ["book", "paper"] : [k.kind]));
@@ -126,10 +135,10 @@ export function NewSource({ kinds: given, prefill }: { kinds: KindChoice[]; pref
           <>
             <p className="nsrc-line">{copy.line}</p>
             <p className="nsrc-tabs">
-              <span>Its page will have {copy.tabs.length} tabs:</span>
-              {copy.tabs.map((t, i) => (
+              {philos ? <span>It goes through four stages:</span> : <span>Its page will have {copy.tabs.length} tabs:</span>}
+              {(philos ? philosStages(copy.tabs) : copy.tabs).map((t, i) => (
                 <span key={t} className="nsrc-tab">
-                  {i + 1} {t}
+                  {philos ? <b>{101 + i}</b> : i + 1} {t}
                 </span>
               ))}
             </p>

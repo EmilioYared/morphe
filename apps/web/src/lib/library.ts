@@ -211,57 +211,66 @@ async function listIn(
 
   const out: BookSource[] = [];
   for (const name of names.sort()) {
-    // `_Library` is the PDF shelf, not a parsed source.
-    if (name.startsWith("_")) continue;
-    const dir = path.join(root, name);
-    if (!(await stat(dir).catch(() => null))?.isDirectory()) continue;
-
-    const chapters = await chapterDir(dir);
-    let documents = 0;
-    let bytes = 0;
-    for (const f of await readdir(chapters).catch(() => [])) {
-      if (!isChapterMd(f)) continue;
-      documents += 1;
-      bytes += (await stat(path.join(chapters, f)).catch(() => null))?.size ?? 0;
-    }
-
-    const manifest = await readManifest(dir);
-    const bookMd = [path.join(dir, "book.md"), path.join(dir, "markdown", "book.md")].find((p) =>
-      existsSync(p),
-    );
-
-    // One stitched file and no chapters means the page-converted path, whose
-    // count has to come from the file rather than from the directory.
-    if (!documents && bookMd) ({ documents, bytes } = await stitchedStats(bookMd));
-
-    out.push({
-      slug: encodeURIComponent(name),
-      title: manifest.title ?? name,
-      // The folder's own claim, else the shelf it sits on -- never a
-      // collapse to "book". This single expression has been written as a
-      // special case three times (`findRegistered`, `listSources`, here)
-      // and each time it flattened a kind that mattered: a paper listed as
-      // a book, a codebase that could go stale listed as one that cannot.
-      // A course is the kind that makes the shortcut impossible, so it is
-      // now derived rather than enumerated.
-      kind: SHELF_KINDS.has(manifest.kind as BookSource["kind"])
-        ? (manifest.kind as BookSource["kind"])
-        : kind,
-      dir,
-      bookMd: bookMd ?? null,
-      pdf: resolvePdf(manifest.pdf),
-      documents,
-      bytes,
-    });
+    const found = await sourceAt(root, kind, name);
+    if (found) out.push(found);
   }
   return out;
 }
 
+/** One source on a shelf, by its folder name, or null when there is none. Reads only that folder,
+ *  so opening a source costs the same with ten sources or a hundred thousand. */
+async function sourceAt(root: string, kind: "book" | "paper" | "course" | "site", name: string): Promise<BookSource | null> {
+  // `_Library` is the PDF shelf, not a parsed source; a name that walks out of the shelf is none.
+  if (name.startsWith("_") || /[\\/]/.test(name) || name === "." || name === "..") return null;
+  const dir = path.join(root, name);
+  if (!(await stat(dir).catch(() => null))?.isDirectory()) return null;
+
+  const chapters = await chapterDir(dir);
+  let documents = 0;
+  let bytes = 0;
+  for (const f of await readdir(chapters).catch(() => [])) {
+    if (!isChapterMd(f)) continue;
+    documents += 1;
+    bytes += (await stat(path.join(chapters, f)).catch(() => null))?.size ?? 0;
+  }
+
+  const manifest = await readManifest(dir);
+  const bookMd = [path.join(dir, "book.md"), path.join(dir, "markdown", "book.md")].find((p) =>
+    existsSync(p),
+  );
+
+  // One stitched file and no chapters means the page-converted path, whose
+  // count has to come from the file rather than from the directory.
+  if (!documents && bookMd) ({ documents, bytes } = await stitchedStats(bookMd));
+
+  return {
+    slug: encodeURIComponent(name),
+    title: manifest.title ?? name,
+    // The folder's own claim, else the shelf it sits on -- never a
+    // collapse to "book". This single expression has been written as a
+    // special case three times (`findRegistered`, `listSources`, here)
+    // and each time it flattened a kind that mattered: a paper listed as
+    // a book, a codebase that could go stale listed as one that cannot.
+    // A course is the kind that makes the shortcut impossible, so it is
+    // now derived rather than enumerated.
+    kind: SHELF_KINDS.has(manifest.kind as BookSource["kind"])
+      ? (manifest.kind as BookSource["kind"])
+      : kind,
+    dir,
+    bookMd: bookMd ?? null,
+    pdf: resolvePdf(manifest.pdf),
+    documents,
+    bytes,
+  };
+}
+
 export async function findBook(slug: string): Promise<BookSource | null> {
   const name = decodeURIComponent(slug);
-  const books = await listBooks();
-  const hit = books.find((b) => decodeURIComponent(b.slug) === name);
-  if (hit) return hit;
+  // Straight to its folder, shelf by shelf in the listing's order, never a walk of the whole library.
+  for (const root of SOURCE_DIRS) {
+    const hit = await sourceAt(root.dir, root.kind, name);
+    if (hit) return hit;
+  }
   return findRegistered(name);
 }
 

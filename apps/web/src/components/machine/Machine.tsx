@@ -13,6 +13,7 @@
  * at the foot of its rail, or the ` key, opens it; ` or Close folds it away. Open or closed, the room stays mounted, so a
  * lesson in progress is never lost. Whether it is open, and its tabs, are remembered in this browser.
  */
+import { useFrontend } from "@/components/FrontendContext";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import dynamic from "next/dynamic";
@@ -102,6 +103,7 @@ export const TOGGLE = "machine:toggle";
 export const STATE = "machine:state";
 
 export function Machine({ children }: { children: ReactNode }) {
+  const brand = useFrontend() === "philos" ? "PHILOS" : "MORPHE";
   const [open, setOpen] = useState(false);
   const [tabs, setTabs] = useState<string[]>([]);
   const [active, setActive] = useState<string>(ROOM);
@@ -262,7 +264,7 @@ export function Machine({ children }: { children: ReactNode }) {
     <>
       <div className={open ? "mc open" : "mc"}>
         <header className="mc-panel mc-top">
-          <b>MORPHE</b>
+          <b>{brand}</b>
           <span className="sub">the machine behind the room</span>
           <span className="grow" />
           <span className="mc-legend" aria-label="What each pipe carries">

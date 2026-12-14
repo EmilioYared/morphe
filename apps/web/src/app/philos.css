@@ -1,0 +1,586 @@
+/*
+ * Philos: the whole window, dark, a faint white grid, thin white lines, yellow capitals, numbered
+ * mono labels, colour only where it means something. Loaded after every other sheet; MORPHE's
+ * tokens are re-pointed here so the views it shares keep working and simply change colour.
+ * The selector carries html[data-theme] so it outranks MORPHE's own dark block.
+ */
+html[data-theme] .fb.fn.philos {
+  color-scheme: dark;
+  --ph-bg: #0b0b0c;
+  --ph-panel: #111113;
+  --ph-raise: #18181b;
+  --ph-line: rgba(242, 242, 238, 0.8);
+  --ph-hair: rgba(242, 242, 238, 0.14);
+  --ph-grid: rgba(255, 255, 255, 0.045);
+  --ph-text: #f2f2ee;
+  --ph-dim: #9a9a94;
+  --ph-yellow: #ffc83d;
+  --ph-orange: #ff8a3d;
+  --ph-cyan: #4fd1ff;
+  --ph-green: #5be37d;
+  --ph-red: #ff5a5a;
+  --ph-pink: #ff6fb5;
+  --ph-violet: #a597ff;
+
+  /* MORPHE's inks and papers, turned to the night. */
+  --n-ink: #000000;
+  --n-text: var(--ph-text);
+  --n-fg: var(--ph-text);
+  --n-on: #0b0b0c;
+  --n-line: var(--ph-hair);
+  --n-paper: var(--ph-bg);
+  --n-white: var(--ph-panel);
+  --n-shade: var(--ph-raise);
+  --n-shade-2: #222226;
+  --n-dim: var(--ph-dim);
+  --n-yellow: var(--ph-yellow);
+  --n-orange: var(--ph-orange);
+  --n-green: var(--ph-green);
+  --n-lavender: var(--ph-violet);
+  --n-blue: var(--ph-cyan);
+  --n-pink: var(--ph-pink);
+  --n-coral: var(--ph-red);
+  --n-mint: #5ce1c6;
+  --n-grey: #3a3a40;
+  --area: var(--ph-yellow);
+
+  /* One thin line, no lifted shadows. */
+  --n-b: 1px solid var(--ph-line);
+  --n-b2: 1px solid var(--ph-hair);
+  --n-s1: none;
+  --n-s2: none;
+  --n-s3: none;
+
+  --p-line: var(--ph-hair);
+  --p-line-strong: var(--ph-line);
+  --p-mid: #cfcfd4;
+  --p-hot-soft: #c4c4ca;
+  --p-r: #ff8a80;
+  --p-g: var(--ph-green);
+  --p-b: var(--ph-cyan);
+  --p-c: var(--ph-cyan);
+  --p-m: var(--ph-pink);
+  --p-y: var(--ph-yellow);
+  --p-warn: #ff8a80;
+  --warn: #ff8a80;
+  --blue: var(--ph-cyan);
+  --blue-deep: var(--ph-cyan);
+  --page: var(--ph-panel);
+  --page-rule: var(--ph-hair);
+  --l-instance: var(--ph-cyan);
+  --l-model: var(--ph-pink);
+  --c-jump: var(--ph-cyan);
+  --c-hi: var(--ph-hair);
+  --c-lo: var(--ph-hair);
+  --c-line: var(--ph-hair);
+  --c-sel: var(--ph-yellow);
+  --c-sel-ink: #0b0b0c;
+  --chunks: repeating-linear-gradient(90deg, var(--ph-text) 0 6px, transparent 6px 8px);
+  --chunks-v: repeating-linear-gradient(180deg, var(--ph-text) 0 6px, transparent 6px 8px);
+  --ik-w: #e6e6e6;
+  --ik-g: #b0b0b6;
+  --ik-G: #6b6b72;
+  --ik-n: var(--ph-cyan);
+  --ik-b: var(--ph-cyan);
+  --ik-t: #5fc7d9;
+  --ik-r: #ff8a80;
+  --ik-R: #ff5a5a;
+
+  --font-display: "Bricolage Grotesque", var(--face-sans, "Schibsted Grotesk"), system-ui, sans-serif;
+
+  background:
+    linear-gradient(var(--ph-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--ph-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--ph-bg);
+  color: var(--ph-text);
+}
+html[data-frontend="philos"] { background: #0b0b0c; }
+html[data-frontend="philos"] body { overflow: hidden; }
+
+.philos .ph-label { font: 700 10.5px/1 var(--font-mono); letter-spacing: 0.12em; color: var(--ph-dim); }
+
+/* ── The frame: the page, then the console line ─────────────────────────── */
+.philos .ph-frame { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) 32px; }
+.philos .ph-pane {
+  min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  border: 0; box-shadow: none; background: transparent; scrollbar-color: #3a3a40 transparent;
+}
+.philos .ph-pane:has(> .ph-room) { overflow: hidden; }
+
+.philos .ph-console {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 0 12px; border-top: 1px solid var(--ph-line); background: #070708; font: 12.5px var(--font-mono);
+}
+.philos .ph-console.open { border-top-color: var(--ph-yellow); }
+.philos .ph-crumbs { display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--ph-dim); }
+.philos .ph-crumbs > span { display: inline-flex; align-items: center; min-width: 0; }
+.philos .ph-crumbs i { font-style: normal; margin: 0 6px; opacity: 0.5; }
+.philos .ph-crumbs a { color: var(--ph-dim); text-decoration: none; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-crumbs a:hover { color: var(--ph-text); }
+.philos .ph-crumbs > span:first-child a { color: var(--ph-yellow); font-weight: 700; }
+.philos .ph-crumbs .here { color: var(--ph-text); max-width: 32ch; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-prompt { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.philos .ph-prompt > span { color: var(--ph-yellow); font-weight: 700; }
+.philos .ph-prompt input { flex: 1; min-width: 0; background: none; border: 0; outline: none; box-shadow: none; padding: 4px 0; color: var(--ph-text); font: inherit; }
+.philos .ph-prompt input::placeholder { color: #5a5a58; }
+.philos .ph-console-keys { color: #5a5a58; font-size: 11px; white-space: nowrap; }
+.philos .ph-console-keys kbd { font: inherit; border: 1px solid var(--ph-hair); padding: 0 4px; background: none; box-shadow: none; color: var(--ph-dim); }
+.philos .ph-console-list {
+  position: absolute; left: 0; right: 0; bottom: 100%; z-index: 900; margin: 0; padding: 4px 0; list-style: none;
+  max-height: min(60vh, 520px); overflow-y: auto; background: #0d0d0f; border-top: 1px solid var(--ph-yellow); box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.6);
+}
+.philos .ph-console-list li { display: grid; grid-template-columns: 76px minmax(0, auto) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 5px 14px; cursor: pointer; }
+.philos .ph-console-list li.on { background: rgba(255, 200, 61, 0.12); box-shadow: inset 3px 0 0 var(--ph-yellow); }
+.philos .ph-console-list b { color: var(--ph-text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-console-hint { color: var(--ph-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-console-none { color: var(--ph-dim); cursor: default; }
+.philos .ph-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ph-dim); }
+.philos .ph-k-command { color: var(--ph-yellow); }
+.philos .ph-k-stage { color: var(--ph-orange); }
+.philos .ph-k-unit { color: var(--ph-cyan); }
+.philos .ph-k-source { color: var(--ph-green); }
+
+/* ── A source's room: one row of title and stages, then the work ─────────── */
+.philos .fb-room.ph-room { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
+.philos .ph-room-head {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  padding: 7px 14px; border-bottom: 1px solid var(--ph-line); background: rgba(11, 11, 12, 0.92);
+}
+.philos .ph-room-title { min-width: 0; flex: 0 1 auto; max-width: 34%; text-decoration: none; }
+.philos .ph-room-title h1 {
+  margin: 0; font: 800 19px/1.1 var(--font-display); color: var(--ph-yellow); text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.philos .ph-room-title[aria-current="page"] h1 { text-decoration: underline 2px; text-underline-offset: 4px; }
+.philos .ph-room-title:hover h1 { color: #ffd970; }
+.philos .ph-flow { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; border: 0; padding: 0; margin: 0; background: none; }
+.philos .ph-seg { display: flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--ph-hair); border-top: 2px solid color-mix(in srgb, var(--c) 55%, transparent); white-space: nowrap; }
+.philos .ph-seg.on { border-color: var(--ph-line); border-top-color: var(--c); }
+.philos .ph-seg.off { opacity: 0.45; border-style: dashed; }
+.philos .ph-seg-name { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; color: var(--ph-text); text-decoration: none; font: 700 13px var(--font-sans); border: 0; background: none; height: auto; }
+.philos .ph-seg-n { font: 10.5px var(--font-mono); color: var(--c); }
+.philos .ph-seg > .ph-seg-name[aria-current="page"]:last-child { background: var(--c); color: #0b0b0c; }
+.philos .ph-seg > .ph-seg-name[aria-current="page"]:last-child .ph-seg-n { color: #0b0b0c; }
+.philos .ph-seg-step { padding: 3px 8px; font: 11.5px var(--font-mono); color: var(--ph-dim); text-decoration: none; }
+.philos .ph-seg-step:hover { color: var(--ph-text); }
+.philos .ph-seg-step.done::before { content: "■ "; color: var(--c); font-size: 9px; }
+.philos .ph-seg-step[aria-current="page"] { background: var(--c); color: #0b0b0c; }
+.philos .ph-seg-step[aria-current="page"].done::before { color: #0b0b0c; }
+.philos .ph-seg-step.off { opacity: 0.5; }
+.philos .ph-room-head > :last-child:not(.ph-flow):not(.ph-room-title) { margin-left: auto; flex: none; }
+.philos .ph-room > .fb-room-body { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-color: #3a3a40 transparent; }
+
+/* ── The tutor: the lesson, and a slim bar to walk the units ──────────────── */
+.philos .ph-tutor { display: block; }
+.philos .ph-tutor > .tmain { max-width: none; padding: 0 0 40px; }
+.philos .ph-unitbar {
+  position: sticky; top: 0; z-index: 15; display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); align-items: center; gap: 10px;
+  padding: 5px 14px; margin: 0 0 14px; border-bottom: 1px solid var(--ph-hair); background: rgba(11, 11, 12, 0.95); font-size: 13px;
+}
+.philos .ph-unitbar > button { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px; background: none; border: 1px solid transparent; color: var(--ph-dim); font: 12.5px var(--font-sans); cursor: pointer; }
+.philos .ph-unitbar > button:last-child { justify-content: flex-end; }
+.philos .ph-unitbar > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.philos .ph-unitbar > button:hover:not(:disabled) { color: var(--ph-text); border-color: var(--ph-hair); }
+.philos .ph-unitbar > button:disabled { opacity: 0.3; cursor: default; }
+.philos .ph-unitbar-here { color: var(--ph-text); font-weight: 600; white-space: nowrap; }
+.philos .ph-unitbar-here b { color: var(--ph-yellow); margin-right: 4px; font-weight: 400; }
+.philos .ph-unitbar-here small { color: var(--ph-dim); font-weight: 400; }
+.philos .ph-unitbar-done { color: var(--ph-green); }
+.philos .ph-unitbar .ph-unitbar-view { background: var(--ph-yellow); color: #0b0b0c; border-color: var(--ph-yellow); font: 700 11.5px var(--font-mono); }
+.philos .ph-tutor > .tmain > :not(.ph-unitbar) { padding-left: clamp(14px, 3vw, 48px); padding-right: clamp(14px, 3vw, 48px); }
+
+/* ── MORPHE's pieces, thinned for the night ────────────────────────────────── */
+.philos :is(button, a, .tap) { box-shadow: none !important; }
+.philos :is(button, a, .tap):hover, .philos :is(button, a, .tap):active { transform: none !important; }
+.philos .fn-page { padding: 18px 20px 40px; }
+.philos :is(.fn-title, .fb-title) {
+  font: 800 clamp(28px, 3vw, 44px)/1 var(--font-display);
+  color: var(--ph-yellow); text-transform: uppercase; letter-spacing: -0.005em;
+}
+.philos .fb-kicker { font: 700 10.5px/1 var(--font-mono); letter-spacing: 0.12em; color: var(--ph-dim); text-transform: uppercase; }
+.philos ::selection { background: var(--ph-yellow); color: #0b0b0c; }
+.philos .ph-room > .fb-room-body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-color: #3a3a40 transparent; }
+.philos .ph-pane:has(> .ph-room) { overflow: hidden; }
+
+/* Notes canvas: light arrows on the dark, and filling the room rather than overflowing it. */
+.philos .fn-tree-edges { color: var(--ph-text); }
+.philos .fn-tree-edge { opacity: 0.32; }
+.philos .fn-tree-edge.lit { opacity: 1; color: var(--ph-yellow); stroke: var(--ph-yellow); }
+.philos .fn-tree-rule { stroke: var(--ph-hair); opacity: 1; }
+.philos .ph-room > .fb-room-body:has(.fn-tree-canvas) { overflow: hidden; }
+.philos .ph-room .fb-room-pad:has(> .fn-tree-canvas), .philos .ph-room .fb-room-pad:has(.fn-tree-canvas) { height: 100%; padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; }
+.philos .ph-room .fn-tree-canvas { height: auto; flex: 1; min-height: 0; }
+
+.philos .ph-room .fn-tree-canvas { height: auto; }
+
+/* Morphe, the assistant, opens from the console ("ask morphe"): no button in the corner. */
+.philos .fb-sing { display: none; }
+.philos .ph-room .fn-tree.in-room { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.philos .ph-room .fn-tree.in-room > .fn-tree-canvas { flex: 1; min-height: 0; height: auto; }
+.philos .fn-tree:not(.in-room) .fn-tree-canvas { height: calc(100vh - 32px - 108px); }
+
+/* ── Shared pieces: a panel with a numbered head, a go button ─────────────── */
+.philos .ph-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--ph-line); background: rgba(17, 17, 19, 0.92); }
+.philos .ph-panel-head { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--ph-hair); font: 800 16px var(--font-display); color: var(--ph-text); flex: none; }
+.philos .ph-n { font: 11px var(--font-mono); color: var(--ph-yellow); }
+.philos .ph-panel-meta { margin-left: auto; font: 11px var(--font-mono); color: var(--ph-dim); text-decoration: none; }
+.philos a.ph-panel-meta:hover { color: var(--ph-yellow); }
+.philos .ph-go { display: inline-flex; align-items: center; padding: 6px 12px; background: var(--ph-yellow); color: #0b0b0c; font: 700 12px var(--font-mono); text-decoration: none; white-space: nowrap; border: 1px solid var(--ph-yellow); }
+.philos .ph-go:hover { background: #ffd970; }
+.philos .ph-go-quiet { background: transparent; color: var(--ph-text); border-color: var(--ph-hair); }
+.philos .ph-go-quiet:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--ph-line); }
+.philos .ph-arrow { position: absolute; right: -18px; top: 50%; transform: translateY(-50%); font: 700 15px var(--font-mono); color: var(--ph-dim); }
+
+/* ── Home ──────────────────────────────────────────────────────────────────── */
+.philos .ph-home {
+  height: 100%; box-sizing: border-box;
+  display: grid; gap: 14px; padding: 16px 20px 18px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "flow cards" "cont today";
+}
+.philos .ph-home-flow { grid-area: flow; }
+.philos .ph-home-cards { grid-area: cards; }
+.philos .ph-home-continue { grid-area: cont; }
+.philos .ph-home-today { grid-area: today; }
+
+.philos .ph-funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding: 12px; }
+.philos .ph-funnel-st { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 8px; padding: 9px 10px; border: 1px solid var(--ph-hair); background: var(--ph-bg); }
+.philos .ph-funnel-st::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--c); }
+.philos .ph-funnel-n { font: 11px var(--font-mono); color: var(--c); }
+.philos .ph-funnel-st b { font: 800 16px var(--font-display); }
+.philos .ph-funnel-count { font: 800 22px var(--font-display); color: var(--c); }
+.philos .ph-funnel-count small { font: 11px var(--font-mono); color: var(--ph-dim); margin-left: 2px; }
+.philos .ph-funnel-bar { grid-column: 1 / -1; height: 4px; background: var(--ph-hair); margin-top: 6px; }
+.philos .ph-funnel-bar i { display: block; height: 100%; background: var(--c); }
+.philos .ph-funnel-line { grid-column: 1 / -1; font: 11px var(--font-mono); color: var(--ph-dim); }
+
+.philos .ph-home-cards { justify-content: flex-start; }
+.philos .ph-due { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 12px; color: var(--ph-text); text-decoration: none; border-bottom: 1px solid var(--ph-hair); }
+.philos .ph-due:last-child { border-bottom: 0; }
+.philos .ph-due:hover { background: rgba(255, 255, 255, 0.03); }
+.philos .ph-due-n { font: 800 34px/1 var(--font-display); min-width: 2ch; }
+.philos .ph-due b { display: block; font: 700 14px var(--font-sans); }
+.philos .ph-due small { font: 11px var(--font-mono); color: var(--ph-dim); }
+
+.philos .ph-continue { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-color: #3a3a40 transparent; }
+.philos .ph-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 150px 90px; gap: 12px; align-items: center; padding: 7px 12px; border-bottom: 1px solid var(--ph-hair); }
+.philos .ph-row:hover { background: rgba(255, 255, 255, 0.03); }
+.philos .ph-row .ph-go { justify-content: center; }
+.philos .ph-row-title { min-width: 0; color: var(--ph-text); text-decoration: none; display: grid; }
+.philos .ph-row-title b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-row-title small { font: 11px var(--font-mono); color: var(--ph-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-row-title:hover b { color: var(--ph-yellow); }
+.philos .ph-row-prog { display: grid; gap: 3px; }
+.philos .ph-row-prog small { font: 10.5px var(--font-mono); color: var(--ph-dim); }
+.philos .ph-row-bar { height: 4px; background: var(--ph-hair); }
+.philos .ph-row-bar i { display: block; height: 100%; background: var(--ph-yellow); }
+.philos .ph-continue-rule { padding: 12px 12px 6px; }
+
+.philos .ph-home-today-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 10px 12px; scrollbar-color: #3a3a40 transparent; }
+.philos .ph-home-today-body .td-garden, .philos .ph-home-today-body details { display: none; }
+.philos .ph-home-today-body > * { padding: 0 !important; margin: 0 !important; }
+
+/* ── An area's page: one compact head, then the work ───────────────────────── */
+.philos .fb-page { padding: 16px 20px 24px; max-width: none; }
+.philos .fn-head-area { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; padding: 0 0 12px; margin: 0 0 14px; border-bottom: 1px solid var(--ph-hair); }
+.philos .fb-page h1.fn-title, .philos .fb-page h1.fb-title, .philos .fn-head-area h1 {
+  margin: 0; font: 800 clamp(28px, 3vw, 44px)/0.95 var(--font-display); color: var(--ph-yellow); text-transform: uppercase; letter-spacing: -0.005em;
+}
+.philos .fn-head-area .fn-lede { margin: 0 0 3px; max-width: 70ch; font-size: 13.5px; color: var(--ph-dim); }
+.philos .fn-head-area .fn-head-acts { margin-left: auto; }
+.philos .nsrc-tab b { font-weight: 400; color: var(--ph-yellow); margin-right: 4px; }
+
+/* Today: the list on the left, the day's garden beside it, so nothing falls below the fold. */
+.philos .fb-today .td { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); column-gap: 28px; align-items: start; }
+.philos .fb-today .td > * { grid-column: 1; }
+.philos .fb-today .td > .td-field { grid-column: 2; grid-row: 1 / span 12; margin: 0; border: 1px solid var(--ph-hair); padding: 10px 12px; background: var(--ph-panel); }
+.philos .fb-today .td-empty-art img, .philos .fb-today .td-empty-art canvas { max-height: 220px; width: auto; }
+.philos .ph-home-today-body .td-empty-art { display: none; }
+.philos .fb-today .td > .td-field { grid-row: 1 / span 3; }
+.philos .fb-today .td > .td-history { grid-column: 2; grid-row: 4 / span 9; margin-top: 14px; }
+.philos .nsrc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; max-width: none; }
+.philos .nsrc > .nsrc-card { margin: 0; max-width: none; }
+@media (max-width: 1100px) { .philos .nsrc { grid-template-columns: minmax(0, 1fr); } }
+
+/* Windows over the page: a dark veil, never a grey wash. */
+.philos :is(.fb-over, .fn-alert, .k-veil, .c-modal) { background: rgba(0, 0, 0, 0.66); }
+.philos .k-list li.on { background: var(--ph-yellow); color: #0b0b0c; }
+.philos .k-list li.on .k-kind { color: #0b0b0c; }
+.philos .k-list li.on kbd { border-color: #0b0b0c; background: transparent; color: #0b0b0c; }
+
+/* A narrow room (the machine open beside it): the four stages in two rows. */
+.philos .ph-room { container: room / inline-size; }
+@container room (max-width: 860px) {
+  .philos .ph-room-title { display: none; }
+  .fp.fp-in-room { grid-template-columns: minmax(0, 1fr); }
+  .fp.fp-in-room .fp-inspect { display: none; }
+}
+
+/* Home has no head of its own: the console says where you are, the panels carry the numbers. */
+.philos .ph-panel-head .ph-head-act { margin-left: 10px; padding: 2px 9px; font-size: 11px; }
+
+/* An area's head repeats the console's breadcrumb: only its actions stay, and a head with none goes. */
+.philos .fn-head-area .fn-title, .philos .fn-head-area .fn-lede { display: none; }
+.philos .fn-head-area:not(:has(.fn-head-acts)) { display: none; }
+.philos .fn-head-area:has(.fn-head-acts) { border: 0; padding: 0; margin: 0 0 10px; }
+
+/* The tutor fills its room from the top; the old page padding goes. */
+.philos .ph-room .fb-room-body > .plan-in, .philos .ph-room .plan-in:has(> .ph-tutor) { padding: 0; margin: 0; max-width: none; }
+.philos .ph-room .fb-room-body:has(.ph-tutor), .philos .ph-room .fb-room-body:has(.ph-cls) { padding: 0; }
+.philos .ph-unitbar a { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px; color: var(--ph-dim); text-decoration: none; font: 12.5px var(--font-sans); border: 1px solid transparent; }
+.philos .ph-unitbar a:last-child { justify-content: flex-end; }
+.philos .ph-unitbar a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.philos .ph-unitbar a:hover { color: var(--ph-text); border-color: var(--ph-hair); }
+.philos .ph-unitbar > .off { opacity: 0.3; font-size: 12.5px; padding: 4px 8px; }
+.philos .ph-unitbar > .off:last-child { text-align: right; }
+.philos .ph-cls { display: block; }
+.philos .ph-cls > .fn-cls-main { padding: 0 clamp(14px, 3vw, 48px) 40px; }
+
+/* Partition's own bar repeats "The cut" below it. */
+.philos .ph-room .plan.pt > .bar { display: none; }
+
+/* Convert with no scan to set beside it: the text and its contents, nothing else. */
+.philos .desk.convert-desk.no-scan .body > .cv-scanpane, .philos .desk.convert-desk.no-scan .body > .cv-split { display: none; }
+.philos .desk.convert-desk.no-scan .body { grid-template-columns: auto minmax(0, 1fr) !important; }
+.philos .desk.convert-desk.no-scan .body > .md-pane { grid-column: 2; }
+/* OpenMAIC: the unit bar names the unit; its own heading goes, its actions stay. */
+.philos .ph-cls .fn-cls-head h2 { display: none; }
+.philos .ph-cls .fn-cls-head { padding-top: 0; }
+.philos .ph-prompt input:focus, .philos .ph-prompt input:focus-visible { outline: none; box-shadow: none; }
+
+/* ── Every source: search, filters, and a list drawn a screen at a time ───── */
+.philos .ph-browse { height: 100%; box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; padding: 14px 20px 12px; }
+.philos .ph-browse-top { display: flex; align-items: center; gap: 12px; }
+.philos .ph-browse-q { flex: 1; min-width: 0; padding: 10px 12px; background: var(--ph-panel); color: var(--ph-text); border: 1px solid var(--ph-line); font: 16px var(--font-sans); outline: none; box-shadow: none; }
+.philos .ph-browse-q:focus { border-color: var(--ph-yellow); }
+.philos .ph-browse-top select { padding: 9px 10px; background: var(--ph-panel); color: var(--ph-text); border: 1px solid var(--ph-hair); font: 13px var(--font-mono); }
+.philos .ph-browse-count { font: 12px var(--font-mono); color: var(--ph-dim); white-space: nowrap; }
+.philos .ph-browse-count b { color: var(--ph-yellow); font-size: 15px; }
+.philos .ph-browse-filters { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.philos .ph-browse-filters button { padding: 4px 10px; background: none; border: 1px solid var(--ph-hair); color: var(--ph-dim); font: 12px var(--font-mono); cursor: pointer; }
+.philos .ph-browse-filters button small { color: #6a6a66; margin-left: 4px; }
+.philos .ph-browse-filters button:hover { color: var(--ph-text); border-color: var(--ph-line); }
+.philos .ph-browse-filters button.on { background: var(--ph-yellow); border-color: var(--ph-yellow); color: #0b0b0c; }
+.philos .ph-browse-filters button.on small { color: #0b0b0c; }
+.philos .ph-browse-sep { width: 1px; height: 18px; background: var(--ph-hair); margin: 0 6px; }
+.philos .ph-browse-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--ph-line); background: rgba(17, 17, 19, 0.92); outline: none; scrollbar-color: #3a3a40 transparent; }
+.philos .ph-brow { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) 100px 130px 90px; gap: 14px; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--ph-hair); box-sizing: border-box; }
+.philos .ph-brow.on { background: rgba(255, 200, 61, 0.08); box-shadow: inset 3px 0 0 var(--ph-yellow); }
+.philos .ph-brow-title { color: var(--ph-text); text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.philos .ph-brow-title:hover { color: var(--ph-yellow); }
+.philos .ph-brow-kind, .philos .ph-brow-last { font: 11.5px var(--font-mono); color: var(--ph-dim); white-space: nowrap; }
+.philos .ph-brow-go { justify-self: end; padding: 3px 10px; border: 1px solid var(--ph-hair); color: var(--ph-text); text-decoration: none; font: 11.5px var(--font-mono); }
+.philos .ph-brow-go:hover { background: var(--ph-yellow); color: #0b0b0c; border-color: var(--ph-yellow); }
+.philos .ph-brow-wait { grid-column: 1 / -1; height: 10px; width: 40%; background: rgba(255, 255, 255, 0.05); }
+.philos .ph-browse-none { padding: 20px; color: var(--ph-dim); }
+
+/* ── The classroom, in Philos's palette ─────────────────────────────────────
+   The slide is a dark panel like every other figure here: light ink, yellow for the title and for
+   what the narration lights, green and red only for a quiz's right and wrong. The drawings inside are
+   the model's own SVG, drawn in black ink on white; they are turned over (light ink on dark) with
+   their hues kept, since no rule could re-colour each one by hand. Photographs are left as they are. */
+.philos .fn-cp-slide {
+  --n-text: var(--ph-text); --n-fg: var(--ph-text); --n-on: #0b0b0c; --n-line: var(--ph-hair); --n-paper: var(--ph-panel);
+  --n-white: var(--ph-panel); --n-shade: var(--ph-raise); --n-shade-2: #222226; --n-dim: var(--ph-dim); color-scheme: dark;
+  background: var(--ph-panel); color: var(--ph-text); border: 1px solid var(--ph-line); box-shadow: none;
+  background-image: linear-gradient(var(--ph-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ph-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.philos .fn-cp-slide h3 { color: var(--ph-yellow); font-family: var(--font-display); font-weight: 800; letter-spacing: -0.005em; }
+.philos .fn-cp-slide :is(pre, code, kbd, samp) { color: var(--ph-text); background-color: var(--ph-raise); }
+.philos .fn .fn-cp-part pre, .philos .fn-cp-part pre { background: var(--ph-raise); border-color: var(--ph-hair); color: var(--ph-text); }
+.philos .fn .fn-cp-part.lit, .philos .fn-cp-part.lit { background: rgba(255, 200, 61, 0.1); border-color: var(--ph-yellow); box-shadow: none; }
+.philos .fn .fn-cp-part :is(th, td), .philos .fn-cp-part :is(th, td) { border-color: var(--ph-hair); }
+.philos .fn .fn-cp-part th, .philos .fn-cp-part th { background: var(--ph-raise); color: var(--ph-text); }
+.philos .fn .fn-cp-part td, .philos .fn-cp-part td { background: transparent; color: var(--ph-text); }
+.philos .fn .fn-cp-part figcaption, .philos .fn-cp-part figcaption { color: var(--ph-dim); }
+.philos .fn-cp-part svg { filter: invert(0.93) hue-rotate(180deg); }
+.philos .fn .fn-cp-opts button, .philos .fn-cp-opts button { background: var(--ph-bg); color: var(--ph-text); border: 1px solid var(--ph-hair); }
+.philos .fn .fn-cp-opts button:hover:not(:disabled), .philos .fn-cp-opts button:hover:not(:disabled) { background: rgba(255, 200, 61, 0.1); border-color: var(--ph-yellow); }
+.philos .fn .fn-cp-opts button.right, .philos .fn-cp-opts button.right { background: rgba(91, 227, 125, 0.16); border-color: var(--ph-green); }
+.philos .fn .fn-cp-opts button.wrong, .philos .fn-cp-opts button.wrong { background: rgba(255, 90, 90, 0.16); border-color: var(--ph-red); }
+.philos .fn .fn-cp-q .fn-cp-why, .philos .fn-cp-q .fn-cp-why { color: var(--ph-dim); }
+.philos .fn-cp-caption { background: var(--ph-panel); color: var(--ph-text); border: 1px solid var(--ph-hair); box-shadow: none; }
+.philos .fn-cp-bar button, .philos .fn-cp-bar select { background: var(--ph-panel); color: var(--ph-text); border: 1px solid var(--ph-hair); box-shadow: none; }
+.philos .fn-cp-bar button.primary { background: var(--ph-yellow); border-color: var(--ph-yellow); color: #0b0b0c; }
+.philos .fn-cp-list button { border: 1px solid transparent; color: var(--ph-text); }
+.philos .fn-cp-list button:hover { background: rgba(255, 255, 255, 0.04); }
+.philos .fn-cp-list button[aria-current="true"] { background: var(--ph-yellow); color: #0b0b0c; border-color: var(--ph-yellow); box-shadow: none; }
+.philos .fn-cp-stage.is-full { background: var(--ph-bg); }
+.philos .fn-cp :focus-visible { outline-color: var(--ph-yellow); }
+
+/* The four stage squares beside a source (Home, every source): Convert, Prepare, Tutor, Notes. */
+.philos .ph-pips { display: grid; grid-template-columns: 6px 6px; gap: 2px; align-self: center; }
+.philos .ph-pips i { width: 6px; height: 6px; border: 1px solid var(--ph-hair); }
+.philos .ph-browse-q:focus-visible { outline: none; }
+
+/* The classroom on one screen: the slide sized by the height it has, so the narration and the controls
+   always show beneath it (--cp-avail is measured by the player); the scenes beside it fold away. */
+.philos .fn-cp.list-off { grid-template-columns: minmax(0, 1fr); }
+.philos .fn-cp-list ol { max-height: calc(100vh - 32px - 140px); }
+.philos .fn-cp-stage:not(.is-full) { justify-items: center; gap: 10px; }
+.philos .fn-cp-stage:not(.is-full) > * { width: min(100%, calc((var(--cp-avail, 640px) - 150px) * 16 / 9)); }
+.philos .fn-cp-stage:not(.is-full) .fn-cp-caption { min-height: 56px; max-height: 84px; overflow-y: auto; font-size: 16px; padding: 8px 12px; }
+.philos .fn-cp-bar { gap: 6px; }
+.philos .fn-cp-bar button, .philos .fn-cp-bar select { padding: 5px 11px; font-size: 13px; }
+.philos .fn-cp-fold { font-family: var(--font-mono) !important; color: var(--ph-dim) !important; }
+.philos .ph-console-list li.here { box-shadow: inset 3px 0 0 var(--ph-cyan); }
+.philos .ph-console-list li.here b { color: var(--ph-cyan); }
+.philos .ph-console-list li.here.on { box-shadow: inset 3px 0 0 var(--ph-yellow); }
+.philos .ph-console-list li.more b { color: var(--ph-dim); font-weight: 400; }
+.philos .ph-browse-failed { color: var(--ph-red); } .philos .ph-browse-failed button { margin-left: 8px; padding: 2px 10px; background: none; border: 1px solid var(--ph-hair); color: var(--ph-text); cursor: pointer; }
+
+/* ── The machine, the shell around the room, in Philos's palette ────────────
+   Its tokens re-pointed to the night, one thin line, no lifted shadows. The pipes keep their colours,
+   since each says what a thing carries (yellow code, green prompts, cyan data, red a change), but a
+   colour marks rather than fills: an open tab is underlined in its pipe, not painted with it. */
+html[data-theme] .philos .mc, html[data-theme] .philos .mc-inspect {
+  --steel: #0b0b0c;
+  --steel-2: #070708;
+  --steel-3: #000000;
+  --board: #0b0b0c;
+  --board-2: #0d0d0f;
+  --mc-face: #111113;
+  --mc-hover: #18181b;
+  --mc-active: #222226;
+  --mc-line: var(--ph-hair);
+  --mc-fg: var(--ph-text);
+  --mc-mid: #cfcfca;
+  --mc-dim: var(--ph-dim);
+  --mc-faint: #6a6a66;
+  --mc-paper: var(--ph-panel);
+  --mc-ink: var(--ph-text);
+  --mc-b: 1px solid var(--ph-hair);
+  --mc-b2: 1px solid var(--ph-hair);
+  --mc-s1: none;
+  --mc-s2: none;
+  --pipe-code: var(--ph-yellow);
+  --pipe-prompt: var(--ph-green);
+  --pipe-data: var(--ph-cyan);
+  --pipe-change: var(--ph-red);
+  --mc-display: var(--font-display);
+}
+.philos .mc {
+  background:
+    linear-gradient(var(--ph-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--ph-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    #0b0b0c;
+}
+
+/* The frame: its panels meet at the one white line every Philos frame has. */
+.philos .mc.open .mc-top { border-bottom: 1px solid var(--ph-line); background: #0b0b0c; }
+.philos .mc.open .mc-pipes, .philos .mc.open .mc-side { border-right: 1px solid var(--ph-line); }
+.philos .mc.open .mc-right { border-left: 1px solid var(--ph-line); }
+.philos .mc.open .mc-status-wrap { border-top: 1px solid var(--ph-line); }
+.philos .mc-top b { color: var(--ph-yellow); font: 800 16px var(--font-display); letter-spacing: 0.06em; }
+.philos .mc-top .sub { font: 12px var(--font-mono); }
+.philos .mc-legend { font-family: var(--font-mono); font-size: 11px; }
+.philos .mc-legend i { border: 0; width: 10px; height: 3px; }
+.philos .mc-pipes span { width: 3px; border: 0; }
+.philos .mc-status { background: #070708; }
+.philos .mc-side, .philos .mc-right { background: rgba(11, 11, 12, 0.94); }
+
+/* Buttons: dark, a hairline, no shadow and no jump; a change's button keeps its red as a tint. */
+.philos .mc :is(.mc-btn, .mc-insp-bar button),
+.philos .mc-inspect :is(.mc-insp-bar button),
+.philos .mc .mc-chg button.ghost {
+  background: transparent !important; color: var(--ph-text) !important; border: 1px solid var(--ph-hair) !important; box-shadow: none !important;
+  font-family: var(--font-mono) !important; font-weight: 500 !important; font-size: 12px !important;
+}
+.philos .mc .mc-chg button.go, .philos :is(.mc, .mc-inspect) .mc-insp-card button.aim {
+  background: rgba(255, 90, 90, 0.14) !important; color: var(--ph-text) !important; border: 1px solid var(--ph-red) !important; box-shadow: none !important;
+}
+.philos :is(.mc, .mc-inspect) :is(.mc-btn, .mc-chg button.go, .mc-chg button.ghost, .mc-insp-bar button, .mc-insp-card button.aim):is(:hover, :active) {
+  transform: none !important; box-shadow: none !important; border-color: var(--ph-line) !important;
+}
+.philos .mc .mc-btn .key { color: var(--ph-dim); }
+
+/* Tabs: a row of names; the open one is lit and underlined in its pipe's colour. */
+.philos .mc .mc-tabs { padding: 0 8px; border-bottom: 1px solid var(--ph-line); background: #0b0b0c; }
+.philos .mc .mc-tab { margin: 0; border: 0; background: transparent; color: var(--ph-dim); }
+.philos .mc .mc-tab .name { font-family: var(--font-sans) !important; font-weight: 600 !important; }
+.philos .mc .mc-tab .name i { border: 0 !important; }
+.philos .mc .mc-tab.on, .philos .mc .mc-tab.on.room,
+.philos .mc .mc-tab.on:has(i.pc), .philos .mc .mc-tab.on:has(i.pp), .philos .mc .mc-tab.on:has(i.pd), .philos .mc .mc-tab.on:has(i.px),
+.philos .mc .mc-tab.on:not(.room):not(.pinned) {
+  margin: 0; padding-bottom: 0; background: rgba(255, 255, 255, 0.05); color: var(--ph-text); box-shadow: inset 0 -2px 0 var(--ph-yellow);
+}
+.philos .mc .mc-tab.on.room { box-shadow: inset 0 -2px 0 var(--ph-text); }
+.philos .mc .mc-tab.on:has(i.pp) { box-shadow: inset 0 -2px 0 var(--pipe-prompt); }
+.philos .mc .mc-tab.on:has(i.pd) { box-shadow: inset 0 -2px 0 var(--pipe-data); }
+.philos .mc .mc-tab.on:has(i.px) { box-shadow: inset 0 -2px 0 var(--pipe-change); }
+.philos .mc .mc-tab.on .key, .philos .mc .mc-tab.on .x { color: var(--ph-dim); }
+.philos .mc .mc-tab.room .name i { background: var(--ph-text); }
+
+/* The explorer: the open file is marked, not painted. */
+.philos .mc .mc-tree h2 { border-bottom: 1px solid var(--ph-hair); }
+.philos .mc .mc-tree button.on { background: rgba(255, 200, 61, 0.12); color: var(--ph-text); box-shadow: inset 2px 0 0 var(--ph-yellow); }
+.philos .mc .mc-tree .dot { border: 0; }
+
+/* Cards and fields: dark panels, hairlines, light ink. */
+.philos :is(.mc, .mc-inspect) :is(.mc-insp-card, .mc-chg-lesson, .mc-chg-ask, .mc-lin-card, .mc-circ-head .mc-find ul) {
+  border: 1px solid var(--ph-hair) !important; box-shadow: none !important; color: var(--ph-text);
+}
+.philos .mc .mc-chg-ask { background: var(--ph-panel) !important; color: var(--ph-text) !important; }
+.philos :is(.mc, .mc-inspect) .mc-insp-bar { border: 1px solid var(--ph-line) !important; box-shadow: none !important; background: #0d0d0f !important; color: var(--ph-text) !important; }
+.philos :is(.mc, .mc-inspect) .mc-insp-bar b { background: var(--ph-yellow); color: #0b0b0c !important; border: 0; }
+.philos :is(.mc, .mc-inspect) .mc-insp-tag { border: 1px solid var(--ph-hair); background: #0d0d0f !important; color: var(--ph-dim) !important; }
+.philos :is(.mc, .mc-inspect) .mc-insp-tag b { color: var(--ph-text) !important; }
+.philos :is(.mc, .mc-inspect) .mc-insp-box { border-width: 2px; }
+.philos .mc :is(.mc-chg textarea, .mc-chg select, .mc-chg-lesson input, .mc-circ-head input) {
+  background: #0b0b0c !important; color: var(--ph-text) !important; border: 1px solid var(--ph-hair) !important; box-shadow: none !important;
+}
+.philos .mc :is(.mc-chg textarea, .mc-chg-lesson input, .mc-circ-head input):focus { border-color: var(--ph-yellow) !important; outline: none; }
+.philos .mc .mc-chg h2 { border-bottom: 1px solid var(--ph-red) !important; }
+.philos .mc .mc-chg-aim .chip { border: 0; background: var(--ph-yellow); color: #0b0b0c; }
+.philos .mc .mc-chg-aim .chip button { color: #0b0b0c; }
+
+/* Verdicts: a filled colour carries dark ink. */
+.philos .mc .v { border: 1px solid var(--ph-hair) !important; color: var(--ph-text) !important; background: transparent; }
+.philos .mc .v.helped, .philos .mc .v.up { background: var(--ph-green); color: #0b0b0c !important; border-color: var(--ph-green) !important; }
+.philos .mc .v.hurt, .philos .mc .v.down { background: var(--ph-red); color: #0b0b0c !important; border-color: var(--ph-red) !important; }
+
+/* The agent's tab: its loops as panels topped by their colour, its files as chips. */
+.philos .mc .mc-agent .loops > div { border: 1px solid var(--ph-hair) !important; box-shadow: none; background: var(--ph-panel); }
+.philos .mc .mc-agent .loops > div:first-child { border-top: 3px solid var(--ph-red) !important; }
+.philos .mc .mc-agent .loops > div:last-child { border-top: 3px solid var(--ph-green) !important; }
+.philos .mc .mc-agent .comps button { border: 1px solid var(--ph-hair) !important; box-shadow: none; background: #0b0b0c !important; color: var(--ph-text) !important; font-family: var(--font-mono); }
+.philos .mc .mc-agent .comps button span { color: var(--ph-dim) !important; }
+.philos .mc :is(.mc-models section, .mc-cand, .mc-lin-flight) { border: 1px solid var(--ph-hair); box-shadow: none; background: var(--ph-panel); }
+
+/* The circuit: hairline boxes, the file in the middle filled yellow with dark ink. */
+.philos .mc .mc-circ-board .b rect:first-of-type { stroke: var(--ph-hair); stroke-width: 1.5; }
+.philos .mc .mc-circ-board .b.focus rect:first-of-type { fill: var(--ph-yellow); stroke: var(--ph-yellow); }
+.philos .mc .mc-circ-board .b.focus :is(.nm, .dr) { fill: #0b0b0c; }
+
+/* The editor's marks and modes. */
+.philos .mc .mc-ed-mark { border: 0; box-shadow: none; color: #0b0b0c; }
+.philos .mc .mc-ed-modes { border: 1px solid var(--ph-hair); box-shadow: none; }
+
+/* The classroom's slide, wider when there is room, its type sized as before.
+   The slide's height is what the screen leaves under it for the narration and controls; its width is
+   up to 2.1 times that (a 16:9 slide where the screen is narrow). Type and spacing are measured in --u,
+   a hundredth of the 16:9 box that fits the height, so a wider slide gives its parts more room (side
+   by side, a long line of code) rather than bigger letters. The two columns are always equal: a line
+   of code that cannot wrap no longer stretches its column and pushes its neighbour off the slide. */
+.philos .fn-cp-slide { --u: min(1cqw, 1.7778cqh); }
+.philos .fn-cp-stage:not(.is-full) > * { width: min(100%, calc((var(--cp-avail, 640px) - 150px) * 2.1)); }
+.philos .fn-cp-stage:not(.is-full) .fn-cp-slide { container-type: size; aspect-ratio: auto; height: calc(var(--cp-avail, 640px) - 150px); min-height: 240px; box-sizing: border-box; padding: calc(3 * var(--u)) calc(4 * var(--u)); gap: calc(2 * var(--u)); }
+.philos .fn-cp-stage.is-full .fn-cp-slide { container-type: size; }
+.philos .fn-cp-slide h3 { font-size: calc(3.4 * var(--u)); }
+.philos .fn-cp-parts { gap: calc(1.6 * var(--u) * var(--fit, 1)); }
+.philos .fn-cp-parts.cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.philos .fn-cp-part { min-width: 0; font-size: calc(2 * var(--u) * var(--fit, 1)); padding: calc(0.5 * var(--u)) calc(0.8 * var(--u)); }
+.philos .fn-cp-part table { font-size: calc(1.8 * var(--u) * var(--fit, 1)); }
+.philos .fn-cp-part :is(svg, img) { max-height: calc(25 * var(--u) * var(--fit, 1)); }
+.philos .fn-cp-part figcaption { font-size: calc(1.5 * var(--u) * var(--fit, 1)); }
+.philos .fn-cp-part pre { font-size: calc(1.6 * var(--u) * var(--fit, 1) * var(--cfit, 1)); max-width: 100%; overflow-x: auto; }
+.philos .fn-cp-part.t-math { font-size: calc(2.4 * var(--u) * var(--fit, 1)); }
+.philos .fn-cp-quiz { gap: calc(1.4 * var(--u)); }
+.philos .fn-cp-q p { font-size: calc(1.9 * var(--u)); }
+.philos .fn-cp-opts { gap: calc(0.5 * var(--u)); }
+.philos .fn-cp-opts button { font-size: calc(1.75 * var(--u)); }
+.philos .fn-cp-q .fn-cp-why { font-size: calc(1.6 * var(--u)); }
+.philos .fn-cp-part pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.philos .fn-cp-parts.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #3a3a40 transparent; padding-right: 6px; }

@@ -42,6 +42,9 @@ import { readStages, sideChannels, type Stage } from "@/lib/stages";
 import { sourceFlow } from "@/lib/sourceflow";
 import { readMaking, readStory, readTellings, storied, storyLengths } from "@/lib/story";
 
+import { PhilosBookRoom } from "@/components/philos/views/BookRoom";
+import { frontend } from "@/lib/frontend";
+
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
@@ -68,7 +71,15 @@ function Hush({ title, children }: { title: string; children: ReactNode }) {
  * channels of one room, tuned with the dial or the number keys, and each channel
  * shows the same working view A does.
  */
-export default async function Room({
+/** A source's room, in the frontend this browser chose (Settings > Frontend). */
+export default async function RoomPage(props: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ ch?: string; unit?: string; at?: string; run?: string }>;
+}) {
+  return (await frontend()) === "philos" ? <PhilosBookRoom {...props} /> : <Room {...props} />;
+}
+
+async function Room({
   params,
   searchParams,
 }: {

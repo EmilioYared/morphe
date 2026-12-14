@@ -42,7 +42,9 @@ export type StageId =
   | "diagram"
   | "story"
   | "references"
-  | "correspond";
+  | "correspond"
+  | "notes"
+  | "prepare";
 
 export interface Stage {
   id: StageId;
@@ -69,7 +71,15 @@ export const STAGE_NAMES: Record<StageId, string> = {
   story: "Story",
   references: "References",
   correspond: "Correspondences",
+  notes: "Notes",
+  prepare: "Prepare",
 };
+
+/** How many of a source's units have notes written (`knowledge/notes/<source>/<unit>.json`, notes.py). */
+export async function notesUnits(source: string): Promise<number> {
+  const dir = path.join(REPO, "knowledge", "notes", source);
+  return (await readdir(dir).catch(() => [] as string[])).filter((n) => /^\d{3}-\d{2}\.json$/.test(n)).length;
+}
 
 /**
  * How many of a source's units have kept what a sitting taught: one record each,

@@ -6,12 +6,13 @@
  * scene's script runs in order, "reveal" shows a part, "spotlight" lights one, "say" is spoken by the
  * browser's own voice (or held for a reading time when the voice is off) and shown as the caption.
  *
- * The slide stays a light page in both themes, as a projected slide does: the drawings are drawn in
- * ink on white.
+ * The drawings are drawn in ink on white. In Philos the slide is a dark panel and the drawings are
+ * turned over to match (`philos.css`), so the model keeps drawing ink on white.
  */
 import katex from "katex";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { onCmd } from "@/components/philos/bus";
 import type { ClassroomScene, ScenePart } from "@/lib/tutor";
 
 const esc = (s: unknown) =>
@@ -79,6 +80,45 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [full, setFull] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  // The scenes beside the slide fold away (its button, or "scenes" in the console); remembered here.
+  const [listOff, setListOff] = useState(false);
+  useEffect(() => {
+    try {
+      setListOff(localStorage.getItem("ph.cp.scenesOff") === "1");
+    } catch {
+      /* Shown. */
+    }
+  }, []);
+  const foldList = useCallback((off: boolean) => {
+    setListOff(off);
+    try {
+      localStorage.setItem("ph.cp.scenesOff", off ? "1" : "0");
+    } catch {
+      /* For this visit. */
+    }
+  }, []);
+  useEffect(
+    () =>
+      onCmd(({ name }) => {
+        if (name === "scenes") foldList(!listOff);
+      }),
+    [listOff, foldList],
+  );
+  // The slide is as big as leaves room below it for the narration and the controls: the height from
+  // the stage's top to the bottom of what scrolls, measured, so the words spoken are never off screen.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const box = stage?.closest<HTMLElement>(".fb-room-body") ?? null;
+    if (!stage || !box) return;
+    const measure = () => {
+      const top = stage.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      stage.style.setProperty("--cp-avail", `${Math.max(240, box.clientHeight - top - 12)}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [listOff]);
   /** The slide's parts, fitted: their type and drawings scaled down until all of them fit the slide. */
   const partsRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
@@ -260,20 +300,47 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Fit a slide that holds more than its page: from full size, down in steps until nothing overflows.
+  // Fit a slide that holds more than its page. A line of code cannot wrap, so each code block first
+  // takes its own smaller type, just enough for its longest line (`--cfit`; past the smallest it
+  // scrolls inside its box), and the rest of the slide keeps its size. Then the whole slide, from full
+  // size, steps down until nothing overflows its height or width.
   // Hidden parts keep their place, so they count, and nothing moves when one is revealed.
   const fitParts = useCallback(() => {
     const el = partsRef.current;
     if (!el) return;
+    const blocks = [...el.querySelectorAll<HTMLElement>("pre")];
+    // Code starts smaller than the prose around it, so it shrinks only a little (to nine tenths) before
+    // it wraps its long lines instead: wrapped code reads, code too small to see does not.
+    const fitCode = () => {
+      for (const pre of blocks) {
+        pre.style.setProperty("--cfit", "1");
+        pre.classList.remove("wrap");
+        if (pre.scrollWidth <= pre.clientWidth + 1) continue;
+        const need = Math.floor((pre.clientWidth / pre.scrollWidth) * 100) / 100;
+        pre.style.setProperty("--cfit", String(Math.max(0.9, need)));
+        if (need < 0.9) pre.classList.add("wrap");
+      }
+    };
+    const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     let f = 1;
+    el.classList.remove("scroll");
     el.style.setProperty("--fit", "1");
-    while (f > 0.5 && el.scrollHeight > el.clientHeight + 1) {
+    fitCode();
+    // Down to seven tenths, below which a slide's words are too small to read. A slide that still holds
+    // more scrolls inside itself, and the part the narration lights is brought into view: nothing is cut off.
+    while (f > 0.7 && over()) {
       f = Math.round((f - 0.05) * 100) / 100;
       el.style.setProperty("--fit", String(f));
     }
+    if (over()) el.classList.add("scroll");
     setFit(f);
   }, []);
   useLayoutEffect(fitParts, [at, scenes, fitParts]);
+  useEffect(() => {
+    if (!lit) return;
+    const part = partsRef.current?.querySelector<HTMLElement>(".fn-cp-part.lit");
+    if (part && partsRef.current?.classList.contains("scroll")) part.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [lit]);
   // Again once the layout has settled (entering or leaving full screen moves it after this render, which
   // once fitted a slide to the wrong size), whenever the slide changes size, and when one of its images
   // arrives (an image measured before it loaded once left a figure cut off): each changes what fits.
@@ -310,8 +377,8 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
   const cols = parts.some((p) => p.side);
 
   return (
-    <div className="fn-cp" tabIndex={-1}>
-      <nav className="fn-cp-list" aria-label="Scenes">
+    <div className={`fn-cp${listOff ? " list-off" : ""}`} tabIndex={-1}>
+      <nav className="fn-cp-list" aria-label="Scenes" hidden={listOff}>
         <ol>
           {scenes.map((s, i) => (
             <li key={i}>
@@ -375,6 +442,9 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
         </section>
         <p className="fn-cp-caption" dangerouslySetInnerHTML={{ __html: said ? rich(said) : playing ? "" : "Press Play: the teacher narrates each slide." }} />
         <div className="fn-cp-bar">
+          <button type="button" className="fn-cp-fold" onClick={() => foldList(!listOff)} aria-expanded={!listOff} title={listOff ? "Show the scenes beside the slide" : "Hide the scenes, and give the slide the room"}>
+            {listOff ? "☰ scenes" : "‹ scenes"}
+          </button>
           <button type="button" onClick={() => go(at - 1)} disabled={at === 0}>
             ◀ Back
           </button>

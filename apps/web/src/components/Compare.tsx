@@ -604,7 +604,7 @@ export function Compare({
     : `${chapter?.title ?? ""}${chapter?.pages ? ` · pages ${chapter.pages}` : ""}`;
 
   return (
-    <div className={`desk convert-desk${one ? " cv-one" : ""}`}>
+    <div className={`desk convert-desk${one ? " cv-one" : ""}${hasPdf ? "" : " no-scan"}`}>
       {/* One bar for everything: the contents, the page, what is on screen,
           and how it is shown. The panes below take the rest of the window. */}
       <div className="bar cv-bar">

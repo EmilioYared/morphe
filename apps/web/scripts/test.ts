@@ -10,6 +10,7 @@ import { rmSync, existsSync, readdirSync, readFileSync, unlinkSync, writeFileSyn
 import path from "node:path";
 
 import { BOOKS_DIR, PAPERS_DIR, SOURCE_DIRS, figureInSource } from "../src/lib/library.ts";
+import { indexed, parseQuery, prepareIndex, searchSources } from "../src/lib/sourcesearch.ts";
 import {
   type Decision,
   neighbours as neighboursOf,
@@ -757,11 +758,72 @@ test("a non-station page says what is behind it", () => {
   assert.equal(new Set(PAGES.map((d) => d.href)).size, PAGES.length, "no page twice");
 });
 
+// ── Finding sources among many (lib/sourcesearch.ts) ─────────────────────────────────────────────
+const src = (slug: string, title: string, kind: string, stages: [boolean, boolean, boolean, boolean], last = 0) =>
+  indexed({ slug, title, kind, stages, last });
+const shelf = prepareIndex([
+  src("a", "Intro to homotopy type theory", "book", [true, true, true, false], 3),
+  src("b", "Homotopy groups of spheres", "paper", [true, false, false, false]),
+  src("c", "Deep learning", "book", [true, true, true, true], 9),
+  src("d", "Essence of linear algebra", "playlist", [true, true, false, false]),
+  src("e", "The homotopy hypothesis", "paper", [true, true, true, false], 1),
+]);
+
+test("a query is words and filters: a kind on its own or as kind:, a stage as stage:", () => {
+  assert.deepEqual(parseQuery("paper homotopy"), { words: ["homotopy"], kind: "paper", stage: "" });
+  assert.deepEqual(parseQuery("kind:book stage:notes deep"), { words: ["deep"], kind: "book", stage: "notes" });
+  assert.deepEqual(parseQuery("book paper"), { words: ["paper"], kind: "book", stage: "" }, "only the first kind filters");
+});
+
+test("every word must be in the title, and a word at the start ranks first", () => {
+  const r = searchSources(shelf, { q: "homotopy" });
+  assert.equal(r.total, 3);
+  assert.equal(r.items[0].slug, "b", "the title that starts with the word first");
+  assert.deepEqual(searchSources(shelf, { q: "homotopy theory" }).items.map((s) => s.slug), ["a"]);
+  assert.equal(searchSources(shelf, { q: "zzz" }).total, 0);
+});
+
+test("kind counts are over the matches before the kind filter, so each chip shows what it would give", () => {
+  const r = searchSources(shelf, { q: "homotopy", kind: "paper" });
+  assert.equal(r.total, 2);
+  assert.deepEqual(r.kinds, { book: 1, paper: 2 });
+});
+
+test("stages filter: new is never sat, started is sat, a stage name is reached", () => {
+  assert.deepEqual(searchSources(shelf, { stage: "new", sort: "name" }).items.map((s) => s.slug), ["d", "b"]);
+  assert.deepEqual(searchSources(shelf, { stage: "started" }).items.map((s) => s.slug), ["c", "a", "e"], "most recently sat first");
+  assert.deepEqual(searchSources(shelf, { stage: "notes" }).items.map((s) => s.slug), ["c"]);
+});
+
+test("results come a page at a time, never the whole list", () => {
+  const all = searchSources(shelf, { sort: "name" }).items.map((s) => s.slug);
+  assert.deepEqual(searchSources(shelf, { sort: "name", offset: 2, limit: 2 }).items.map((s) => s.slug), all.slice(2, 4));
+  assert.equal(searchSources(shelf, { limit: 10_000 }).items.length, 5);
+  assert.ok(searchSources(shelf, { limit: 10_000 }).items.length <= 500, "a page is capped");
+});
+
+test("a hundred thousand sources: any search answers in well under a tenth of a second", () => {
+  const words = "homotopy type theory deep learning linear algebra quantum geometry topology category".split(" ");
+  const many = prepareIndex(
+    Array.from({ length: 100_000 }, (_, i) =>
+      src(`s${i}`, `${words[i % 11]} ${words[(i * 7) % 11]} ${words[(i * 13) % 11]} ${i}`, ["book", "paper", "playlist"][i % 3], [true, i % 2 === 0, i % 3 === 0, i % 9 === 0], i % 3 === 0 ? i : 0),
+    ),
+  );
+  for (const q of [{}, { q: "homotopy" }, { q: "paper quantum geometry" }, { stage: "notes" as const, sort: "name" as const }, { offset: 50_000 }]) {
+    searchSources(many, q);
+    const t = performance.now();
+    const r = searchSources(many, { ...q, limit: 50 });
+    const ms = performance.now() - t;
+    assert.ok(ms < 100, `${JSON.stringify(q)} took ${ms.toFixed(1)} ms`);
+    assert.ok(JSON.stringify(r).length < 20_000, "a page stays small");
+  }
+});
+
 test("every per-source door opens the source's room on a channel it has", () => {
   // A stage of a source is a channel of its room, `/books/<slug>?ch=<stage>`; the room is the one page.
   const room = path.join(import.meta.dirname, "..", "src", "app", "books", "[slug]");
   assert.ok(existsSync(path.join(room, "page.tsx")), "the source's room exists");
-  const channels = new Set(["convert", "clean", "partition", "graph", "plan", "segments", "tutor", "pages", "diagram", "story", "references", "correspond"]);
+  const channels = new Set(["convert", "clean", "partition", "graph", "plan", "segments", "tutor", "pages", "diagram", "story", "references", "correspond", "classroom", "notes", "prepare", "overview"]);
   const stops = perSourceDoors();
   assert.ok(stops.length > 0, "some stage opens a source");
   for (const { stage, door } of stops) {

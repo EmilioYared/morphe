@@ -76,6 +76,20 @@ slower and plainer but means nothing stops. You can turn that off.
 
 Your choices are kept in `morphe.local.json`, which is git-ignored.
 
+## Two frontends
+
+The same app can be drawn in either of two ways. Switch in **Settings > Frontend**, and the choice
+is remembered by your browser:
+
+- **Stationery**, the default: a sheet on a desk, binder tabs down the left, black ink on paper,
+  in light or dark.
+- **Philos**: the whole window, dark, with thin white lines and yellow capitals. You move around
+  from a console at the foot of the window (`Ctrl K`). In Philos a source opens on an overview of
+  its four stages: Convert, Prepare, Tutor and Notes. Type `stationery` in the console to switch
+  back.
+
+Your sources, sittings and settings are the same in both.
+
 ## What you need for what
 
 | To | You need |
