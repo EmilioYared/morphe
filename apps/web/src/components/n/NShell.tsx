@@ -153,10 +153,15 @@ export function NShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        {/* On a narrow window the rail's foot is hidden: Settings stays in reach at the end of the top row. */}
+        <Link href="/control" className="fn-rail-btn fn-narrow-settings" aria-current={area === "control" ? "page" : undefined} title="Settings: the frontend, fonts, and Setup">
+          <span aria-hidden="true">⚙</span> Settings
+        </Link>
         <div className="fn-rail-foot">
           <Keys />
-          <Link href="/control" className="fn-rail-link" aria-current={area === "control" ? "page" : undefined}>
-            Settings
+          <Link href="/control" className="fn-rail-btn fn-settings" aria-current={area === "control" ? "page" : undefined}
+            title="Settings: the frontend (stationery or Philos), fonts, and Setup (local model, Kaggle)">
+            <span aria-hidden="true">⚙</span> Settings
           </Link>
           <span className="fn-rail-row">
             <button type="button" className="fn-rail-btn" onClick={() => fold(true)} title="Hide the areas for more room to read ([)">

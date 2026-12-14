@@ -251,6 +251,10 @@
   text-underline-offset: 3px;
 }
 .fn-rail-link[aria-current="page"] { text-decoration-thickness: 3px; }
+.fn-rail-btn.fn-settings { text-decoration: none; font-size: 14px; }
+.fn-rail-btn.fn-settings[aria-current="page"] { background: var(--n-yellow); color: var(--n-on); }
+/* Settings in the top row, only where the rail's foot is hidden. */
+.fn-rail .fn-narrow-settings { display: none; }
 
 /* Folding the rail away, for the whole width; a slim edge with the knot brings it back. */
 .fn-desk.folded { grid-template-columns: 52px minmax(0, 1fr); }
@@ -302,6 +306,7 @@
   .fn-tabs a, .fn-tabs a:hover { margin: 0 -3px 0 0; border-right: var(--n-b); border-bottom: 0; white-space: nowrap; padding: 9px 10px; }
   .fn-tabs a[aria-current="page"] { margin: 0 -3px -3px 0; padding-bottom: 12px; }
   .fn-rail-foot { display: none; }
+  .fn-rail .fn-narrow-settings { display: inline-flex; flex: none; margin: 0 0 8px auto; text-decoration: none; }
   .fn-sheet { box-shadow: var(--n-s2); }
 }
 
