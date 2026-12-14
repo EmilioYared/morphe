@@ -60,3 +60,6 @@ morphe.local.json
 
 # Sandbox sets hold text from your own sources; they stay on this machine.
 services/ingest/sandbox/sets/*.json
+
+# sometimes i forget an image.png
+image.png

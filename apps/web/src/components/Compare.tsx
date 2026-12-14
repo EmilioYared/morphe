@@ -1229,7 +1229,14 @@ function Paper({
           wasmUrl: "/wasm/",
         });
         open.current = task;
-        const d = await task.promise;
+        // A reader whose helper never starts (its worker file missing) waits for ever: give it a limit,
+        // so the pane says the scan did not load rather than opening it for good.
+        const d = await Promise.race([
+          task.promise,
+          new Promise<never>((_, fail) =>
+            setTimeout(() => fail(new Error("The PDF reader's helper did not start within 30 seconds (is public/pdf.worker.min.mjs there?)")), 30_000),
+          ),
+        ]);
         if (dead) {
           void task.destroy();
           return;
