@@ -20,7 +20,11 @@ import wave
 from functools import lru_cache
 from pathlib import Path
 
-HOME = Path(os.environ.get("KE_KOKORO_DIR") or r"D:\dev\kokoro")
+# KE_KOKORO_DIR, else D:\dev\kokoro where that exists, else inside the repository (git-ignored), so a
+# machine without a D: drive needs nothing set: put the two files there.
+HOME = Path(os.environ.get("KE_KOKORO_DIR")
+            or next((p for p in [r"D:\dev\kokoro"] if Path(p).is_dir()), None)
+            or Path(__file__).resolve().parent.parent / ".cache" / "kokoro")
 # fp16 when it is there: on this machine's CPU it speaks a scene in 5.6 s, int8 in 45 s (int8's
 # quantized layers are slow in onnxruntime on CPUs). DirectML could not run either on the GPU.
 MODEL = next((m for m in ("kokoro-v1.0.fp16-gpu.onnx", "kokoro-v1.0.fp16.onnx") if (HOME / m).exists()), "kokoro-v1.0.int8.onnx")

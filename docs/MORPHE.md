@@ -2295,15 +2295,16 @@ What it does:
 2. Scenes written four at a time, each a slide of parts (text, bullets, maths, a table, a figure, code) with the script that reveals and lights them, or a quiz.
 3. A last check of everything taught against every sentence; scenes are added for whatever was missed.
 4. Made in the background, so several units can be made at once; the player shows the slide, its narration phrase by phrase, full screen and up to twice the speed.
+5. A natural voice when asked: the player's Make the natural voice records every phrase with Kokoro-82M on this machine (classroom_voice.py, about a second a phrase, in the background) into the sitting's voice folder; then Voice: Kokoro plays each phrase's clip at the chosen speed, the reveals and highlights in step as with the browser's voice.
 
 Its rules:
 
 - **Coverage is held, not the book's order**: the model teaches in its own order and with its own examples, and every sentence must be taught or set aside with a reason.
-- Narration is the browser's own voice.
+- Narration is the browser's own voice unless the learner has the classroom voiced; nothing is voiced unasked.
 
 The shape (slides narrated as they are revealed, quizzes between ideas) is after THU-MAIC's OpenMAIC (MIT); the writing and the coverage check are MORPHE's own.
 
-Its files: `services/ingest/pipeline/workflows/classroom.py`, `services/ingest/pipeline/classroom_player.py`, `services/ingest/pipeline/flows/classroom@v1.json`, `apps/web/src/components/n/ClassroomPlayer.tsx`, `apps/web/src/lib/classroom.ts`.
+Its files: `services/ingest/pipeline/workflows/classroom.py`, `services/ingest/pipeline/classroom_player.py`, `services/ingest/pipeline/flows/classroom@v1.json`, `apps/web/src/components/n/ClassroomPlayer.tsx`, `apps/web/src/lib/classroom.ts`, `services/ingest/pipeline/classroom_voice.py`, `services/ingest/pipeline/voice.py`, `apps/web/src/app/api/books/[slug]/voice/[unit]/route.ts`.
 
 # Reference: The machine
 

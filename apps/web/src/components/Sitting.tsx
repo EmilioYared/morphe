@@ -785,7 +785,7 @@ export function Sitting({
 
           {scenes ? (
             <>
-              <ClassroomPlayer slug={slug} scenes={scenes} />
+              <ClassroomPlayer slug={slug} scenes={scenes} unit={unit} seq={rec.seq ?? 1} />
               <details className="sdetails">
                 <summary>Read the classroom as text</summary>
                 {rec.turns.map((t, i) => (

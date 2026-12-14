@@ -101,6 +101,7 @@ Your sources, sittings and settings are the same in both.
 | check it in Cubical Agda | Agda 2.8 with the cubical library; `KE_AGDA`, `KE_AGDA_DIR` |
 | animated stories (Manim) | Claude Code, Manim and LaTeX; `KE_TEX_BIN` for TinyTeX |
 | change MORPHE from inside it (the machine's agent) | Claude Code |
+| hear a classroom in a natural voice (the player's **Make the natural voice** button) | Kokoro's two files, [`kokoro-v1.0.fp16.onnx`](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.fp16.onnx) (163 MB) and [`voices-v1.0.bin`](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin) (28 MB), in `services/ingest/.cache/kokoro/` (or `KE_KOKORO_DIR`) |
 
 ## Where your things live
 

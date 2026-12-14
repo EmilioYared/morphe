@@ -42,3 +42,9 @@ pyyaml==6.0.3
 # and the route answered `No module named 'bs4'`.
 beautifulsoup4==4.15.0
 lxml==6.1.3
+
+# A classroom voiced by Kokoro-82M on this machine (voice.py, classroom_voice.py), on demand from the
+# player. The model files are not a package: see the README (KE_KOKORO_DIR).
+kokoro-onnx==0.6.1
+onnxruntime==1.32.0
+numpy==2.4.6

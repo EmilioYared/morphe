@@ -3,8 +3,10 @@
 /**
  * The classroom's player (unit@v5, `workflows/classroom.py`): a unit taught as slides whose parts the
  * narration reveals and lights, with quizzes between ideas. Played here, with no model calls: each
- * scene's script runs in order, "reveal" shows a part, "spotlight" lights one, "say" is spoken by the
- * browser's own voice (or held for a reading time when the voice is off) and shown as the caption.
+ * scene's script runs in order, "reveal" shows a part, "spotlight" lights one, "say" is spoken and shown
+ * as the caption: by the browser's own voice, by Kokoro when the learner has had this classroom voiced
+ * (`classroom_voice.py`, made only when asked, from the button here), or held for a reading time when
+ * the voice is off.
  *
  * The drawings are drawn in ink on white. In Philos the slide is a dark panel and the drawings are
  * turned over to match (`philos.css`), so the model keeps drawing ink on white.
@@ -69,13 +71,71 @@ function speechOf(s: string): string {
   return s.replace(/\$([^$]+)\$/g, "$1").replace(/\*\*/g, "");
 }
 
-export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: ClassroomScene[] }) {
+type VoiceMode = "off" | "browser" | "kokoro";
+const VOICE_KEY = "cp.voice";
+
+interface Natural {
+  manifest: { total: number; done: number; finished: boolean; clips: Record<string, { file: string; seconds: number }> } | null;
+  making: boolean;
+  error: string | null;
+}
+
+export function ClassroomPlayer({ slug, scenes, unit, seq = 1 }: { slug: string; scenes: ClassroomScene[]; unit?: string; seq?: number }) {
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState<Set<string>>(new Set());
   const [lit, setLit] = useState<string | null>(null);
   const [said, setSaid] = useState<string>("");
   const [playing, setPlaying] = useState(false);
-  const [voice, setVoice] = useState(true);
+  const [voice, setVoiceState] = useState<VoiceMode>("browser");
+  const [natural, setNatural] = useState<Natural | null>(null);
+  const [asking, setAsking] = useState(false);
+  const voiceUrl = unit ? `/api/books/${slug}/voice/${unit}?seq=${seq}` : null;
+  const setVoice = useCallback((v: VoiceMode) => {
+    setVoiceState(v);
+    try {
+      localStorage.setItem(VOICE_KEY, v);
+    } catch {
+      /* For this visit. */
+    }
+  }, []);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(VOICE_KEY);
+      if (v === "off" || v === "browser" || v === "kokoro") setVoiceState(v);
+    } catch {
+      /* The browser's voice, then. */
+    }
+  }, []);
+  // What has been voiced for this sitting, read again every few seconds while it is being made.
+  const readNatural = useCallback(async () => {
+    if (!voiceUrl) return;
+    const r = await fetch(voiceUrl, { cache: "no-store" }).catch(() => null);
+    if (r?.ok) setNatural((await r.json()) as Natural);
+  }, [voiceUrl]);
+  useEffect(() => {
+    void readNatural();
+  }, [readNatural]);
+  useEffect(() => {
+    if (!natural?.making) return;
+    const t = setInterval(readNatural, 3000);
+    return () => clearInterval(t);
+  }, [natural?.making, readNatural]);
+  const makeNatural = async () => {
+    if (!voiceUrl) return;
+    setAsking(true);
+    try {
+      const r = await fetch(voiceUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ seq }) });
+      const d = (await r.json()) as { error?: string };
+      if (!r.ok) setNatural((n) => ({ manifest: n?.manifest ?? null, making: false, error: d.error ?? `Voicing answered ${r.status}` }));
+      else await readNatural();
+    } finally {
+      setAsking(false);
+    }
+  };
+  const naturalReady = Boolean(natural?.manifest?.finished);
+  const clipsRef = useRef<Natural["manifest"]>(null);
+  clipsRef.current = natural?.manifest ?? null;
+  const audio = useRef<HTMLAudioElement | null>(null);
   const [rate, setRate] = useState(1);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [full, setFull] = useState(false);
@@ -137,6 +197,8 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
     token.current++;
     setPlaying(false);
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    audio.current?.pause();
+    audio.current = null;
   }, []);
 
   const go = useCallback(
@@ -170,7 +232,28 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
   const speak = (text: string, mine: number) =>
     new Promise<void>((done) => {
       const ms = Math.max(1800, (text.split(/\s+/).length * 330) / rateRef.current);
-      if (!voiceRef.current || !("speechSynthesis" in window)) {
+      // Kokoro's clip of this phrase, when this classroom was voiced: played at the chosen speed.
+      const clip = voiceRef.current === "kokoro" ? clipsRef.current?.clips[text] : undefined;
+      if (clip && voiceUrl) {
+        const a = new Audio(`${voiceUrl}&file=${clip.file}`);
+        a.playbackRate = rateRef.current;
+        audio.current = a;
+        let ended = false;
+        const fin = () => {
+          if (!ended) {
+            ended = true;
+            if (audio.current === a) audio.current = null;
+            done();
+          }
+        };
+        a.onended = fin;
+        a.onerror = () => setTimeout(fin, ms);
+        if (token.current !== mine) return fin();
+        void a.play().catch(() => setTimeout(fin, ms));
+        setTimeout(fin, (clip.seconds * 1000) / rateRef.current + 4000);
+        return;
+      }
+      if (voiceRef.current === "off" || !("speechSynthesis" in window)) {
         setTimeout(done, ms);
         return;
       }
@@ -471,8 +554,28 @@ export function ClassroomPlayer({ slug, scenes }: { slug: string; scenes: Classr
             </select>
           </label>
           <label>
-            <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} /> Voice
+            Voice{" "}
+            <select value={voice === "kokoro" && !naturalReady ? "browser" : voice} onChange={(e) => setVoice(e.target.value as VoiceMode)}>
+              <option value="off">off</option>
+              <option value="browser">browser</option>
+              <option value="kokoro" disabled={!naturalReady}>
+                {naturalReady ? "Kokoro (natural)" : "Kokoro (not made yet)"}
+              </option>
+            </select>
           </label>
+          {voiceUrl && !naturalReady && (
+            natural?.making ? (
+              <span className="fn-cp-where" role="status">
+                Voicing {natural.manifest?.done ?? 0} of {natural.manifest?.total ?? "…"}
+              </span>
+            ) : (
+              <button type="button" onClick={() => void makeNatural()} disabled={asking}
+                title="Record every phrase of this classroom with Kokoro, a natural voice that runs on this machine (about a second a phrase)">
+                {asking ? "Starting…" : natural?.manifest?.done ? "Finish the natural voice" : "Make the natural voice"}
+              </button>
+            )
+          )}
+          {natural?.error && <span className="fn-cp-where">{natural.error}</span>}
           <button type="button" onClick={toggleFull} title="Full screen (F); Esc leaves">
             {full ? "Exit full screen" : "Full screen"}
           </button>

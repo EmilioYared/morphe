@@ -38,7 +38,7 @@ export type JobState = "running" | "done" | "failed" | "unknown";
  * written before this existed have no `kind` and are read as conversions,
  * which is what they were.
  */
-export type JobKind = "convert" | "map" | "segment" | "ideas" | "course" | "crawl" | "fetch" | "formalize" | "sandbox" | "taught" | "discover" | "story" | "explain" | "flowbench" | "classroom";
+export type JobKind = "convert" | "map" | "segment" | "ideas" | "course" | "crawl" | "fetch" | "formalize" | "sandbox" | "taught" | "discover" | "story" | "explain" | "flowbench" | "classroom" | "voice";
 
 export interface Job {
   id: string;
