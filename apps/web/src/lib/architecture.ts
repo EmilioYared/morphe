@@ -1756,6 +1756,25 @@ const AROUND: Flow<PartKind> = {
         "apps/web/src/app/api/flows/route.ts",
       ],
     }),
+    part("around", 12, "The big picture", {
+      line: "A whole source at a glance before its details: every unit's crux, a map of how they connect anchored on the source's root (an offer, a syllabus), and a whole-source classroom taught from that map.",
+      reads: "a partitioned source: every body unit, and its root unit in full",
+      writes: "packages/tutor/state/<source>/overview/: cruxes.json, map.json, OVERVIEW.md (for reading, with a diagram), big-picture.md (the document the tour teaches)",
+      where: "model",
+      cost: "About one Claude Sonnet call a unit for the cruxes (four at a time), one for the map; a few minutes and cents for a 20-unit source. Then one classroom of the big picture.",
+      steps: [
+        "Each unit's crux: the one idea the rest rests on, a sentence of the unit carrying it (looked for in the unit, asked again when missing), its key ideas and its kind (core, support, reference).",
+        "The map, from the cruxes and the root in full: the root's anchors, each quoted from it; 6 to 12 big ideas naming their units; labelled links (answers, builds on, measures, tool for, contrasts with...); an order to teach them in. Code checks every unit is in an idea, every link joins things that exist and every anchor's quote is in the root, and sends what fails back once.",
+        "The big picture, written from the map alone with the sources' own sentences, becomes a small hybrid source of its own; its classroom is the tour: every idea and link, in teaching order, with quizzes between.",
+      ],
+      rules: [
+        "Level one of three: the map, then each part in its context, then the unit's own tutor for depth.",
+        "Nothing on the map is the model's word alone: each crux carries a quote found in its unit, each anchor a quote found in the root.",
+      ],
+      detail: [],
+      doors: [],
+      files: ["services/ingest/pipeline/overview.py", "services/ingest/tests/test_overview.py"],
+    }),
     part("around", 12, "Classrooms", {
       line: "A unit taught as a classroom, the default tutor (flow classroom@v1): slides whose parts the narration reveals and lights, with quizzes between ideas, taught the model's own way and checked to cover every sentence of the unit (unit@v5, workflows/classroom.py), played in the Tutor channel (components/n/ClassroomPlayer.tsx).",
       reads: "the unit's text, as Partition cut it and the tutor reads it",
